@@ -1,0 +1,70 @@
+Sujet: Application gérant des livraisons
+    -Lecture du sujet (OK) 
+    -Test de base de données : requêtes (M) (OK)
+
+Refactorisation: 
+    -Connexion a la base (OK)
+    -Rangement par dossier (OK)
+
+Bases: Coopérative
+    -Tables (table.sql): 
+        -Véhicules (T) (OK)
+        -Livreurs (T) (OK)
+        -Zones (T) (OK)
+        -Statut (T) (OK)
+        -Colis (T) (OK)
+        -Livraison (T) (OK)
+
+    -Données (data.sql)
+        -Véhicules (M) (OK)
+        -Chauffeurs (M) (OK)
+        -Zones (M) (OK)
+        -Statut (M) (OK)
+        -Colis (M) (OK)
+
+Design:
+    -index (T) (OK)
+
+Intégration php:
+    -index.php
+        -Formulaire de livraison (T) (OK)
+
+Fonctions :
+    -getLivreurs() : LivreurModel et LivreurController  (M) (OK) 
+    -getSalary() : LivreurModel (T) (OK)
+    -getChauffeurs() : ChauffeurModel et ChauffeurController (M) (OK)
+
+    -getDataLivraison() et getLivraison() : LivraisonController (T) (OKK)
+    -insertLivraison() : LivraisonModel (T) (OK)
+
+    -getPrixParKilo()   }   ColisModel (T) (OK)
+    -getColis()         }   ColisModel et ColisController (T) (OK)
+
+
+Backoffice: 
+    -models
+        -LivreurModel.php (M) (OK)
+        -VehiculeModel.php (M) (OK)
+        -ColisModel.php (M) (OK)
+        -LivraisonModel.php (T) (OK)
+        -StatueModel.php (T) (OK)
+        -ZoneModel.php (T) (OK)
+
+    -controllers
+        -LivreurController.php (M) (OK)
+        -VehiculeController.php (M) (OK)
+        -ColisController.php (M) (OK)
+        -LivraisonController.php (T) (OK)
+        -StatueController.php (T) (OK)
+        -ZoneController.php (T) (OK)
+        -InterfaceController.php pour les donnees dans index.php (M) (OK)
+
+    -views
+        -index.php
+        -livraison-statue.php
+
+    -routes.php
+        -redirection index (T) (OK)
+        -redirection livraison-statue (T) (en cours)
+
+
