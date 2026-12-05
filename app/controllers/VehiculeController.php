@@ -7,9 +7,9 @@ use Flight;
 
 class VehiculeController {
 
-    public function getVehicules() {
-        $chauffeurs=new VehiculeModel(Flight::db());
-        $vs = $chauffeurs->getVehicules();
-        return $vs;
-    }
+    // public function getVehicules() {
+    //     $chauffeurs=new VehiculeModel(Flight::db());
+    //     $vs = $chauffeurs->getVehicules();
+    //     return $vs;
+    // }
 }

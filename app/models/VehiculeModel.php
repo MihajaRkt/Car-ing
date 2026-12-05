@@ -12,11 +12,11 @@ class VehiculeModel {
         $this->db = $db;
     }
     
-    public function getVehicules() {
-        $stmt = $this->db->prepare("select * from liv_vehicules");
-        $stmt->execute();
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
-    }
+    // public function getVehicules() {
+    //     $stmt = $this->db->prepare("select * from liv_vehicules");
+    //     $stmt->execute();
+    //     return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    // }
 
 }
 ?>

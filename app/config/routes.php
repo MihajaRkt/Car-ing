@@ -25,10 +25,5 @@ $router->group('', function(Router $router) use ($app) {
 	$livreur= new InterfaceController();
 	$router->get('/', [$livreur, 'getAll']);
 	
-	$livraison = new LivraisonController();
-	$router->post('/insert', [$livraison, 'getDataLivraison']);
-
-	$statue = new StatueController();
-	$router->get('/listeStatus', [$statue, 'getStatuess']);
 
 }, [ SecurityHeadersMiddleware::class ]);

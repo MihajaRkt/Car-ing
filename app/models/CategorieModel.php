@@ -4,7 +4,7 @@ namespace app\models;
 use Flight;
 use PDO;
 
-class StatueModel {
+class CategorieModel {
  
     private $db;
 
@@ -12,8 +12,8 @@ class StatueModel {
         $this->db = $db;
     }
     
-    public function getStatus() {
-        $stmt = $this->db->prepare("select * from liv_status");
+    public function getCategories() {
+        $stmt = $this->db->prepare("select * from categorie");
         $stmt->execute();
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
