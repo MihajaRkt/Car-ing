@@ -1,70 +1,46 @@
-Sujet: Application gérant des livraisons
-    -Lecture du sujet (OK) 
-    -Test de base de données : requêtes (M) (OK)
+# ENTRETIEN-VEHICULE
 
-Refactorisation: 
-    -Connexion a la base (OK)
-    -Rangement par dossier (OK)
+## Fonctionnalites
 
-Bases: Coopérative
-    -Tables (table.sql): 
-        -Véhicules (T) (OK)
-        -Livreurs (T) (OK)
-        -Zones (T) (OK)
-        -Statut (T) (OK)
-        -Colis (T) (OK)
-        -Livraison (T) (OK)
-
-    -Données (data.sql)
-        -Véhicules (M) (OK)
-        -Chauffeurs (M) (OK)
-        -Zones (M) (OK)
-        -Statut (M) (OK)
-        -Colis (M) (OK)
-
-Design:
-    -index (T) (OK)
-
-Intégration php:
-    -index.php
-        -Formulaire de livraison (T) (OK)
-
-Fonctions :
-    -getLivreurs() : LivreurModel et LivreurController  (M) (OK) 
-    -getSalary() : LivreurModel (T) (OK)
-    -getChauffeurs() : ChauffeurModel et ChauffeurController (M) (OK)
-
-    -getDataLivraison() et getLivraison() : LivraisonController (T) (OKK)
-    -insertLivraison() : LivraisonModel (T) (OK)
-
-    -getPrixParKilo()   }   ColisModel (T) (OK)
-    -getColis()         }   ColisModel et ColisController (T) (OK)
+- Authenfication
+- Liste des entretiens
+- Ajouter un nouveau vehicule a entretenir
+- Faire l'entretien du vehicule
 
 
-Backoffice: 
-    -models
-        -LivreurModel.php (M) (OK)
-        -VehiculeModel.php (M) (OK)
-        -ColisModel.php (M) (OK)
-        -LivraisonModel.php (T) (OK)
-        -StatueModel.php (T) (OK)
-        -ZoneModel.php (T) (OK)
+## Taches
 
-    -controllers
-        -LivreurController.php (M) (OK)
-        -VehiculeController.php (M) (OK)
-        -ColisController.php (M) (OK)
-        -LivraisonController.php (T) (OK)
-        -StatueController.php (T) (OK)
-        -ZoneController.php (T) (OK)
-        -InterfaceController.php pour les donnees dans index.php (M) (OK)
+- Authentification
+  - login
+  - inscription
 
-    -views
-        -index.php
-        -livraison-statue.php
+- Autorisation
+  - role influence les pages affichees
+- Navigation
+  - page d'accueil
+  - routes
 
-    -routes.php
-        -redirection index (T) (OK)
-        -redirection livraison-statue (T) (en cours)
+- Liste
+  - liste des vehicules avec tri, filtre et recherche
 
+- Detail
+  - afficher tous les informations relie a un vehicule
+  - afficher les actions possibles
 
+- Formulaire
+  - Validation
+  - controle front et back
+  - valeur par defaut
+
+- Suppression
+  - Confirmation
+  - Changement de l'etat
+  - Corbeille
+
+- Tableau de bord
+  - indicateur
+  - periode ( calendrier )
+  - alertes et raccourcis
+
+- Profile de l'utilisateur
+  - info personell

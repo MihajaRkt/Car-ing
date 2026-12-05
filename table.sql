@@ -1,48 +1,56 @@
-create DATABASE livraison;
-use livraison;
-
-CREATE table liv_livreurs(
-    idlivreur int auto_increment PRIMARY key,
-    nom VARCHAR(50),
-    salaire double
+-- Table catégorie (référencée par vehicule)
+CREATE TABLE categorie (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    libelle TEXT NOT NULL
 );
 
-CREATE table liv_vehicules(
-    idvehicule int auto_increment PRIMARY key,
-    nom VARCHAR(50)
-);
-create table liv_status(
-    idstatus int auto_increment PRIMARY key,
-    etat VARCHAR(10)
+-- Table marque (référencée par vehicule)
+CREATE TABLE marque (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    libelle TEXT NOT NULL
 );
 
-create table liv_zone(
-    idzone int auto_increment PRIMARY key,
-    lieu VARCHAR(50)
+-- Table statutEntretien (référencée par entretienVehicule et entretienVehiculeHistorique)
+CREATE TABLE statutEntretien (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    libelle TEXT NOT NULL
 );
 
-create table liv_colis(
-    idcolis int auto_increment PRIMARY key,
-    nom VARCHAR(50),
-    prixKilo double
+-- Table typeEntretien (référencée par entretienVehicule)
+CREATE TABLE typeEntretien (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    libelle TEXT NOT NULL
 );
 
-CREATE table liv_livraison(
-    idlivraison int auto_increment PRIMARY key,
-    idvehicule int,
-    idlivreur int,
-    zoneDepart int,
-    zoneArrivee int,
-    idcolis int,
-    idstatus int,
-    depart datetime,
-    arrivee datetime,
-    salaire double,
-    coupRevient double,
-    chiffreAffaire double,
-    FOREIGN KEY(idvehicule) REFERENCES liv_vehicules(idvehicule),
-    FOREIGN KEY(idstatus) REFERENCES liv_status(idstatus),
-    FOREIGN KEY(zoneArrivee) REFERENCES liv_zone(idzone),
-    FOREIGN KEY(zoneDepart) REFERENCES liv_zone(idzone),
-    FOREIGN KEY(idlivreur) REFERENCES liv_livreurs(idlivreur)
+-- Table vehicule
+CREATE TABLE vehicule (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nom TEXT NOT NULL,
+    categorie INTEGER,
+    marque INTEGER,
+    FOREIGN KEY (categorie) REFERENCES categorie (id),
+    FOREIGN KEY (marque) REFERENCES marque (id)
+);
+
+-- Table entretienVehicule
+CREATE TABLE entretienVehicule (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    vehicule INTEGER NOT NULL,
+    dateEntretien TEXT,
+    typeEntretien INTEGER,
+    statutEntretien INTEGER,
+    FOREIGN KEY (vehicule) REFERENCES vehicule (id),
+    FOREIGN KEY (typeEntretien) REFERENCES typeEntretien (id),
+    FOREIGN KEY (statutEntretien) REFERENCES statutEntretien (id)
+);
+
+-- Table entretienVehiculeHistorique
+CREATE TABLE entretienVehiculeHistorique (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    idvehicule INTEGER NOT NULL,
+    idstatutEntretien INTEGER,
+    dateDebut TEXT,
+    dateFin TEXT,
+    FOREIGN KEY (idvehicule) REFERENCES vehicule (id),
+    FOREIGN KEY (idstatutEntretien) REFERENCES statutEntretien (id)
 );
