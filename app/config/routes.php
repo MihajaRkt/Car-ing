@@ -2,18 +2,12 @@
 
 use app\controllers\ApiExampleController;
 use app\controllers\AuthController;
-use app\controllers\LivreurController;
-use app\controllers\TrajetController;
-use app\controllers\VehiculeController;
-use app\controllers\LivraisonController;
-use app\controllers\StatueController;
+use app\controllers\EntretienController;
 use app\controllers\InterfaceController;
 
 use app\middlewares\SecurityHeadersMiddleware;
 use flight\Engine;
 use flight\net\Router;
-use app\models\ProductModel;
-use app\controllers\WelcomeController;
 
 /** 
  * @var Router $router 
@@ -33,4 +27,11 @@ $router->group('', function (Router $router) use ($app) {
 	$router->post('/login', [$auth, 'postLogin']);
 	$router->post('/api/validate/register', [$auth, 'validateRegisterAjax']);
 	$router->post('/api/validate/login', [$auth, 'validateLoginAjax']);
+
+	$entretien = new EntretienController();
+	$router->get('/entretiens', [$entretien, 'getAll']);
+	$router->get('/entretiens/form', [$entretien, 'form']);
+	$router->post('/entretiens', [$entretien, 'create']);
+	$router->get('/entretiens/@id', [$entretien, 'find']);
+	
 }, [SecurityHeadersMiddleware::class]);
