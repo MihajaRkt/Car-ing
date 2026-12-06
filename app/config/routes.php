@@ -30,5 +30,7 @@ $router->group('', function (Router $router) use ($app) {
 	$router->get('/', [$auth, 'showLogin']);
 	$router->get('/register', [$auth, 'showRegister']);
 	$router->post('/register', [$auth, 'postRegister']);
+	$router->post('/login', [$auth, 'postLogin']);
 	$router->post('/api/validate/register', [$auth, 'validateRegisterAjax']);
+	$router->post('/api/validate/login', [$auth, 'validateLoginAjax']);
 }, [SecurityHeadersMiddleware::class]);
