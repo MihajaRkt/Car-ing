@@ -160,10 +160,12 @@ class AuthController
             return;
         }
 
-        Flight::render('auth/login', [
-            'values' => ['email' => ''],
-            'errors' => ['email' => '', 'password' => '', '_global' => ''],
-            'success' => true
-        ]);
+        Flight::redirect('/entretiens');
+
+        // Flight::render('auth/login', [
+        //     'values' => ['email' => ''],
+        //     'errors' => ['email' => '', 'password' => '', '_global' => ''],
+        //     'success' => true
+        // ]);
     }
 }
