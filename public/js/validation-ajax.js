@@ -1,10 +1,11 @@
 document.addEventListener("DOMContentLoaded", () => {
-  const form = document.querySelector("#registerForm");
+  const form = document.querySelector("#registerForm, #loginForm");
   if (!form) return;
 
+  const isLoginForm = form.id === "loginForm";
   const statusBox = document.querySelector("#formStatus");
 
-  const map = {
+  const registrationFields = {
     nom: { input: "#nom", err: "#nomError" },
     prenom: { input: "#prenom", err: "#prenomError" },
     email: { input: "#email", err: "#emailError" },
@@ -12,6 +13,11 @@ document.addEventListener("DOMContentLoaded", () => {
     confirm_password: { input: "#confirm_password", err: "#confirmPasswordError" },
     telephone: { input: "#telephone", err: "#telephoneError" },
   };
+  const loginFields = {
+    email: { input: "#email", err: "#emailError" },
+    password: { input: "#password", err: "#passwordError" },
+  };
+  const map = isLoginForm ? loginFields : registrationFields;
 
   function setStatus(type, msg) {
     if (!statusBox) return;
@@ -62,7 +68,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   async function callValidate() {
     const fd = new FormData(form);
-    const validationUrl = new URL("api/validate/register", form.action);
+    const validationRoute = isLoginForm ? "api/validate/login" : "api/validate/register";
+    const validationUrl = new URL(validationRoute, form.action);
     const res = await fetch(validationUrl, {
       method: "POST",
       body: fd,
@@ -96,7 +103,7 @@ document.addEventListener("DOMContentLoaded", () => {
       try {
         const data = await callValidate();
         applyServerResult(data);
-      } catch (_) {}
+      } catch (_) { }
     });
   });
 });
