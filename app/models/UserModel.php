@@ -31,4 +31,13 @@ class UserModel
         $st->execute([(string)$nom, (string)$prenom, (string)$email, (string)$hash, (string)$telephone]);
         return $this->pdo->lastInsertId();
     }
+
+    public function login($email, $passw)
+    {
+        $st = $this->pdo->prepare("SELECT password_hash FROM users WHERE email=? LIMIT 1");
+        $st->execute([(string)$email]);
+        $passwordHash = $st->fetchColumn();
+
+        return is_string($passwordHash) && password_verify((string)$passw, $passwordHash);
+    }
 }

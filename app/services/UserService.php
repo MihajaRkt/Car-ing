@@ -74,4 +74,9 @@ final class UserService
             $values['telephone']
         );
     }
+
+    public function login(string $email, string $password): bool
+    {
+        return $this->userModel->login($email, $password);
+    }
 }

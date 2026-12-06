@@ -65,6 +65,33 @@ class AuthController
         }
     }
 
+    public static function validateLoginAjax()
+    {
+        header('Content-Type: application/json; charset=utf-8');
+
+        try {
+            $req = Flight::request();
+            $input = [
+                'email' => $req->data->email ?? '',
+                'password' => $req->data->password ?? '',
+            ];
+            $res = Validator::validateLogin($input);
+
+            Flight::json([
+                'ok' => $res['ok'],
+                'errors' => $res['errors'],
+                'values' => $res['values'],
+            ]);
+        } catch (Throwable $e) {
+            http_response_code(500);
+            Flight::json([
+                'ok' => false,
+                'errors' => ['_global' => 'Erreur serveur lors de la validation.'],
+                'values' => []
+            ]);
+        }
+    }
+
     public static function postRegister()
     {
         $pdo  = Flight::db();
@@ -98,6 +125,45 @@ class AuthController
             'values' => $res['values'],
             'errors' => $res['errors'],
             'success' => false
+        ]);
+    }
+
+    public function postLogin()
+    {
+        $req = Flight::request();
+        $input = [
+            'email' => $req->data->email ?? '',
+            'password' => $req->data->password ?? '',
+        ];
+        $res = Validator::validateLogin($input);
+
+        if (!$res['ok']) {
+            Flight::render('auth/login', [
+                'values' => $res['values'],
+                'errors' => $res['errors'] + ['_global' => ''],
+                'success' => false
+            ]);
+            return;
+        }
+
+        $svc = new UserService(Flight::db());
+        if (!$svc->login($res['values']['email'], (string)$input['password'])) {
+            Flight::render('auth/login', [
+                'values' => $res['values'],
+                'errors' => [
+                    'email' => '',
+                    'password' => '',
+                    '_global' => 'Email ou mot de passe incorrect'
+                ],
+                'success' => false
+            ]);
+            return;
+        }
+
+        Flight::render('auth/login', [
+            'values' => ['email' => ''],
+            'errors' => ['email' => '', 'password' => '', '_global' => ''],
+            'success' => true
         ]);
     }
 }
