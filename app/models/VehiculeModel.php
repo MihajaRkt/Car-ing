@@ -12,11 +12,19 @@ class VehiculeModel {
         $this->db = $db;
     }
     
-    // public function getVehicules() {
-    //     $stmt = $this->db->prepare("select * from liv_vehicules");
-    //     $stmt->execute();
-    //     return $stmt->fetchAll(PDO::FETCH_ASSOC);
-    // }
+    public function create(string $nom, int $categorie, int $marque): int
+    {
+        $stmt = $this->db->prepare(
+            'INSERT INTO vehicule (nom, categorie, marque) VALUES (:nom, :categorie, :marque)'
+        );
+        $stmt->execute([
+            ':nom' => $nom,
+            ':categorie' => $categorie,
+            ':marque' => $marque,
+        ]);
+
+        return (int) $this->db->lastInsertId();
+    }
 
 }
 ?>
