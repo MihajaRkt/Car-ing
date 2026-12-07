@@ -4,6 +4,7 @@
 /** @var array<string,string> $errors */
 /** @var bool $success */
 /** @var int|null $attemptsRemaining */
+/** @var int $retryAfter */
 /** @var bool $authExpired */
 /** @var string $csrfToken */
 /** @var string $baseUrl */
@@ -11,6 +12,7 @@ $values = $values ?? ['email' => ''];
 $errors = $errors ?? ['email' => '', 'password' => '', '_global' => ''];
 $success = $success ?? false;
 $attemptsRemaining = $attemptsRemaining ?? null;
+$retryAfter = max(0, (int) ($retryAfter ?? 0));
 $authExpired = $authExpired ?? false;
 $csrfToken = $csrfToken ?? '';
 $baseUrl = $baseUrl ?? (defined('BASE_URL') ? BASE_URL . '/' : '/');
@@ -47,6 +49,12 @@ $invalidClass = static function (array $fieldErrors, string $field): string {
                             <div class="alert alert-danger"><?= $escape($errors['_global']) ?></div>
                         <?php endif; ?>
 
+                        <?php if ($retryAfter > 0): ?>
+                            <div class="alert alert-warning" role="status" data-retry-countdown="<?= $retryAfter ?>">
+                                Réessayez dans <span data-retry-countdown-value><?= $retryAfter ?></span> seconde(s).
+                            </div>
+                        <?php endif; ?>
+
                         <?php if ($authExpired): ?>
                             <div class="alert alert-warning">Votre session a expiré. Veuillez vous reconnecter.</div>
                         <?php endif; ?>
@@ -77,7 +85,7 @@ $invalidClass = static function (array $fieldErrors, string $field): string {
                                 <div class="invalid-feedback" id="passwordError"><?= $escape($errors['password'] ?? '') ?></div>
                             </div>
 
-                            <button class="btn btn-primary w-100" type="submit">Se connecter</button>
+                            <button class="btn btn-primary w-100" type="submit" <?= $retryAfter > 0 ? 'disabled' : '' ?>>Se connecter</button>
                         </form>
 
                         <script src="<?= $escape($baseUrl) ?>js/validation-ajax.js" defer></script>

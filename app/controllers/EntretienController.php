@@ -2,6 +2,7 @@
 
 namespace app\controllers;
 
+use app\models\AppSettingModel;
 use app\models\CategorieModel;
 use app\models\EntretienModel;
 use app\models\MarqueModel;
@@ -28,8 +29,9 @@ class EntretienController
         $page = is_scalar($rawPage) ? filter_var($rawPage, FILTER_VALIDATE_INT) : false;
         $page = $page === false || $page < 1 ? 1 : $page;
 
-        $entretien = new EntretienModel(Flight::db());
-        $perPage = 10;
+        $db = Flight::db();
+        $entretien = new EntretienModel($db);
+        $perPage = (new AppSettingModel($db))->getPaginationPageSize();
         $totalResults = $entretien->countEntretiens($userId, $search);
         $totalPages = max(1, (int) ceil($totalResults / $perPage));
         $page = min($page, $totalPages);
