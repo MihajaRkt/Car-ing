@@ -92,7 +92,7 @@ class AuthController
         }
     }
 
-    public static function postRegister()
+    public function postRegister()
     {
         $pdo  = Flight::db();
         $repo = new UserModel($pdo);
@@ -113,11 +113,15 @@ class AuthController
 
         if ($res['ok']) {
             $svc->register($res['values'], (string)$input['password']);
-            Flight::render('auth/register', [
-                'values' => ['nom' => '', 'prenom' => '', 'email' => '', 'telephone' => ''],
-                'errors' => ['nom' => '', 'prenom' => '', 'email' => '', 'password' => '', 'confirm_password' => '', 'telephone' => ''],
-                'success' => true
-            ]);
+
+            $this->startSession($res['values']['email']);
+            Flight::redirect('/entretiens');
+
+            // Flight::render('auth/register', [
+            //     'values' => ['nom' => '', 'prenom' => '', 'email' => '', 'telephone' => ''],
+            //     'errors' => ['nom' => '', 'prenom' => '', 'email' => '', 'password' => '', 'confirm_password' => '', 'telephone' => ''],
+            //     'success' => true
+            // ]);
             return;
         }
 
@@ -160,12 +164,25 @@ class AuthController
             return;
         }
 
+        $this->startSession($res['values']['email']);
         Flight::redirect('/entretiens');
+    }
 
-        // Flight::render('auth/login', [
-        //     'values' => ['email' => ''],
-        //     'errors' => ['email' => '', 'password' => '', '_global' => ''],
-        //     'success' => true
-        // ]);
+    public function startSession($email)
+    {
+        $user = new UserModel(Flight::db());
+        $u = $user->findByEmail($email);
+
+        $session = Flight::session();
+        $session->set('user', $u);
+    }
+
+    public function logout()
+    {
+        $session = Flight::session();
+        if ($session->get('user')) {
+            $session->clear('user');
+        }
+        Flight::redirect('/');
     }
 }
