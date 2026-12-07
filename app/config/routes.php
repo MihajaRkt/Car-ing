@@ -50,7 +50,7 @@ $router->group('', function (Router $router) use ($app) {
 		$entretien = new EntretienController();
 		$router->get('/entretiens/form', [$entretien, 'form']);
 		$router->post('/entretiens', [$entretien, 'create']);
-	}, [new RoleMiddleware(['gestionnaire', 'admin'])]);
+	}, [new RoleMiddleware(['client', 'gestionnaire', 'admin'])]);
 
 	$router->group('', function (Router $router) {
 		$entretien = new EntretienController();

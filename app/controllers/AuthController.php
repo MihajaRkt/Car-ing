@@ -17,9 +17,8 @@ class AuthController
     public function home()
     {
         $types = new TypeEntretienModel(Flight::db());
-        $l = $types->getAll();
         Flight::render('accueil', [
-            'list' => $l,
+            'list' => $types->getAll(),
         ]);
     }
 
