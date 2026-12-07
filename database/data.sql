@@ -17,7 +17,8 @@ INSERT INTO marque(libelle) VALUES
 insert into statutEntretien(libelle) VALUES 
 ('PLANIFIEE'),
 ('EN COURS'),
-('TERMINEE');
+('TERMINEE'),
+('ANNULE'),
 
 insert into typeEntretien(libelle) VALUES
 ('Revision moteur'),

@@ -15,14 +15,42 @@ class EntretienController
 {
     public function getAll()
     {
-        $livreurs = new EntretienModel(Flight::db());
-        $vs = $livreurs->getEntretiens();
+        $userId = $this->currentUserId();
+        if ($userId === null) {
+            Flight::redirect('/');
+            return;
+        }
 
-        Flight::render('entretien/list', ['liste' => $vs]);
+        $request = Flight::request();
+        $rawSearch = $request->query->q ?? '';
+        $search = is_string($rawSearch) ? trim($rawSearch) : '';
+        $rawPage = $request->query->page ?? 1;
+        $page = is_scalar($rawPage) ? filter_var($rawPage, FILTER_VALIDATE_INT) : false;
+        $page = $page === false || $page < 1 ? 1 : $page;
+
+        $entretien = new EntretienModel(Flight::db());
+        $perPage = 10;
+        $totalResults = $entretien->countEntretiens($userId, $search);
+        $totalPages = max(1, (int) ceil($totalResults / $perPage));
+        $page = min($page, $totalPages);
+        $liste = $entretien->getEntretiens($userId, $search, $perPage, ($page - 1) * $perPage);
+
+        Flight::render('entretien/list', [
+            'liste' => $liste,
+            'search' => $search,
+            'currentPage' => $page,
+            'totalPages' => $totalPages,
+            'totalResults' => $totalResults,
+        ]);
     }
 
     public function form()
     {
+        if ($this->currentUserId() === null) {
+            Flight::redirect('/');
+            return;
+        }
+
         $marques = new MarqueModel(Flight::db());
         $type = new TypeEntretienModel(Flight::db());
         $categorie = new CategorieModel(Flight::db());
@@ -36,15 +64,27 @@ class EntretienController
 
     public function find($id)
     {
+        $userId = $this->currentUserId();
+        if ($userId === null) {
+            Flight::redirect('/');
+            return;
+        }
+
         $e = new EntretienModel(Flight::db());
 
         Flight::render('entretien/fiche', [
-            'entretien' => $e->getEntretienId($id),
+            'entretien' => $e->getEntretienId((int) $id, $userId),
         ]);
     }
 
     public function create()
     {
+        $userId = $this->currentUserId();
+        if ($userId === null) {
+            Flight::redirect('/');
+            return;
+        }
+
         $request = Flight::request();
         $data = $request->data;
 
@@ -71,7 +111,7 @@ class EntretienController
             $vehiculeId = $vehicule->create($values['nom'], (int) $values['categorie'], (int) $values['marque']);
 
             $entretien = new EntretienModel($db);
-            $entretien->create($vehiculeId, $values['dateEntretien'], (int) $values['typeEntretien']);
+            $entretien->create($vehiculeId, $values['dateEntretien'], (int) $values['typeEntretien'], $userId);
 
             $db->commit();
             Flight::redirect('/entretiens');
@@ -122,5 +162,16 @@ class EntretienController
             'values' => $values,
             'errors' => $errors,
         ]);
+    }
+
+    private function currentUserId(): ?int
+    {
+        $user = $_SESSION['user'] ?? null;
+        if (!is_array($user)) {
+            return null;
+        }
+
+        $userId = filter_var($user['id'] ?? null, FILTER_VALIDATE_INT);
+        return $userId !== false && $userId > 0 ? (int) $userId : null;
     }
 }
