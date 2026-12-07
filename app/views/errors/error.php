@@ -26,12 +26,11 @@ $escape = static function ($value): string {
     <main class="container min-vh-100 d-flex align-items-center justify-content-center py-5">
         <section class="card shadow-sm text-center w-100">
             <div class="card-body p-5">
-                <p class="display-1 fw-bold text-primary mb-2"><?= $escape($statusCode) ?></p>
+                <p class="display-1 fw-bold text-danger mb-2"><?= $escape($statusCode) ?></p>
                 <h1 class="h3 mb-3"><?= $escape($title) ?></h1>
                 <p class="text-secondary mb-4"><?= $escape($message) ?></p>
                 <div class="d-flex flex-column flex-sm-row justify-content-center gap-2">
-                    <button class="btn btn-primary" type="button" id="goBack">Retour à la page précédente</button>
-                    <a class="btn btn-outline-secondary" href="<?= $escape($baseUrl) ?>">Accueil</a>
+                    <button class="btn btn-primary" type="button" id="goBack">Retour</button>
                 </div>
             </div>
         </section>
