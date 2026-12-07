@@ -1,8 +1,8 @@
 DELETE FROM categorie;
 DELETE FROM marque;
 DELETE FROM statutEntretien;
-DELETE FROM typeEntretirn;
-DELETE FROM roles;
+DELETE FROM typeEntretien;
+DELETE FROM role;
 DELETE FROM users;
 
 
@@ -27,12 +27,13 @@ insert into typeEntretien(libelle) VALUES
 ('Diagnostic');
 
 
-INSERT INTO roles(nom) VALUES
+INSERT INTO role(nom) VALUES
 ("Admin"),
 ("Client"),
 ("Gestionnaire");
 
 INSERT INTO users(nom, prenom, email, password_hash, telephone, idrole) VALUES
 ('RAKOTO', 'Jean', 'rakoto@gmail.com', '$2y$10$knjBMsPpMgcYiLe4wjZlouBpNpDC00.WH3Tu6PmxgLhVfD9pY7cSS', '034 02 153 48', (select id from role where nom='Admin')),
+('RABE', 'Zaka', 'rabe@gmail.com', '$2y$10$knjBMsPpMgcYiLe4wjZlouBpNpDC00.WH3Tu6PmxgLhVfD9pY7cSS', '033 01 254 15', (select id from role where nom='Gestionnaire')),
 ('RASOLO', 'Aina', 'rasolo@gmail.com', '$2y$10$knjBMsPpMgcYiLe4wjZlouBpNpDC00.WH3Tu6PmxgLhVfD9pY7cSS', '033 01 254 15', (select id from role where nom='Client'));
 
