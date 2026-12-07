@@ -38,7 +38,7 @@
             <div class="col-auto">
                 <button class="btn btn-outline-primary" type="submit">Rechercher</button>
                 <?php if ($search !== ''): ?>
-                    <a class="btn btn-outline-secondary" href="/entretiens">Effacer</a>
+                    <a class="btn btn-outline-secondary" href="/entretiens">Reinitialiser</a>
                 <?php endif; ?>
             </div>
         </form>
