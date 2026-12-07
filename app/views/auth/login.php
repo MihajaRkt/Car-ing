@@ -3,11 +3,15 @@
 /** @var array<string,string> $values */
 /** @var array<string,string> $errors */
 /** @var bool $success */
+/** @var int|null $attemptsRemaining */
+/** @var bool $authExpired */
 /** @var string $csrfToken */
 /** @var string $baseUrl */
 $values = $values ?? ['email' => ''];
 $errors = $errors ?? ['email' => '', 'password' => '', '_global' => ''];
 $success = $success ?? false;
+$attemptsRemaining = $attemptsRemaining ?? null;
+$authExpired = $authExpired ?? false;
 $csrfToken = $csrfToken ?? '';
 $baseUrl = $baseUrl ?? (defined('BASE_URL') ? BASE_URL . '/' : '/');
 $escape = static function ($value): string {
@@ -41,6 +45,16 @@ $invalidClass = static function (array $fieldErrors, string $field): string {
 
                         <?php if (!empty($errors['_global'])): ?>
                             <div class="alert alert-danger"><?= $escape($errors['_global']) ?></div>
+                        <?php endif; ?>
+
+                        <?php if ($authExpired): ?>
+                            <div class="alert alert-warning">Votre session a expiré. Veuillez vous reconnecter.</div>
+                        <?php endif; ?>
+
+                        <?php if (is_int($attemptsRemaining)): ?>
+                            <div class="alert alert-warning">
+                                Il vous reste <?= $escape($attemptsRemaining) ?> tentative(s) avant la suspension.
+                            </div>
                         <?php endif; ?>
 
                         <?php if ($success): ?>

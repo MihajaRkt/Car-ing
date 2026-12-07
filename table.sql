@@ -13,10 +13,16 @@ CREATE TABLE IF NOT EXISTS users (
     prenom TEXT NOT NULL,
     email TEXT NOT NULL UNIQUE,
     password_hash TEXT NOT NULL,
-    idrole INTEGER,
+    idrole INTEGER NOT NULL,
     telephone TEXT NOT NULL,
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (idrole) REFERENCES role (id)
+);
+
+CREATE TABLE IF NOT EXISTS login_attempts (
+    email TEXT PRIMARY KEY,
+    failed_attempts INTEGER NOT NULL DEFAULT 0,
+    locked_until INTEGER
 );
 
 DROP TABLE IF EXISTS categorie;

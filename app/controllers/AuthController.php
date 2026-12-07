@@ -15,9 +15,15 @@ class AuthController
 
     public function showLogin()
     {
+        $this->ensureSessionStarted();
+        $expired = !empty($_SESSION['auth_expired']);
+        unset($_SESSION['auth_expired']);
+
         Flight::render('auth/login', [
             'values' => ['email' => '', 'password' => ''],
             'errors' => ['email' => '', 'password' => ''],
+            'attemptsRemaining' => null,
+            'authExpired' => $expired,
             'success' => false
         ]);
     }
@@ -152,14 +158,21 @@ class AuthController
         }
 
         $svc = new UserService(Flight::db());
-        if (!$svc->login($res['values']['email'], (string)$input['password'])) {
+        $login = $svc->login($res['values']['email'], (string)$input['password']);
+        if (!$login['success']) {
             Flight::render('auth/login', [
                 'values' => $res['values'],
                 'errors' => [
                     'email' => '',
                     'password' => '',
-                    '_global' => 'Email ou mot de passe incorrect'
+                    '_global' => $login['locked']
+                        ? 'Trop de tentatives. Réessayez dans ' . $login['retry_after'] . ' seconde(s).'
+                        : 'Email ou mot de passe incorrect.'
                 ],
+                'attemptsRemaining' => $login['attempts_remaining'] <= 3 && !$login['locked']
+                    ? $login['attempts_remaining']
+                    : null,
+                'authExpired' => false,
                 'success' => false
             ]);
             return;
@@ -184,12 +197,17 @@ class AuthController
         }
 
         $_SESSION['user'] = $u;
+        $_SESSION['auth_token'] = bin2hex(random_bytes(32));
+        $_SESSION['auth_expires_at'] = time() + 900;
     }
 
     public function logout()
     {
         $this->ensureSessionStarted();
-        unset($_SESSION['user']);
+        unset($_SESSION['user'], $_SESSION['auth_token'], $_SESSION['auth_expires_at']);
+        if (!session_regenerate_id(true)) {
+            throw new RuntimeException("Impossible de renouveler l'identifiant de session.");
+        }
         Flight::redirect('/');
     }
 
