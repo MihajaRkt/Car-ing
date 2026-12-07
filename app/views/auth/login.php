@@ -47,7 +47,7 @@ $invalidClass = static function (array $fieldErrors, string $field): string {
                             <div class="alert alert-success">Connexion réussie ✅</div>
                         <?php endif; ?>
 
-                        <form id="loginForm" method="post" action="<?= $escape($baseUrl) ?>/login" novalidate>
+                        <form id="loginForm" method="post" action="<?= $escape($baseUrl) ?>login" novalidate>
                             <input type="hidden" name="csrf_token" value="<?= $escape($csrfToken) ?>">
                             <div id="formStatus" class="alert d-none"></div>
 
