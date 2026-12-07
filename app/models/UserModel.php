@@ -24,9 +24,9 @@ class UserModel
 
     public function findByEmail($email)
     {
-        $st = $this->pdo->prepare("SELECT 1 FROM users WHERE email=? LIMIT 1");
+        $st = $this->pdo->prepare("SELECT id, nom, prenom, email, telephone FROM users WHERE email=? LIMIT 1");
         $st->execute([(string)$email]);
-        return $st->fetchColumn();
+        return $st->fetch(PDO::FETCH_ASSOC);
     }
 
     public function create(string $nom, string $prenom, string $email, string $hash, string $telephone)

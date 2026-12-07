@@ -7,6 +7,7 @@ use app\services\Validator;
 use app\models\UserModel;
 
 use Flight;
+use RuntimeException;
 use Throwable;
 
 class AuthController
@@ -173,16 +174,29 @@ class AuthController
         $user = new UserModel(Flight::db());
         $u = $user->findByEmail($email);
 
-        $session = Flight::session();
-        $session->set('user', $u);
+        if (!is_array($u)) {
+            throw new RuntimeException('Utilisateur introuvable lors de la création de la session.');
+        }
+
+        $this->ensureSessionStarted();
+        if (!session_regenerate_id(true)) {
+            throw new RuntimeException("Impossible de renouveler l'identifiant de session.");
+        }
+
+        $_SESSION['user'] = $u;
     }
 
     public function logout()
     {
-        $session = Flight::session();
-        if ($session->get('user')) {
-            $session->clear('user');
-        }
+        $this->ensureSessionStarted();
+        unset($_SESSION['user']);
         Flight::redirect('/');
+    }
+
+    private function ensureSessionStarted(): void
+    {
+        if (session_status() !== PHP_SESSION_ACTIVE && !session_start()) {
+            throw new RuntimeException('Impossible de démarrer la session.');
+        }
     }
 }
