@@ -1,15 +1,282 @@
 <?php
+
+declare(strict_types=1);
+
 namespace app\controllers;
 
+use app\models\AppSettingModel;
+use app\models\CategorieModel;
+use app\models\MarqueModel;
 use app\models\VehiculeModel;
-
 use Flight;
+use PDOException;
 
-class VehiculeController {
+class VehiculeController
+{
+    public function liste(): void
+    {
+        $userId = $this->currentUserId();
+        if ($userId === null) {
+            Flight::redirect('/');
+            return;
+        }
 
-    // public function getVehicules() {
-    //     $chauffeurs=new VehiculeModel(Flight::db());
-    //     $vs = $chauffeurs->getVehicules();
-    //     return $vs;
-    // }
+        $request = Flight::request();
+        $rawSearch = $request->query->q ?? '';
+        $search = is_string($rawSearch) ? trim($rawSearch) : '';
+        $rawPage = $request->query->page ?? 1;
+        $page = is_scalar($rawPage) ? filter_var($rawPage, FILTER_VALIDATE_INT) : false;
+        $page = $page === false || $page < 1 ? 1 : $page;
+
+        $db = Flight::db();
+        $vehicules = new VehiculeModel($db);
+        $perPage = (new AppSettingModel($db))->getPaginationPageSize();
+        $totalResults = $vehicules->countVehicules($userId, $search);
+        $totalPages = max(1, (int) ceil($totalResults / $perPage));
+        $page = min($page, $totalPages);
+
+        Flight::render('vehicules/list', [
+            'liste' => $vehicules->getVehicules($userId, $search, $perPage, ($page - 1) * $perPage),
+            'search' => $search,
+            'currentPage' => $page,
+            'totalPages' => $totalPages,
+            'totalResults' => $totalResults,
+        ]);
+    }
+
+    public function form(): void
+    {
+        if ($this->currentUserId() === null) {
+            Flight::redirect('/');
+            return;
+        }
+
+        $this->renderForm();
+    }
+
+    public function create(): void
+    {
+        $userId = $this->currentUserId();
+        if ($userId === null) {
+            Flight::redirect('/');
+            return;
+        }
+
+        $values = $this->requestValues();
+        $errors = $this->validate($values);
+        if ($errors !== []) {
+            $this->renderForm($values, $errors);
+            return;
+        }
+
+        try {
+            $id = (new VehiculeModel(Flight::db()))->create(
+                $values['nom'],
+                (int) $values['categorie'],
+                (int) $values['marque'],
+                $userId
+            );
+            Flight::redirect('/vehicules/' . $id);
+        } catch (PDOException $e) {
+            $this->renderForm($values, [
+                '_global' => "L'enregistrement du véhicule a échoué. Veuillez réessayer.",
+            ]);
+        }
+    }
+
+    public function find($id): void
+    {
+        $userId = $this->currentUserId();
+        if ($userId === null) {
+            Flight::redirect('/');
+            return;
+        }
+
+        $vehicule = $this->findOwnedVehicle($id, $userId);
+        if ($vehicule === null) {
+            Flight::redirect('/vehicules');
+            return;
+        }
+
+        $this->renderFiche($vehicule);
+    }
+
+    public function editForm($id): void
+    {
+        $userId = $this->currentUserId();
+        if ($userId === null) {
+            Flight::redirect('/');
+            return;
+        }
+
+        $vehicule = $this->findOwnedVehicle($id, $userId);
+        if ($vehicule === null) {
+            Flight::redirect('/vehicules');
+            return;
+        }
+
+        $this->renderForm($this->formValues($vehicule), [], (int) $vehicule['id']);
+    }
+
+    public function update($id): void
+    {
+        $userId = $this->currentUserId();
+        if ($userId === null) {
+            Flight::redirect('/');
+            return;
+        }
+
+        $vehicule = $this->findOwnedVehicle($id, $userId);
+        if ($vehicule === null) {
+            Flight::redirect('/vehicules');
+            return;
+        }
+
+        $values = $this->requestValues();
+        $errors = $this->validate($values);
+        if ($errors !== []) {
+            $this->renderForm($values, $errors, (int) $vehicule['id']);
+            return;
+        }
+
+        try {
+            (new VehiculeModel(Flight::db()))->update(
+                (int) $vehicule['id'],
+                $userId,
+                $values['nom'],
+                (int) $values['categorie'],
+                (int) $values['marque']
+            );
+            Flight::redirect('/vehicules/' . (int) $vehicule['id']);
+        } catch (PDOException $e) {
+            $this->renderForm($values, [
+                '_global' => "La modification du véhicule a échoué. Veuillez réessayer.",
+            ], (int) $vehicule['id']);
+        }
+    }
+
+    public function delete($id): void
+    {
+        $userId = $this->currentUserId();
+        if ($userId === null) {
+            Flight::redirect('/');
+            return;
+        }
+
+        $vehicule = $this->findOwnedVehicle($id, $userId);
+        if ($vehicule === null) {
+            Flight::redirect('/vehicules');
+            return;
+        }
+
+        $model = new VehiculeModel(Flight::db());
+        if ($model->hasEntretiens((int) $vehicule['id'])) {
+            $this->renderFiche($vehicule, 'Ce véhicule ne peut pas être supprimé car il possède déjà des entretiens.');
+            return;
+        }
+
+        try {
+            $model->delete((int) $vehicule['id'], $userId);
+            Flight::redirect('/vehicules');
+        } catch (PDOException $e) {
+            $this->renderFiche($vehicule, 'La suppression du véhicule a échoué. Veuillez réessayer.');
+        }
+    }
+
+    /** @param array<string, string> $values */
+    private function renderForm(array $values = [], array $errors = [], ?int $id = null): void
+    {
+        Flight::render('vehicules/form', [
+            'values' => $values,
+            'errors' => $errors,
+            'vehiculeId' => $id,
+            'marques' => (new MarqueModel(Flight::db()))->getAll(),
+            'categories' => (new CategorieModel(Flight::db()))->getCategories(),
+        ]);
+    }
+
+    /** @param array<string, mixed> $vehicule */
+    private function renderFiche(array $vehicule, ?string $error = null): void
+    {
+        Flight::render('vehicules/fiche', [
+            'vehicule' => $vehicule,
+            'error' => $error,
+            'hasEntretiens' => (new VehiculeModel(Flight::db()))->hasEntretiens((int) $vehicule['id']),
+        ]);
+    }
+
+    /** @return array<string, string> */
+    private function requestValues(): array
+    {
+        $data = Flight::request()->data;
+
+        return [
+            'nom' => trim((string) ($data->nom ?? '')),
+            'categorie' => (string) ($data->categorie ?? ''),
+            'marque' => (string) ($data->marque ?? ''),
+        ];
+    }
+
+    /** @param array<string, string> $values
+     *  @return array<string, string>
+     */
+    private function validate(array $values): array
+    {
+        $errors = ['nom' => '', 'categorie' => '', 'marque' => ''];
+        if ($values['nom'] === '') {
+            $errors['nom'] = 'Le nom du véhicule est obligatoire.';
+        }
+
+        $categoryIds = array_column((new CategorieModel(Flight::db()))->getCategories(), 'id');
+        if (
+            filter_var($values['categorie'], FILTER_VALIDATE_INT) === false
+            || !in_array((int) $values['categorie'], array_map('intval', $categoryIds), true)
+        ) {
+            $errors['categorie'] = 'Veuillez sélectionner une catégorie valide.';
+        }
+
+        $brandIds = array_column((new MarqueModel(Flight::db()))->getAll(), 'id');
+        if (
+            filter_var($values['marque'], FILTER_VALIDATE_INT) === false
+            || !in_array((int) $values['marque'], array_map('intval', $brandIds), true)
+        ) {
+            $errors['marque'] = 'Veuillez sélectionner une marque valide.';
+        }
+
+        return array_filter($errors, static fn(string $error): bool => $error !== '');
+    }
+
+    /** @param array<string, mixed> $vehicule
+     *  @return array<string, string>
+     */
+    private function formValues(array $vehicule): array
+    {
+        return [
+            'nom' => (string) $vehicule['nom'],
+            'categorie' => (string) $vehicule['categorie_id'],
+            'marque' => (string) $vehicule['marque_id'],
+        ];
+    }
+
+    /** @return array<string, mixed>|null */
+    private function findOwnedVehicle($id, int $userId): ?array
+    {
+        $id = filter_var($id, FILTER_VALIDATE_INT);
+        if ($id === false || $id < 1) {
+            return null;
+        }
+
+        return (new VehiculeModel(Flight::db()))->findById((int) $id, $userId);
+    }
+
+    private function currentUserId(): ?int
+    {
+        $user = $_SESSION['user'] ?? null;
+        if (!is_array($user)) {
+            return null;
+        }
+
+        $id = filter_var($user['id'] ?? null, FILTER_VALIDATE_INT);
+        return $id !== false && $id > 0 ? (int) $id : null;
+    }
 }

@@ -1,7 +1,3 @@
-<?php
-var_dump($_SESSION['user']);
-?>
-
 <!DOCTYPE html>
 <html lang="fr">
 
@@ -13,6 +9,8 @@ var_dump($_SESSION['user']);
 </head>
 
 <body>
+    <?php include __DIR__ . '/../includes/navbar-client.html'; ?>
+
     <?php
     $liste = $liste ?? [];
     $search = $search ?? '';
