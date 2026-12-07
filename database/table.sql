@@ -50,7 +50,9 @@ DROP TABLE IF EXISTS typeEntretien;
 
 CREATE TABLE typeEntretien (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    libelle TEXT NOT NULL
+    libelle TEXT NOT NULL,
+    description TEXT NOT NULL,
+    temps_estimation TEXT NOT NULL
 );
 
 DROP TABLE IF EXISTS vehicule;
@@ -70,11 +72,13 @@ CREATE TABLE entretienVehicule (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     vehicule INTEGER NOT NULL,
     id_user INT NOT NULL,
+    id_gestionnaire INT NOT NULL,
     dateEntretien TEXT,
     typeEntretien INTEGER,
     statutEntretien INTEGER,
     FOREIGN KEY (vehicule) REFERENCES vehicule (id),
     FOREIGN KEY (id_user) REFERENCES users (id),
+    FOREIGN KEY (id_gestionnaire) REFERENCES users (id),
     FOREIGN KEY (typeEntretien) REFERENCES typeEntretien (id),
     FOREIGN KEY (statutEntretien) REFERENCES statutEntretien (id)
 );
