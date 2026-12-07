@@ -34,7 +34,8 @@ $router->group('', function (Router $router) use ($app) {
 	// $router->get('/', [$livreur, 'getAll']);
 
 	$auth = new AuthController();
-	$router->get('/', [$auth, 'showLogin']);
+	$router->get('/', [$auth, 'home']);
+	$router->get('/login', [$auth, 'showLogin']);
 	$router->get('/register', [$auth, 'showRegister']);
 	$router->post('/register', [$auth, 'postRegister']);
 	$router->post('/login', [$auth, 'postLogin']);

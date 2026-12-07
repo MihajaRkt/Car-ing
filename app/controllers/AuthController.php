@@ -2,6 +2,7 @@
 
 namespace app\controllers;
 
+use app\models\TypeEntretienModel;
 use app\services\UserService;
 use app\services\Validator;
 use app\models\UserModel;
@@ -12,6 +13,15 @@ use Throwable;
 
 class AuthController
 {
+
+    public function home()
+    {
+        $types = new TypeEntretienModel(Flight::db());
+        $l = $types->getAll();
+        Flight::render('accueil', [
+            'list' => $l,
+        ]);
+    }
 
     public function showLogin()
     {
