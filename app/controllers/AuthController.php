@@ -166,12 +166,13 @@ class AuthController
                     'email' => '',
                     'password' => '',
                     '_global' => $login['locked']
-                        ? 'Trop de tentatives. Réessayez dans ' . $login['retry_after'] . ' seconde(s).'
+                        ? 'Trop de tentatives.'
                         : 'Email ou mot de passe incorrect.'
                 ],
                 'attemptsRemaining' => $login['attempts_remaining'] <= 3 && !$login['locked']
                     ? $login['attempts_remaining']
                     : null,
+                'retryAfter' => $login['locked'] ? $login['retry_after'] : 0,
                 'authExpired' => false,
                 'success' => false
             ]);

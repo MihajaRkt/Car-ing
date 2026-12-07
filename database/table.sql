@@ -19,10 +19,17 @@ CREATE TABLE IF NOT EXISTS users (
     FOREIGN KEY (idrole) REFERENCES role (id)
 );
 
+DROP TABLE IF EXISTS login_attempts;
 CREATE TABLE IF NOT EXISTS login_attempts (
     email TEXT PRIMARY KEY,
     failed_attempts INTEGER NOT NULL DEFAULT 0,
     locked_until INTEGER
+);
+
+DROP TABLE IF EXISTS app_settings;
+CREATE TABLE IF NOT EXISTS app_settings (
+    setting_key TEXT PRIMARY KEY,
+    setting_value TEXT NOT NULL
 );
 
 DROP TABLE IF EXISTS categorie;
