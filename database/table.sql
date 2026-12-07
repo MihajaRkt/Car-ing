@@ -20,6 +20,7 @@ CREATE TABLE IF NOT EXISTS users (
 );
 
 DROP TABLE IF EXISTS login_attempts;
+
 CREATE TABLE IF NOT EXISTS login_attempts (
     email TEXT PRIMARY KEY,
     failed_attempts INTEGER NOT NULL DEFAULT 0,
@@ -27,6 +28,7 @@ CREATE TABLE IF NOT EXISTS login_attempts (
 );
 
 DROP TABLE IF EXISTS app_settings;
+
 CREATE TABLE IF NOT EXISTS app_settings (
     setting_key TEXT PRIMARY KEY,
     setting_value TEXT NOT NULL
@@ -69,6 +71,8 @@ CREATE TABLE vehicule (
     nom TEXT NOT NULL,
     categorie INTEGER,
     marque INTEGER,
+    id_proprietaire INT NOT NULL,
+    FOREIGN KEY (id_proprietaire) REFERENCES users (id),
     FOREIGN KEY (categorie) REFERENCES categorie (id),
     FOREIGN KEY (marque) REFERENCES marque (id)
 );
@@ -79,7 +83,7 @@ CREATE TABLE entretienVehicule (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     vehicule INTEGER NOT NULL,
     id_user INT NOT NULL,
-    id_gestionnaire INT NOT NULL,
+    id_gestionnaire INT,
     dateEntretien TEXT,
     typeEntretien INTEGER,
     statutEntretien INTEGER,

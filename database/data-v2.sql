@@ -59,14 +59,14 @@ INSERT INTO typeEntretien (id, libelle, description, temps_estimation) VALUES
     (7, 'Climatisation',    'Recharge gaz + contrôle du système de climatisation',     '1h');
 
 -- 8. Véhicules
-INSERT INTO vehicule (id, nom, categorie, marque) VALUES
-    (1, 'Toyota Corolla 2020',   1, 1),
-    (2, 'Renault Clio 2019',     4, 2),
-    (3, 'Peugeot 3008 2021',     2, 3),
-    (4, 'Ford Ranger 2018',      5, 5),
-    (5, 'Mercedes Classe C 2022',1, 6),
-    (6, 'Citroën Berlingo 2017', 3, 4),
-    (7, 'Toyota RAV4 2023',      2, 1);
+INSERT INTO vehicule (id, nom, categorie, marque, id_proprietaire) VALUES
+    (1, 'Toyota Corolla 2020',   1, 1, 2),
+    (2, 'Renault Clio 2019',     4, 2, 2),
+    (3, 'Peugeot 3008 2021',     2, 3, 3),
+    (4, 'Ford Ranger 2018',      5, 5, 3),
+    (5, 'Mercedes Classe C 2022',1, 6, 4),
+    (6, 'Citroën Berlingo 2017', 3, 4, 4),
+    (7, 'Toyota RAV4 2023',      2, 1, 4);
 
 -- 9. Entretiens
 INSERT INTO entretienVehicule (id, vehicule, id_user, id_gestionnaire, dateEntretien, typeEntretien, statutEntretien) VALUES
