@@ -45,8 +45,21 @@ final class RoleMiddleware
 
         $role = strtolower((string) ($user['role'] ?? ''));
         if (!\in_array($role, $this->allowedRoles, true)) {
-            Flight::halt(403, 'Accès interdit.');
+            \ob_start();
+            Flight::render('errors/error', [
+                'statusCode' => 403,
+                'title' => 'Accès interdit',
+                'message' => "Vous n'avez pas les autorisations nécessaires pour accéder à cette page.",
+                'baseUrl' => \defined('BASE_URL') ? BASE_URL . '/' : '/',
+                'nonce' => (string) Flight::get('csp_nonce'),
+            ]);
+            $html = (string) \ob_get_clean();
+
+            Flight::halt(403, $html);
+            return false;
         }
+
+        $_SESSION['auth_expires_at'] = time() + 300;
 
         return true;
     }

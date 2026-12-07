@@ -15,6 +15,18 @@ use flight\net\Router;
  * @var Engine $app
  */
 
+$app->map('notFound', static function () use ($app): void {
+	(new SecurityHeadersMiddleware($app))->before([]);
+	$app->response()->status(404);
+	Flight::render('errors/error', [
+		'statusCode' => 404,
+		'title' => 'Page introuvable',
+		'message' => "La page que vous recherchez n'existe pas ou a été déplacée.",
+		'baseUrl' => defined('BASE_URL') ? BASE_URL . '/' : '/',
+		'nonce' => (string) $app->get('csp_nonce'),
+	]);
+});
+
 // This wraps all routes in the group with the SecurityHeadersMiddleware
 $router->group('', function (Router $router) use ($app) {
 

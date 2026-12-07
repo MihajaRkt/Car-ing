@@ -198,7 +198,7 @@ class AuthController
 
         $_SESSION['user'] = $u;
         $_SESSION['auth_token'] = bin2hex(random_bytes(32));
-        $_SESSION['auth_expires_at'] = time() + 900;
+        $_SESSION['auth_expires_at'] = time() + 300;
     }
 
     public function logout()
