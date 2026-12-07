@@ -4,7 +4,7 @@ use app\controllers\ApiExampleController;
 use app\controllers\AuthController;
 use app\controllers\EntretienController;
 use app\controllers\InterfaceController;
-
+use app\controllers\VehiculeController;
 use app\middlewares\RoleMiddleware;
 use app\middlewares\SecurityHeadersMiddleware;
 use flight\Engine;
@@ -51,6 +51,17 @@ $router->group('', function (Router $router) use ($app) {
 		$router->get('/entretiens/form', [$entretien, 'form']);
 		$router->post('/entretiens', [$entretien, 'create']);
 	}, [new RoleMiddleware(['client', 'gestionnaire', 'admin'])]);
+
+	$router->group('', function (Router $router) {
+		$v = new VehiculeController();
+		$router->get('/vehicules/form', [$v, 'form']);
+		$router->get('/vehicules/@id/modifier', [$v, 'editForm']);
+		$router->post('/vehicules/@id/modifier', [$v, 'update']);
+		$router->post('/vehicules/@id/supprimer', [$v, 'delete']);
+		$router->get('/vehicules/@id', [$v, 'find']);
+		$router->get('/vehicules', [$v, 'liste']);
+		$router->post('/vehicules', [$v, 'create']);
+	}, [new RoleMiddleware(['client'])]);
 
 	$router->group('', function (Router $router) {
 		$entretien = new EntretienController();

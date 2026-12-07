@@ -8,7 +8,6 @@ use app\models\EntretienModel;
 use app\models\MarqueModel;
 use app\models\TypeEntretienModel;
 use app\models\VehiculeModel;
-use FilesystemIterator;
 use Flight;
 use Throwable;
 
@@ -48,20 +47,27 @@ class EntretienController
 
     public function form()
     {
-        if ($this->currentUserId() === null) {
+        $userId = $this->currentUserId();
+        if ($userId === null) {
             Flight::redirect('/');
             return;
         }
 
-        $marques = new MarqueModel(Flight::db());
-        $type = new TypeEntretienModel(Flight::db());
-        $categorie = new CategorieModel(Flight::db());
+        $rawVehicleId = Flight::request()->query->vehicule ?? '';
+        $vehicleId = $rawVehicleId === '' ? null : filter_var($rawVehicleId, FILTER_VALIDATE_INT);
+        if ($vehicleId !== null) {
+            $vehicle = $vehicleId !== false && $vehicleId > 0
+                ? (new VehiculeModel(Flight::db()))->findById((int) $vehicleId, $userId)
+                : null;
+            if ($vehicle === null) {
+                Flight::redirect('/vehicules');
+                return;
+            }
+        } else {
+            $vehicle = null;
+        }
 
-        Flight::render('entretien/form', [
-            'marques' => $marques->getAll(),
-            'types' => $type->getAll(),
-            'categories' => $categorie->getCategories(),
-        ]);
+        $this->renderForm([], [], $vehicle, $userId);
     }
 
     public function find($id)
@@ -91,16 +97,31 @@ class EntretienController
         $data = $request->data;
 
         $values = [
+            'vehicule_id' => (string) ($data->vehicule_id ?? ''),
             'nom' => trim((string) ($data->nom ?? '')),
             'marque' => (string) ($data->marque ?? ''),
             'categorie' => (string) ($data->categorie ?? ''),
             'dateEntretien' => (string) ($data->dateEntretien ?? ''),
             'typeEntretien' => (string) ($data->typeEntretien ?? ''),
         ];
-        $errors = $this->validate($values);
+        $selectedVehicle = null;
+        if ($values['vehicule_id'] !== '') {
+            $vehicleId = filter_var($values['vehicule_id'], FILTER_VALIDATE_INT);
+            if ($vehicleId !== false && $vehicleId > 0) {
+                $selectedVehicle = (new VehiculeModel(Flight::db()))->findById((int) $vehicleId, $userId);
+            }
+            if ($selectedVehicle === null) {
+                $this->renderForm($values, [
+                    '_global' => 'Le véhicule sélectionné est introuvable ou ne vous appartient pas.',
+                ], null, $userId);
+                return;
+            }
+        }
+
+        $errors = $this->validate($values, $selectedVehicle !== null);
 
         if ($errors !== []) {
-            $this->renderForm($values, $errors);
+            $this->renderForm($values, $errors, $selectedVehicle, $userId);
             return;
         }
 
@@ -109,8 +130,17 @@ class EntretienController
         try {
             $db->beginTransaction();
 
-            $vehicule = new VehiculeModel($db);
-            $vehiculeId = $vehicule->create($values['nom'], (int) $values['categorie'], (int) $values['marque']);
+            if ($selectedVehicle !== null) {
+                $vehiculeId = (int) $selectedVehicle['id'];
+            } else {
+                $vehicule = new VehiculeModel($db);
+                $vehiculeId = $vehicule->create(
+                    $values['nom'],
+                    (int) $values['categorie'],
+                    (int) $values['marque'],
+                    $userId
+                );
+            }
 
             $entretien = new EntretienModel($db);
             $entretien->create($vehiculeId, $values['dateEntretien'], (int) $values['typeEntretien'], $userId);
@@ -124,22 +154,24 @@ class EntretienController
 
             $this->renderForm($values, [
                 '_global' => "L'enregistrement a échoué. Veuillez réessayer.",
-            ]);
+            ], $selectedVehicle, $userId);
         }
     }
 
-    private function validate(array $values): array
+    private function validate(array $values, bool $vehicleIsSelected = false): array
     {
         $errors = [];
 
-        if ($values['nom'] === '') {
-            $errors['nom'] = 'Le nom du véhicule est obligatoire.';
-        }
-        if (filter_var($values['marque'], FILTER_VALIDATE_INT) === false || (int) $values['marque'] < 1) {
-            $errors['marque'] = 'Veuillez sélectionner une marque.';
-        }
-        if (filter_var($values['categorie'], FILTER_VALIDATE_INT) === false || (int) $values['categorie'] < 1) {
-            $errors['categorie'] = 'Veuillez sélectionner une catégorie.';
+        if (!$vehicleIsSelected) {
+            if ($values['nom'] === '') {
+                $errors['nom'] = 'Le nom du véhicule est obligatoire.';
+            }
+            if (filter_var($values['marque'], FILTER_VALIDATE_INT) === false || (int) $values['marque'] < 1) {
+                $errors['marque'] = 'Veuillez sélectionner une marque.';
+            }
+            if (filter_var($values['categorie'], FILTER_VALIDATE_INT) === false || (int) $values['categorie'] < 1) {
+                $errors['categorie'] = 'Veuillez sélectionner une catégorie.';
+            }
         }
         if ($values['dateEntretien'] === '') {
             $errors['dateEntretien'] = "La date d'entretien est obligatoire.";
@@ -151,8 +183,19 @@ class EntretienController
         return $errors;
     }
 
-    private function renderForm(array $values = [], array $errors = []): void
+    private function renderForm(
+        array $values = [],
+        array $errors = [],
+        ?array $selectedVehicle = null,
+        ?int $userId = null
+    ): void
     {
+        $userId = $userId ?? $this->currentUserId();
+        if ($userId === null) {
+            Flight::redirect('/');
+            return;
+        }
+
         $marques = new MarqueModel(Flight::db());
         $type = new TypeEntretienModel(Flight::db());
         $categorie = new CategorieModel(Flight::db());
@@ -163,6 +206,7 @@ class EntretienController
             'categories' => $categorie->getCategories(),
             'values' => $values,
             'errors' => $errors,
+            'vehicule' => $selectedVehicle,
         ]);
     }
 
