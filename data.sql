@@ -1,3 +1,11 @@
+DELETE FROM categorie;
+DELETE FROM marque;
+DELETE FROM statutEntretien;
+DELETE FROM typeEntretirn;
+DELETE FROM roles;
+DELETE FROM users;
+
+
 INSERT INTO categorie(libelle) VALUES
 ('4 roues'),
 ('2 roues');
@@ -19,6 +27,12 @@ insert into typeEntretien(libelle) VALUES
 ('Diagnostic');
 
 
-select ev.id, ev.dateEntretien, v.nom, s.libelle, t.libelle from entretienVehicule ev join vehicule v on ev.id = v.id
-join statutEntretien s on s.id = ev.id
-join  typeEntretien t on t.id = ev.id;
+INSERT INTO roles(nom) VALUES
+("Admin"),
+("Client"),
+("Gestionnaire");
+
+INSERT INTO users(nom, prenom, email, password_hash, telephone, idrole) VALUES
+('RAKOTO', 'Jean', 'rakoto@gmail.com', '$2y$10$knjBMsPpMgcYiLe4wjZlouBpNpDC00.WH3Tu6PmxgLhVfD9pY7cSS', '034 02 153 48', (select id from role where nom='Admin')),
+('RASOLO', 'Aina', 'rasolo@gmail.com', '$2y$10$knjBMsPpMgcYiLe4wjZlouBpNpDC00.WH3Tu6PmxgLhVfD9pY7cSS', '033 01 254 15', (select id from role where nom='Client'));
+

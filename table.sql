@@ -1,38 +1,47 @@
+DROP TABLE IF EXISTS roles;
+CREATE TABLE roles(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nom TEXT NOT NULL
+);
+
+DROP TABLE IF EXISTS users;
 CREATE TABLE IF NOT EXISTS users (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     nom TEXT NOT NULL,
     prenom TEXT NOT NULL,
     email TEXT NOT NULL UNIQUE,
     password_hash TEXT NOT NULL,
+    idrole INTEGER,
     telephone TEXT NOT NULL,
-    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (idrole) REFERENCES role(id)
 );
 
--- Table catégorie (référencée par vehicule)
+DROP TABLE IF EXISTS categorie;
 CREATE TABLE categorie (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     libelle TEXT NOT NULL
 );
 
--- Table marque (référencée par vehicule)
+DROP TABLE IF EXISTS marque;
 CREATE TABLE marque (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     libelle TEXT NOT NULL
 );
 
--- Table statutEntretien (référencée par entretienVehicule et entretienVehiculeHistorique)
+DROP TABLE IF EXISTS statutEntretien;
 CREATE TABLE statutEntretien (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     libelle TEXT NOT NULL
 );
 
--- Table typeEntretien (référencée par entretienVehicule)
+DROP TABLE IF EXISTS typeEntretien;
 CREATE TABLE typeEntretien (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     libelle TEXT NOT NULL
 );
 
--- Table vehicule
+DROP TABLE IF EXISTS vehicule;
 CREATE TABLE vehicule (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     nom TEXT NOT NULL,
@@ -42,7 +51,7 @@ CREATE TABLE vehicule (
     FOREIGN KEY (marque) REFERENCES marque (id)
 );
 
--- Table entretienVehicule
+DROP TABLE IF EXISTS entretienVehicule;
 CREATE TABLE entretienVehicule (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     vehicule INTEGER NOT NULL,
@@ -54,7 +63,7 @@ CREATE TABLE entretienVehicule (
     FOREIGN KEY (statutEntretien) REFERENCES statutEntretien (id)
 );
 
--- Table entretienVehiculeHistorique
+DROP TABLE IF EXISTS entretienVehiculeHistorique;
 CREATE TABLE entretienVehiculeHistorique (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     idvehicule INTEGER NOT NULL,
