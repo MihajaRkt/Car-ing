@@ -1,20 +1,21 @@
+<?php
+$escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Détail de l'entretien</title>
-    <link rel="stylesheet" href="/bootstrap/css/bootstrap.min.css">
+    <?php $pageTitle = "Détail de l'entretien"; include __DIR__ . '/../includes/head.php'; ?>
 </head>
 <body>
-    <main class="container py-4" style="max-width: 760px;">
-        <a class="btn btn-outline-secondary mb-4" href="/entretiens">← Retour aux entretiens</a>
+    <?php include __DIR__ . '/../includes/navbar.php'; ?>
+    <main class="container">
+        <a class="btn btn-outline-secondary mb-4" href="<?= $escape($appBaseUrl) ?>entretiens">Retour aux entretiens</a>
 
         <?php if ($entretien === null): ?>
             <section class="border rounded p-3 mb-4">
                 <h1 class="h3">Cette fiche n'existe pas.</h1>
                 <p>Elle a peut-être été supprimée ou l'adresse est incorrecte.</p>
-                <a class="btn btn-primary" href="/entretiens">Voir la liste</a>
+                <a class="btn btn-primary" href="<?= $escape($appBaseUrl) ?>entretiens">Voir la liste</a>
             </section>
         <?php else: ?>
             <header class="mb-4">

@@ -5,28 +5,24 @@ $marques = $marques ?? [];
 $categories = $categories ?? [];
 $vehiculeId = $vehiculeId ?? null;
 $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-$action = $vehiculeId === null ? '/vehicules' : '/vehicules/' . (int) $vehiculeId . '/modifier';
 ?>
 <!DOCTYPE html>
 <html lang="fr">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= $vehiculeId === null ? 'Ajouter un véhicule' : 'Modifier un véhicule' ?></title>
-    <link rel="stylesheet" href="/bootstrap/css/bootstrap.min.css">
+    <?php $pageTitle = $vehiculeId === null ? 'Ajouter un véhicule' : 'Modifier un véhicule'; include __DIR__ . '/../includes/head.php'; ?>
 </head>
 
 <body>
-    <?php include __DIR__ . '/../includes/navbar-client.html'; ?>
-    <main class="container py-4" style="max-width: 760px;">
+    <?php include __DIR__ . '/../includes/navbar.php'; ?>
+    <main class="container">
         <h1 class="mb-4"><?= $vehiculeId === null ? 'Ajouter un véhicule' : 'Modifier un véhicule' ?></h1>
 
         <?php if (!empty($errors['_global'])): ?>
             <div class="alert alert-danger"><?= $escape($errors['_global']) ?></div>
         <?php endif; ?>
 
-        <form action="<?= $escape($action) ?>" method="post">
+        <form action="<?= $escape($appBaseUrl . ($vehiculeId === null ? 'vehicules' : 'vehicules/' . (int) $vehiculeId . '/modifier')) ?>" method="post">
             <div class="mb-3">
                 <label for="nom" class="form-label">Nom ou matricule</label>
                 <input type="text" class="form-control <?= !empty($errors['nom']) ? 'is-invalid' : '' ?>" id="nom" name="nom" value="<?= $escape($values['nom'] ?? '') ?>" required>
@@ -56,7 +52,7 @@ $action = $vehiculeId === null ? '/vehicules' : '/vehicules/' . (int) $vehiculeI
             </div>
 
             <button type="submit" class="btn btn-primary"><?= $vehiculeId === null ? 'Enregistrer' : 'Enregistrer les modifications' ?></button>
-            <a href="<?= $vehiculeId === null ? '/vehicules' : '/vehicules/' . (int) $vehiculeId ?>" class="btn btn-outline-secondary">Annuler</a>
+            <a href="<?= $escape($appBaseUrl . ($vehiculeId === null ? 'vehicules' : 'vehicules/' . (int) $vehiculeId)) ?>" class="btn btn-outline-secondary">Annuler</a>
         </form>
     </main>
 </body>

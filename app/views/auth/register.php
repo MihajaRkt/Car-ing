@@ -21,12 +21,11 @@ $invalidClass = static function (array $fieldErrors, string $field): string {
 <html lang="fr">
 
 <head>
-    <meta charset="UTF-8">
-    <title>Inscription</title>
-    <link rel="stylesheet" href="<?= $escape($baseUrl) ?>bootstrap/css/bootstrap.min.css">
+    <?php $pageTitle = 'Inscription'; include __DIR__ . '/../includes/head.php'; ?>
 </head>
 
 <body class="bg-light">
+    <?php include __DIR__ . '/../includes/navbar.php'; ?>
     <div class="container mt-5">
         <div class="row justify-content-center">
             <div class="col-md-6">
@@ -44,7 +43,7 @@ $invalidClass = static function (array $fieldErrors, string $field): string {
                             <div class="alert alert-success">Inscription réussie ✅</div>
                         <?php endif; ?>
 
-                        <form id="registerForm" method="post" action="<?= $escape($baseUrl) ?>register" novalidate>
+                        <form id="registerForm" method="post" action="<?= $escape($appBaseUrl) ?>register" novalidate>
                             <input type="hidden" name="csrf_token" value="<?= $escape($csrfToken) ?>">
                             <div id="formStatus" class="alert d-none"></div>
 
@@ -87,7 +86,7 @@ $invalidClass = static function (array $fieldErrors, string $field): string {
                             <button class="btn btn-primary w-100" type="submit">S'inscrire</button>
                         </form>
 
-                        <script src="<?= $escape($baseUrl) ?>js/validation-ajax.js" defer></script>
+                        <script nonce="<?= $escape($appCspNonce) ?>" src="<?= $escape($appAssetBaseUrl) ?>js/validation-ajax.js" defer></script>
                     </div>
                 </div>
             </div>

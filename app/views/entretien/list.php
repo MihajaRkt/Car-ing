@@ -2,14 +2,11 @@
 <html lang="fr">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Entretiens</title>
-    <link rel="stylesheet" href="/bootstrap/css/bootstrap.min.css">
+    <?php $pageTitle = 'Entretiens'; include __DIR__ . '/../includes/head.php'; ?>
 </head>
 
 <body>
-    <?php include __DIR__ . '/../includes/navbar-client.html'; ?>
+    <?php include __DIR__ . '/../includes/navbar.php'; ?>
 
     <?php
     $liste = $liste ?? [];
@@ -18,21 +15,21 @@
     $totalPages = $totalPages ?? 1;
     $totalResults = $totalResults ?? count($liste);
     $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-    $pageUrl = static fn(int $page): string => '/entretiens?' . http_build_query([
+    $pageUrl = static fn(int $page): string => $appBaseUrl . 'entretiens?' . http_build_query([
         'q' => $search,
         'page' => $page,
     ]);
     ?>
-    <main class="container py-4" style="max-width: 760px;">
+    <main class="container">
         <header class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
             <div>
                 <h1 class="mb-1">Entretiens</h1>
                 <p class="text-muted mb-0">Suivez les opérations prévues pour chaque véhicule.</p>
             </div>
-            <a class="btn btn-primary" href="/entretiens/form">Planifier un entretien</a>
+            <a class="btn btn-primary" href="<?= $escape($appBaseUrl) ?>entretiens/form">Planifier un entretien</a>
         </header>
 
-        <form class="row g-2 mb-4" method="get" action="/entretiens" role="search">
+        <form class="row g-2 mb-4" method="get" action="<?= $escape($appBaseUrl) ?>entretiens" role="search">
             <div class="col">
                 <label class="visually-hidden" for="entretien-search">Rechercher un entretien</label>
                 <input class="form-control" id="entretien-search" type="search" name="q" value="<?= $escape($search) ?>" placeholder="Véhicule, type, statut ou date">
@@ -40,7 +37,7 @@
             <div class="col-auto">
                 <button class="btn btn-outline-primary" type="submit">Rechercher</button>
                 <?php if ($search !== ''): ?>
-                    <a class="btn btn-outline-secondary" href="/entretiens">Reinitialiser</a>
+                    <a class="btn btn-outline-secondary" href="<?= $escape($appBaseUrl) ?>entretiens">Réinitialiser</a>
                 <?php endif; ?>
             </div>
         </form>
@@ -53,7 +50,7 @@
                 <?php else: ?>
                     <h2 class="h4">Aucun entretien planifié</h2>
                     <p class="mb-3">Créez le premier entretien pour commencer le suivi.</p>
-                    <a class="btn btn-primary" href="/entretiens/form">Ajouter un entretien</a>
+                    <a class="btn btn-primary" href="<?= $escape($appBaseUrl) ?>entretiens/form">Ajouter un entretien</a>
                 <?php endif; ?>
             </section>
         <?php else: ?>
@@ -82,7 +79,7 @@
                                     <td><?= $escape($e['type'] ?? 'Non défini') ?></td>
                                     <td><span class="badge text-bg-secondary"><?= $escape($e['statut'] ?? 'Non défini') ?></span></td>
                                     <td><?= $escape($e['dateEntretien'] ?? 'Non définie') ?></td>
-                                    <td><a class="btn btn-sm btn-outline-primary" href="/entretiens/<?= (int) $e['id'] ?>">Détail</a></td>
+                                    <td><a class="btn btn-sm btn-outline-primary" href="<?= $escape($appBaseUrl) ?>entretiens/<?= (int) $e['id'] ?>">Détail</a></td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>

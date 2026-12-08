@@ -7,16 +7,13 @@ $hasEntretiens = $hasEntretiens ?? false;
 <html lang="fr">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Fiche véhicule</title>
-    <link rel="stylesheet" href="/bootstrap/css/bootstrap.min.css">
+    <?php $pageTitle = 'Fiche véhicule'; include __DIR__ . '/../includes/head.php'; ?>
 </head>
 
 <body>
-    <?php include __DIR__ . '/../includes/navbar-client.html'; ?>
-    <main class="container py-4" style="max-width: 760px;">
-        <a class="btn btn-outline-secondary mb-4" href="/vehicules">Retour aux véhicules</a>
+    <?php include __DIR__ . '/../includes/navbar.php'; ?>
+    <main class="container">
+        <a class="btn btn-outline-secondary mb-4" href="<?= $escape($appBaseUrl) ?>vehicules">Retour aux véhicules</a>
 
         <?php if (!empty($error)): ?>
             <div class="alert alert-danger"><?= $escape($error) ?></div>
@@ -40,10 +37,10 @@ $hasEntretiens = $hasEntretiens ?? false;
         </section>
 
         <div class="d-flex flex-wrap gap-2">
-            <a class="btn btn-primary" href="/entretiens/form?vehicule=<?= (int) $vehicule['id'] ?>">Faire un entretien</a>
-            <a class="btn btn-outline-primary" href="/vehicules/<?= (int) $vehicule['id'] ?>/modifier">Modifier</a>
+            <a class="btn btn-primary" href="<?= $escape($appBaseUrl) ?>entretiens/form?vehicule=<?= (int) $vehicule['id'] ?>">Faire un entretien</a>
+            <a class="btn btn-outline-primary" href="<?= $escape($appBaseUrl) ?>vehicules/<?= (int) $vehicule['id'] ?>/modifier">Modifier</a>
             <?php if (!$hasEntretiens): ?>
-                <form action="/vehicules/<?= (int) $vehicule['id'] ?>/supprimer" method="post" onsubmit="return confirm('Supprimer ce véhicule ?');">
+                <form action="<?= $escape($appBaseUrl) ?>vehicules/<?= (int) $vehicule['id'] ?>/supprimer" method="post" onsubmit="return confirm('Supprimer ce véhicule ?');">
                     <button class="btn btn-outline-danger" type="submit">Supprimer</button>
                 </form>
             <?php else: ?>

@@ -1,5 +1,6 @@
 <?php
 define('BASE_URL', rtrim(dirname($_SERVER['SCRIPT_NAME']), '/'));
+define('ASSET_BASE_URL', rtrim(BASE_URL, '/') . '/');
 // define('BASE_URL', '/app');
 
 /*

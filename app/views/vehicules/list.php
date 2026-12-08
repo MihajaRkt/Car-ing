@@ -4,8 +4,9 @@ $search = $search ?? '';
 $currentPage = $currentPage ?? 1;
 $totalPages = $totalPages ?? 1;
 $totalResults = $totalResults ?? count($liste);
+$appBaseUrl = rtrim(defined('BASE_URL') ? BASE_URL : '', '/') . '/';
 $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-$pageUrl = static fn(int $page): string => '/vehicules?' . http_build_query([
+$pageUrl = static fn(int $page): string => $appBaseUrl . 'vehicules?' . http_build_query([
     'q' => $search,
     'page' => $page,
 ]);
@@ -14,24 +15,21 @@ $pageUrl = static fn(int $page): string => '/vehicules?' . http_build_query([
 <html lang="fr">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mes véhicules</title>
-    <link rel="stylesheet" href="/bootstrap/css/bootstrap.min.css">
+    <?php $pageTitle = 'Mes véhicules'; include __DIR__ . '/../includes/head.php'; ?>
 </head>
 
 <body>
-    <?php include __DIR__ . '/../includes/navbar-client.html'; ?>
-    <main class="container py-4" style="max-width: 900px;">
+    <?php include __DIR__ . '/../includes/navbar.php'; ?>
+    <main class="container">
         <header class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
             <div>
                 <h1 class="mb-1">Mes véhicules</h1>
                 <p class="text-muted mb-0">Consultez et gérez vos véhicules.</p>
             </div>
-            <a class="btn btn-primary" href="/vehicules/form">Ajouter un véhicule</a>
+            <a class="btn btn-primary" href="<?= $escape($appBaseUrl) ?>vehicules/form">Ajouter un véhicule</a>
         </header>
 
-        <form class="row g-2 mb-4" method="get" action="/vehicules" role="search">
+        <form class="row g-2 mb-4" method="get" action="<?= $escape($appBaseUrl) ?>vehicules" role="search">
             <div class="col">
                 <label class="visually-hidden" for="vehicule-search">Rechercher un véhicule</label>
                 <input class="form-control" id="vehicule-search" type="search" name="q" value="<?= $escape($search) ?>" placeholder="Nom, marque ou catégorie">
@@ -39,7 +37,7 @@ $pageUrl = static fn(int $page): string => '/vehicules?' . http_build_query([
             <div class="col-auto">
                 <button class="btn btn-outline-primary" type="submit">Rechercher</button>
                 <?php if ($search !== ''): ?>
-                    <a class="btn btn-outline-secondary" href="/vehicules">Effacer</a>
+                    <a class="btn btn-outline-secondary" href="<?= $escape($appBaseUrl) ?>vehicules">Effacer</a>
                 <?php endif; ?>
             </div>
         </form>
@@ -52,7 +50,7 @@ $pageUrl = static fn(int $page): string => '/vehicules?' . http_build_query([
                 <?php else: ?>
                     <h2 class="h4">Aucun véhicule enregistré</h2>
                     <p class="mb-3">Ajoutez votre premier véhicule pour commencer.</p>
-                    <a class="btn btn-primary" href="/vehicules/form">Ajouter un véhicule</a>
+                    <a class="btn btn-primary" href="<?= $escape($appBaseUrl) ?>vehicules/form">Ajouter un véhicule</a>
                 <?php endif; ?>
             </section>
         <?php else: ?>
@@ -78,8 +76,8 @@ $pageUrl = static fn(int $page): string => '/vehicules?' . http_build_query([
                                     <td><?= $escape($vehicule['marque'] ?? 'Non définie') ?></td>
                                     <td><?= $escape($vehicule['categorie'] ?? 'Non définie') ?></td>
                                     <td class="text-end">
-                                        <a class="btn btn-sm btn-outline-primary" href="/vehicules/<?= (int) $vehicule['id'] ?>">Fiche</a>
-                                        <a class="btn btn-sm btn-outline-secondary" href="/vehicules/<?= (int) $vehicule['id'] ?>/modifier">Modifier</a>
+                                        <a class="btn btn-sm btn-outline-primary" href="<?= $escape($appBaseUrl) ?>vehicules/<?= (int) $vehicule['id'] ?>">Fiche</a>
+                                        <a class="btn btn-sm btn-outline-secondary" href="<?= $escape($appBaseUrl) ?>vehicules/<?= (int) $vehicule['id'] ?>/modifier">Modifier</a>
                                     </td>
                                 </tr>
                             <?php endforeach; ?>

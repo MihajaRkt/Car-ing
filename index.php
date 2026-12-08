@@ -1,6 +1,22 @@
 <?php
 define('BASE_URL', rtrim(dirname($_SERVER['SCRIPT_NAME']), '/'));
+define('ASSET_BASE_URL', rtrim(BASE_URL, '/') . '/public/');
 // define('BASE_URL', '/app');
+
+if (PHP_SAPI === 'cli-server') {
+	$requestPath = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+	$assetPath = \is_string($requestPath) ? realpath(__DIR__ . $requestPath) : false;
+	$publicPath = realpath(__DIR__ . '/public');
+
+	if (
+		$assetPath !== false
+		&& $publicPath !== false
+		&& \is_file($assetPath)
+		&& \strpos($assetPath, $publicPath . DIRECTORY_SEPARATOR) === 0
+	) {
+		return false;
+	}
+}
 
 /*
  * FlightPHP Framework

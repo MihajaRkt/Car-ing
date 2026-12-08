@@ -11,21 +11,19 @@ $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUO
 <html lang="fr">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Planifier un entretien</title>
-    <link rel="stylesheet" href="/bootstrap/css/bootstrap.min.css">
+    <?php $pageTitle = 'Planifier un entretien'; include __DIR__ . '/../includes/head.php'; ?>
 </head>
 
 <body>
-    <main class="container py-4" style="max-width: 760px;">
+    <?php include __DIR__ . '/../includes/navbar.php'; ?>
+    <main class="container">
         <h1 class="mb-4">Planifier un entretien</h1>
 
         <?php if (isset($errors['_global'])): ?>
             <div class="alert alert-danger"><?= htmlspecialchars($errors['_global']) ?></div>
         <?php endif; ?>
 
-        <form action="/entretiens" method="post">
+        <form action="<?= $escape($appBaseUrl) ?>entretiens" method="post">
             <fieldset class="border rounded p-3 mb-4">
                 <legend class="float-none w-auto px-2 fs-4">Véhicule</legend>
 
@@ -35,7 +33,7 @@ $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUO
                     <p class="text-muted mb-0"><?= $escape($vehicule['marque'] ?? 'Marque inconnue') ?> · <?= $escape($vehicule['categorie'] ?? 'Catégorie inconnue') ?></p>
                 <?php elseif (!empty($values['vehicule_id'])): ?>
                     <input type="hidden" name="vehicule_id" value="<?= $escape($values['vehicule_id']) ?>">
-                    <p class="mb-0">Ce véhicule n'est pas disponible pour votre compte. <a href="/vehicules">Retour à mes véhicules</a>.</p>
+                    <p class="mb-0">Ce véhicule n'est pas disponible pour votre compte. <a href="<?= $escape($appBaseUrl) ?>vehicules">Retour à mes véhicules</a>.</p>
                 <?php else: ?>
                     <div class="mb-3">
                         <label for="nom" class="form-label">Matricule du véhicule</label>
@@ -91,7 +89,7 @@ $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUO
             </fieldset>
 
             <button type="submit" class="btn btn-primary">Enregistrer</button>
-            <a href="<?= $vehicule !== null ? '/vehicules/' . (int) $vehicule['id'] : '/entretiens' ?>" class="btn btn-outline-secondary">Annuler</a>
+            <a href="<?= $escape($vehicule !== null ? $appBaseUrl . 'vehicules/' . (int) $vehicule['id'] : $appBaseUrl . 'entretiens') ?>" class="btn btn-outline-secondary">Annuler</a>
         </form>
     </main>
 </body>

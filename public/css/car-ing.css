@@ -1,0 +1,253 @@
+:root {
+    color-scheme: light;
+    --car-ink: #10283f;
+    --car-blue: #1c4968;
+    --car-accent: #f3a712;
+    --car-background: #f3f6f8;
+    --car-surface: #fff;
+    --car-muted: #617386;
+    --car-border: #dce5eb;
+}
+
+body {
+    min-height: 100vh;
+    background: var(--car-background);
+    color: var(--car-ink);
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+a {
+    color: var(--car-blue);
+}
+
+a:hover {
+    color: var(--car-ink);
+}
+
+.car-navbar {
+    background: var(--car-ink);
+    box-shadow: 0 3px 14px rgb(16 40 63 / 12%);
+}
+
+.car-navbar__inner {
+    width: min(1120px, calc(100% - 2rem));
+    min-height: 76px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+}
+
+.car-brand,
+.car-navbar__links a {
+    color: #fff;
+    text-decoration: none;
+}
+
+.car-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: .65rem;
+    font-size: 1.45rem;
+    font-weight: 750;
+    letter-spacing: -.04em;
+}
+
+.car-brand:hover,
+.car-navbar__links a:hover {
+    color: var(--car-accent);
+}
+
+.car-brand__image {
+    width: 52px;
+    height: 40px;
+    object-fit: contain;
+}
+
+.car-navbar__links {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+.car-navbar__links a {
+    padding: .55rem .85rem;
+    border-radius: .55rem;
+    font-weight: 600;
+}
+
+.car-navbar__links .car-navbar__action {
+    background: var(--car-accent);
+    color: var(--car-ink);
+}
+
+.car-navbar__links .car-navbar__action:hover {
+    background: #ffc247;
+    color: var(--car-ink);
+}
+
+main.container {
+    padding-top: 2rem;
+    padding-bottom: 3rem;
+}
+
+.error-page {
+    min-height: calc(100vh - 76px);
+}
+
+.card,
+main section.border,
+main form fieldset {
+    border-color: var(--car-border) !important;
+    border-radius: .9rem !important;
+    background-color: var(--car-surface);
+    box-shadow: 0 8px 24px rgb(16 40 63 / 5%);
+}
+
+.card-header {
+    border-bottom-color: var(--car-border);
+    border-radius: .9rem .9rem 0 0 !important;
+    background: var(--car-ink);
+    color: #fff;
+}
+
+h1,
+h2,
+h3,
+h4 {
+    color: var(--car-ink);
+    letter-spacing: -.025em;
+}
+
+.text-muted,
+.text-secondary {
+    color: var(--car-muted) !important;
+}
+
+.btn-primary {
+    border-color: var(--car-blue);
+    background-color: var(--car-blue);
+}
+
+.btn-primary:hover,
+.btn-primary:focus-visible {
+    border-color: var(--car-ink);
+    background-color: var(--car-ink);
+}
+
+.btn-outline-primary {
+    border-color: var(--car-blue);
+    color: var(--car-blue);
+}
+
+.btn-outline-primary:hover {
+    border-color: var(--car-blue);
+    background: var(--car-blue);
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--car-blue);
+    box-shadow: 0 0 0 .2rem rgb(28 73 104 / 16%);
+}
+
+.table {
+    --bs-table-striped-bg: #f4f7f9;
+}
+
+.table thead th {
+    color: var(--car-ink);
+    white-space: nowrap;
+}
+
+.pagination {
+    --bs-pagination-color: var(--car-blue);
+    --bs-pagination-hover-color: var(--car-ink);
+    --bs-pagination-focus-color: var(--car-ink);
+    --bs-pagination-active-bg: var(--car-blue);
+    --bs-pagination-active-border-color: var(--car-blue);
+}
+
+.home-hero {
+    padding: clamp(2.5rem, 7vw, 5rem) 1rem 2rem;
+    text-align: center;
+}
+
+.home-hero h1 {
+    margin-bottom: .75rem;
+    font-size: clamp(2rem, 5vw, 3.25rem);
+    font-weight: 800;
+}
+
+.home-hero p {
+    max-width: 650px;
+    margin: 0 auto;
+    color: var(--car-muted);
+    font-size: 1.1rem;
+}
+
+.service-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+    gap: 1.25rem;
+    width: min(1120px, calc(100% - 2rem));
+    margin: 1rem auto 3rem;
+}
+
+.service-card {
+    position: relative;
+    min-height: 200px;
+    overflow: hidden;
+    padding: 1.5rem;
+    border: 1px solid var(--car-border);
+    border-radius: .9rem;
+    background: var(--car-surface);
+    box-shadow: 0 8px 24px rgb(16 40 63 / 5%);
+}
+
+.service-card__title {
+    margin-bottom: .75rem;
+    color: var(--car-blue);
+    font-size: 1.2rem;
+    font-weight: 700;
+}
+
+.service-card__time {
+    display: inline-block;
+    padding: .3rem .7rem;
+    border-radius: 999px;
+    background: #fff1cd;
+    color: #704b00;
+    font-size: .85rem;
+    font-weight: 700;
+}
+
+.service-card__detail {
+    margin-top: 1rem;
+    color: var(--car-muted);
+}
+
+@media (max-width: 540px) {
+    .car-navbar__inner {
+        width: min(100% - 1.25rem, 1120px);
+        min-height: 68px;
+        align-items: flex-start;
+        flex-direction: column;
+        gap: .35rem;
+        padding: .65rem 0;
+    }
+
+    .car-navbar__links {
+        width: 100%;
+        justify-content: flex-start;
+        gap: .2rem;
+    }
+
+    .car-navbar__links a {
+        padding: .45rem .6rem;
+        font-size: .9rem;
+    }
+}

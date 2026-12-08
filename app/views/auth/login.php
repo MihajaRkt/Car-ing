@@ -28,14 +28,12 @@ $invalidClass = static function (array $fieldErrors, string $field): string {
 <html lang="fr">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="<?= $escape($baseUrl) ?>bootstrap/css/bootstrap.min.css">
-    <title>Connexion</title>
+    <?php $pageTitle = 'Connexion'; include __DIR__ . '/../includes/head.php'; ?>
 </head>
 
 
 <body class="bg-light">
+    <?php include __DIR__ . '/../includes/navbar.php'; ?>
     <div class="container mt-5">
         <div class="row justify-content-center">
             <div class="col-md-6">
@@ -69,7 +67,7 @@ $invalidClass = static function (array $fieldErrors, string $field): string {
                             <div class="alert alert-success">Connexion réussie ✅</div>
                         <?php endif; ?>
 
-                        <form id="loginForm" method="post" action="<?= $escape($baseUrl) ?>login" novalidate>
+                        <form id="loginForm" method="post" action="<?= $escape($appBaseUrl) ?>login" novalidate>
                             <input type="hidden" name="csrf_token" value="<?= $escape($csrfToken) ?>">
                             <div id="formStatus" class="alert d-none"></div>
 
@@ -88,7 +86,7 @@ $invalidClass = static function (array $fieldErrors, string $field): string {
                             <button class="btn btn-primary w-100" type="submit" <?= $retryAfter > 0 ? 'disabled' : '' ?>>Se connecter</button>
                         </form>
 
-                        <script src="<?= $escape($baseUrl) ?>js/validation-ajax.js" defer></script>
+                        <script nonce="<?= $escape($appCspNonce) ?>" src="<?= $escape($appAssetBaseUrl) ?>js/validation-ajax.js" defer></script>
                     </div>
                 </div>
             </div>
