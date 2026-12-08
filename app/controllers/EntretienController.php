@@ -105,6 +105,31 @@ class EntretienController
         unset($_SESSION['manager_status_message']);
     }
 
+    public function findForManager($id): void
+    {
+        if ($this->currentUserId() === null) {
+            Flight::redirect('/');
+            return;
+        }
+
+        $entretienId = filter_var($id, FILTER_VALIDATE_INT);
+        $db = Flight::db();
+        $entretien = $entretienId !== false && $entretienId > 0
+            ? (new EntretienModel($db))->getEntretienForManager((int) $entretienId)
+            : null;
+
+        if ($entretien === null) {
+            Flight::response()->status(404);
+        }
+
+        Flight::render('entretien/manager-fiche', [
+            'entretien' => $entretien,
+            'statuts' => (new StatutEntretienModel($db))->getAll(),
+            'managerMessage' => $_SESSION['manager_status_message'] ?? null,
+        ]);
+        unset($_SESSION['manager_status_message']);
+    }
+
     public function updateStatusForManager($id): void
     {
         $managerId = $this->currentUserId();
@@ -124,7 +149,11 @@ class EntretienController
                 'type' => 'danger',
                 'text' => 'Le statut demandé est invalide.',
             ];
-            Flight::redirect($this->managerListUrl());
+            Flight::redirect(
+                $entretienId !== false && $entretienId > 0
+                    ? '/gestionnaire/entretiens/' . (int) $entretienId
+                    : '/gestionnaire/entretiens'
+            );
             return;
         }
 
@@ -150,7 +179,7 @@ class EntretienController
             ];
         }
 
-        Flight::redirect($this->managerListUrl());
+        Flight::redirect('/gestionnaire/entretiens/' . (int) $entretienId);
     }
 
     public function getAll()

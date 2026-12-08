@@ -188,6 +188,33 @@ class EntretienModel
         return $row === false ? null : $row;
     }
 
+    public function getEntretienForManager(int $id): ?array
+    {
+        $stmt = $this->db->prepare(
+            'SELECT ev.id, ev.dateEntretien, ev.statutEntretien AS statut_id,
+                    v.nom, c.libelle AS categorie, m.libelle AS marque,
+                    s.libelle AS statut, t.libelle AS type, t.prix,
+                    p.montant AS montant_paye, p.devise AS devise_paiement,
+                    p.statut AS statut_paiement,
+                    client.nom AS client_nom, client.prenom AS client_prenom,
+                    gestionnaire.nom AS gestionnaire_nom, gestionnaire.prenom AS gestionnaire_prenom
+             FROM entretienVehicule ev
+             JOIN vehicule v ON v.id = ev.vehicule
+             LEFT JOIN categorie c ON c.id = v.categorie
+             LEFT JOIN marque m ON m.id = v.marque
+             LEFT JOIN statutEntretien s ON s.id = ev.statutEntretien
+             LEFT JOIN typeEntretien t ON t.id = ev.typeEntretien
+             LEFT JOIN paiement p ON p.id_entretien = ev.id
+             LEFT JOIN users client ON client.id = ev.id_user
+             LEFT JOIN users gestionnaire ON gestionnaire.id = ev.id_gestionnaire
+             WHERE ev.id = :id'
+        );
+        $stmt->execute([':id' => $id]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        return $row === false ? null : $row;
+    }
+
     public function create(int $vehicule, string $dateEntretien, int $typeEntretien, int $userId, int $statutEntretien = 1): int
     {
         $stmt = $this->db->prepare(

@@ -22,17 +22,6 @@ $statusStyle = static function ($status): string {
 
     return 'status-pill--pending';
 };
-$nextStatusesFor = static function ($currentStatus) use ($statuts): array {
-    $allowedLabels = [
-        'en attente' => ['en cours'],
-        'en cours' => ['terminé', 'annulé'],
-    ];
-    $allowed = $allowedLabels[mb_strtolower(trim((string) $currentStatus))] ?? [];
-
-    return array_values(array_filter($statuts, static function (array $status) use ($allowed): bool {
-        return in_array(mb_strtolower(trim((string) $status['libelle'])), $allowed, true);
-    }));
-};
 $pageUrl = static fn(int $page): string => '/gestionnaire/entretiens?' . http_build_query([
     'q' => $filters['q'],
     'date_debut' => $filters['date_debut'],
@@ -40,23 +29,12 @@ $pageUrl = static fn(int $page): string => '/gestionnaire/entretiens?' . http_bu
     'statut' => $filters['statut'],
     'page' => $page,
 ]);
-$statusAction = static fn(int $id): string => '/gestionnaire/entretiens/' . $id . '/statut?' . http_build_query([
-    'q' => $filters['q'],
-    'date_debut' => $filters['date_debut'],
-    'date_fin' => $filters['date_fin'],
-    'statut' => $filters['statut'],
-    'page' => $currentPage,
-]);
 ?>
 <!DOCTYPE html>
 <html lang="fr">
 
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Réservations - Gestionnaire</title>
-    <link rel="stylesheet" href="/bootstrap/css/bootstrap.min.css">
-    <link rel="stylesheet" href="/css/car-ing.css">
+    <?php $pageTitle = 'Réservations'; include __DIR__ . '/../includes/head.php'; ?>
 </head>
 
 <body>
@@ -134,12 +112,11 @@ $statusAction = static fn(int $id): string => '/gestionnaire/entretiens/' . $id 
                                 <th scope="col">Date</th>
                                 <th scope="col">Gestionnaire</th>
                                 <th scope="col">Paiement</th>
-                                <th scope="col">Action</th>
+                                <th scope="col"><span class="visually-hidden">Fiche</span></th>
                             </tr>
                         </thead>
                         <tbody>
                             <?php foreach ($liste as $entretien): ?>
-                                <?php $nextStatuses = $nextStatusesFor($entretien['statut'] ?? ''); ?>
                                 <tr>
                                     <td>#<?= (int) $entretien['id'] ?></td>
                                     <td class="fw-semibold"><?= $escape($entretien['nom']) ?></td>
@@ -158,20 +135,8 @@ $statusAction = static fn(int $id): string => '/gestionnaire/entretiens/' . $id 
                                             <span class="text-muted">Après clôture</span>
                                         <?php endif; ?>
                                     </td>
-                                    <td>
-                                        <?php if ($nextStatuses !== []): ?>
-                                            <form class="manager-status-form" action="<?= $escape($statusAction((int) $entretien['id'])) ?>" method="post">
-                                                <label class="visually-hidden" for="status-<?= (int) $entretien['id'] ?>">Nouveau statut</label>
-                                                <select class="form-select form-select-sm" id="status-<?= (int) $entretien['id'] ?>" name="target_status_id" required>
-                                                    <?php foreach ($nextStatuses as $nextStatus): ?>
-                                                        <option value="<?= (int) $nextStatus['id'] ?>"><?= $escape($nextStatus['libelle']) ?></option>
-                                                    <?php endforeach; ?>
-                                                </select>
-                                                <button class="btn btn-sm btn-primary" type="submit">Appliquer</button>
-                                            </form>
-                                        <?php else: ?>
-                                            <span class="text-muted">Aucune action</span>
-                                        <?php endif; ?>
+                                    <td class="cell-actions">
+                                        <a class="btn btn-sm btn-outline-primary" href="/gestionnaire/entretiens/<?= (int) $entretien['id'] ?>">Ouvrir la fiche</a>
                                     </td>
                                 </tr>
                             <?php endforeach; ?>
