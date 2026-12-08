@@ -84,12 +84,6 @@ $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUO
                         <small>Ajouter, modifier, supprimer</small>
                     </a>
                 </div>
-                <div class="col-12 col-md-4">
-                    <a class="btn btn-outline-secondary w-100" href="/gestionnaire/entretiens">
-                        <strong>Réservations</strong><br>
-                        <small>Voir les entretiens en cours</small>
-                    </a>
-                </div>
             </div>
         </section>
     </main>
