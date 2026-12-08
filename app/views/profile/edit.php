@@ -16,9 +16,11 @@ $pageTitle = 'Modifier mon profil';
 ?>
 <!DOCTYPE html>
 <html lang="fr">
+
 <head>
     <?php include __DIR__ . '/../includes/head.php'; ?>
 </head>
+
 <body>
     <?php include __DIR__ . '/../includes/navbar.php'; ?>
 
@@ -47,6 +49,12 @@ $pageTitle = 'Modifier mon profil';
                 </div>
 
                 <div class="col-md-6">
+                    <label for="email" class="form-label">Email</label>
+                    <input id="email" name="email" type="email" class="form-control <?= $invalidClass($errors, 'email') ?>" value="<?= $escape($values['email'] ?? '') ?>" autocomplete="email" required>
+                    <div class="invalid-feedback" id="emailError"><?= $escape($errors['email'] ?? '') ?></div>
+                </div>
+
+                <div class="col-md-6">
                     <label for="telephone" class="form-label">Téléphone</label>
                     <input id="telephone" name="telephone" type="tel" class="form-control <?= $invalidClass($errors, 'telephone') ?>" value="<?= $escape($values['telephone'] ?? '') ?>" autocomplete="tel" required>
                     <div class="invalid-feedback" id="telephoneError"><?= $escape($errors['telephone'] ?? '') ?></div>
@@ -60,4 +68,5 @@ $pageTitle = 'Modifier mon profil';
         </form>
     </main>
 </body>
+
 </html>

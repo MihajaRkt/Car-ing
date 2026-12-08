@@ -55,14 +55,23 @@ class UserModel
         return $st->fetch(PDO::FETCH_ASSOC);
     }
 
-    public function updateProfile($id, $nom, $prenom, $telephone)
+    public function updateProfile($id, $nom, $prenom, $telephone, $email)
     {
         $st = $this->pdo->prepare("
             UPDATE users
-            SET nom = ?, prenom = ?, telephone = ?
+            SET nom = ?, prenom = ?, telephone = ?, email = ?
             WHERE id = ?
         ");
-        return $st->execute([(string)$nom, (string)$prenom, (string)$telephone, (int)$id]);
+        return $st->execute([(string)$nom, (string)$prenom, (string)$telephone, (string)$email, (int)$id]);
+    }
+
+    public function emailExistsExceptId($email, $id)
+    {
+        $st = $this->pdo->prepare("
+            SELECT 1 FROM users WHERE email = ? AND id != ? LIMIT 1
+        ");
+        $st->execute([(string)$email, (int)$id]);
+        return (bool)$st->fetchColumn();
     }
 
     public function updatePassword($id, $hash)

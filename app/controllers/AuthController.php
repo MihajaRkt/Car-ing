@@ -237,24 +237,34 @@ class AuthController
             return;
         }
 
-        $errors = ['nom' => '', 'prenom' => '', 'telephone' => '', '_global' => ''];
+        $errors = ['nom' => '', 'prenom' => '', 'telephone' => '', 'email' => '', '_global' => ''];
         $values = [
             'nom' => $user['nom'] ?? '',
             'prenom' => $user['prenom'] ?? '',
             'telephone' => $user['telephone'] ?? '',
+            'email' => $user['email'] ?? '',
         ];
 
+        $userModel = new UserModel(Flight::db());
         $req = Flight::request();
         if ($req->getMethod() === 'POST') {
             $values['nom'] = trim((string)($req->data->nom ?? ''));
             $values['prenom'] = trim((string)($req->data->prenom ?? ''));
             $values['telephone'] = preg_replace('/\s+/', '', trim((string)($req->data->telephone ?? '')));
+            $values['email'] = trim((string)($req->data->email ?? ''));
 
             if (mb_strlen($values['nom']) < 2) {
                 $errors['nom'] = 'Le nom doit contenir au moins 2 caractères.';
             }
             if (mb_strlen($values['prenom']) < 2) {
                 $errors['prenom'] = 'Le prénom doit contenir au moins 2 caractères.';
+            }
+            if ($values['email'] === '') {
+                $errors['email'] = "L'email est obligatoire.";
+            } elseif (!filter_var($values['email'], FILTER_VALIDATE_EMAIL)) {
+                $errors['email'] = "L'email n'est pas valide (ex: nom@domaine.com).";
+            } elseif ($userModel->emailExistsExceptId($values['email'], (int)$user['id'])) {
+                $errors['email'] = "Cet email est déjà utilisé.";
             }
             if (strlen($values['telephone']) < 8 || strlen($values['telephone']) > 15 || !preg_match('/^[0-9]+$/', $values['telephone'])) {
                 $errors['telephone'] = 'Le téléphone doit contenir entre 8 et 15 chiffres.';
@@ -269,12 +279,12 @@ class AuthController
             }
 
             if ($ok) {
-                $userModel = new UserModel(Flight::db());
-                $userModel->updateProfile((int)$user['id'], $values['nom'], $values['prenom'], $values['telephone']);
+                $userModel->updateProfile((int)$user['id'], $values['nom'], $values['prenom'], $values['telephone'], $values['email']);
 
                 $_SESSION['user']['nom'] = $values['nom'];
                 $_SESSION['user']['prenom'] = $values['prenom'];
                 $_SESSION['user']['telephone'] = $values['telephone'];
+                $_SESSION['user']['email'] = $values['email'];
 
                 Flight::redirect('/profile?updated=1');
                 return;
