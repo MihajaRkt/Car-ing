@@ -6,6 +6,7 @@ use app\models\AppSettingModel;
 use app\models\CategorieModel;
 use app\models\EntretienModel;
 use app\models\MarqueModel;
+use app\models\StatutEntretienModel;
 use app\models\TypeEntretienModel;
 use app\models\VehiculeModel;
 use Flight;
@@ -13,6 +14,93 @@ use Throwable;
 
 class EntretienController
 {
+    public function getAllForManager(): void
+    {
+        if ($this->currentUserId() === null) {
+            Flight::redirect('/');
+            return;
+        }
+
+        $request = Flight::request();
+        $rawSearch = $request->query->q ?? '';
+        $search = is_string($rawSearch) ? trim($rawSearch) : '';
+        $rawStartDate = $request->query->date_debut ?? '';
+        $rawEndDate = $request->query->date_fin ?? '';
+        $rawStatus = $request->query->statut ?? '';
+
+        $startDate = $this->validDate($rawStartDate);
+        $endDate = $this->validDate($rawEndDate);
+        $dateErrors = [];
+        if ($rawStartDate !== '' && $startDate === null) {
+            $dateErrors['date_debut'] = 'La date de début est invalide.';
+        }
+        if ($rawEndDate !== '' && $endDate === null) {
+            $dateErrors['date_fin'] = 'La date de fin est invalide.';
+        }
+        if ($startDate !== null && $endDate !== null && $startDate > $endDate) {
+            $dateErrors['date_fin'] = 'La date de fin doit être égale ou postérieure à la date de début.';
+            $startDate = null;
+            $endDate = null;
+        }
+
+        $statuts = (new StatutEntretienModel(Flight::db()))->getAll();
+        $statusId = null;
+        $statusError = null;
+        if ($rawStatus !== '') {
+            $candidate = is_scalar($rawStatus) ? filter_var($rawStatus, FILTER_VALIDATE_INT) : false;
+            foreach ($statuts as $statut) {
+                if ($candidate !== false && (int) $statut['id'] === $candidate) {
+                    $statusId = $candidate;
+                    break;
+                }
+            }
+            if ($statusId === null) {
+                $statusError = 'Le statut sélectionné est invalide.';
+            }
+        }
+        $selectedStatus = $statusId === null ? '' : (string) $statusId;
+
+        $rawPage = $request->query->page ?? 1;
+        $page = is_scalar($rawPage) ? filter_var($rawPage, FILTER_VALIDATE_INT) : false;
+        $page = $page === false || $page < 1 ? 1 : $page;
+
+        $db = Flight::db();
+        $entretien = new EntretienModel($db);
+        $perPage = (new AppSettingModel($db))->getPaginationPageSize();
+        $filterErrors = $dateErrors + ($statusError === null ? [] : ['statut' => $statusError]);
+        $filtersValid = $filterErrors === [];
+        $totalResults = $filtersValid
+            ? $entretien->countAllForManager($search, $startDate, $endDate, $statusId)
+            : 0;
+        $totalPages = max(1, (int) ceil($totalResults / $perPage));
+        $page = min($page, $totalPages);
+        $liste = $filtersValid
+            ? $entretien->getAllForManager(
+                $search,
+                $startDate,
+                $endDate,
+                $statusId,
+                $perPage,
+                ($page - 1) * $perPage
+            )
+            : [];
+
+        Flight::render('entretien/manager-list', [
+            'liste' => $liste,
+            'filters' => [
+                'q' => $search,
+                'date_debut' => is_string($rawStartDate) ? $rawStartDate : '',
+                'date_fin' => is_string($rawEndDate) ? $rawEndDate : '',
+                'statut' => $selectedStatus,
+            ],
+            'errors' => $filterErrors,
+            'statuts' => $statuts,
+            'currentPage' => $page,
+            'totalPages' => $totalPages,
+            'totalResults' => $totalResults,
+        ]);
+    }
+
     public function getAll()
     {
         $userId = $this->currentUserId();
@@ -219,5 +307,15 @@ class EntretienController
 
         $userId = filter_var($user['id'] ?? null, FILTER_VALIDATE_INT);
         return $userId !== false && $userId > 0 ? (int) $userId : null;
+    }
+
+    private function validDate($value): ?string
+    {
+        if (!is_string($value) || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $value)) {
+            return null;
+        }
+
+        [$year, $month, $day] = array_map('intval', explode('-', $value));
+        return checkdate($month, $day, $year) ? $value : null;
     }
 }
