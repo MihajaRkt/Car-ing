@@ -1,5 +1,7 @@
 <?php
 $user = $user ?? [];
+$updated = isset($_GET['updated']) && $_GET['updated'] === '1';
+$passwordChanged = isset($_GET['passwordChanged']) && $_GET['passwordChanged'] === '1';
 $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 $pageTitle = 'Mon profil';
 ?>
@@ -12,6 +14,13 @@ $pageTitle = 'Mon profil';
     <?php include __DIR__ . '/includes/navbar.php'; ?>
 
     <main class="container py-4">
+        <?php if ($updated): ?>
+            <div class="alert alert-success mb-4">Votre profil a été mis à jour avec succès.</div>
+        <?php endif; ?>
+        <?php if ($passwordChanged): ?>
+            <div class="alert alert-success mb-4">Votre mot de passe a été modifié avec succès.</div>
+        <?php endif; ?>
+
         <header class="mb-4">
             <h1 class="mb-1">Mon profil</h1>
             <p class="text-muted mb-0">Consultez et gérez vos informations personnelles.</p>
