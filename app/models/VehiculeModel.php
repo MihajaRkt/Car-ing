@@ -1,22 +1,192 @@
 <?php
+
+declare(strict_types=1);
+
 namespace app\models;
 
-use Flight;
 use PDO;
 
-class VehiculeModel {
- 
-    private $db;
+class VehiculeModel
+{
+    private PDO $db;
 
-    public function __construct($db) { 
+    public function __construct(PDO $db)
+    {
         $this->db = $db;
+        $this->ensureEtatColumn();
     }
-    
-    // public function getVehicules() {
-    //     $stmt = $this->db->prepare("select * from liv_vehicules");
-    //     $stmt->execute();
-    //     return $stmt->fetchAll(PDO::FETCH_ASSOC);
-    // }
 
+    private function ensureEtatColumn(): void
+    {
+        $columns = $this->db->query('PRAGMA table_info(vehicule)')->fetchAll(PDO::FETCH_ASSOC);
+        foreach ($columns as $column) {
+            if (($column['name'] ?? null) === 'etat') {
+                return;
+            }
+        }
+
+        $this->db->exec(
+            "ALTER TABLE vehicule
+             ADD COLUMN etat TEXT NOT NULL DEFAULT 'actif'
+             CHECK (etat IN ('actif', 'supprime'))"
+        );
+    }
+
+    public function create(string $nom, int $categorie, int $marque, int $proprietaireId): int
+    {
+        $stmt = $this->db->prepare(
+            'INSERT INTO vehicule (nom, categorie, marque, id_proprietaire)
+             VALUES (:nom, :categorie, :marque, :proprietaire_id)'
+        );
+        $stmt->execute([
+            ':nom' => $nom,
+            ':categorie' => $categorie,
+            ':marque' => $marque,
+            ':proprietaire_id' => $proprietaireId,
+        ]);
+
+        return (int) $this->db->lastInsertId();
+    }
+
+    /** @return array<int, array<string, mixed>> */
+    public function getVehicules(int $proprietaireId, string $search, int $limit, int $offset): array
+    {
+        $stmt = $this->db->prepare(
+            'SELECT v.id, v.nom, c.libelle AS categorie, m.libelle AS marque
+             FROM vehicule v
+             LEFT JOIN categorie c ON c.id = v.categorie
+             LEFT JOIN marque m ON m.id = v.marque
+             WHERE v.id_proprietaire = :proprietaire_id
+               AND v.etat = :etat
+               AND (
+                    :search = \'\'
+                    OR v.nom LIKE :search_nom
+                    OR c.libelle LIKE :search_categorie
+                    OR m.libelle LIKE :search_marque
+               )
+             ORDER BY v.id DESC
+             LIMIT :limit OFFSET :offset'
+        );
+        $pattern = '%' . $search . '%';
+        $stmt->bindValue(':proprietaire_id', $proprietaireId, PDO::PARAM_INT);
+        $stmt->bindValue(':etat', 'actif', PDO::PARAM_STR);
+        $stmt->bindValue(':search', $search, PDO::PARAM_STR);
+        $stmt->bindValue(':search_nom', $pattern, PDO::PARAM_STR);
+        $stmt->bindValue(':search_categorie', $pattern, PDO::PARAM_STR);
+        $stmt->bindValue(':search_marque', $pattern, PDO::PARAM_STR);
+        $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+        $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
+        $stmt->execute();
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function countVehicules(int $proprietaireId, string $search): int
+    {
+        $stmt = $this->db->prepare(
+            'SELECT COUNT(*)
+             FROM vehicule v
+             LEFT JOIN categorie c ON c.id = v.categorie
+             LEFT JOIN marque m ON m.id = v.marque
+             WHERE v.id_proprietaire = :proprietaire_id
+               AND v.etat = :etat
+               AND (
+                    :search = \'\'
+                    OR v.nom LIKE :search_nom
+                    OR c.libelle LIKE :search_categorie
+                    OR m.libelle LIKE :search_marque
+               )'
+        );
+        $pattern = '%' . $search . '%';
+        $stmt->execute([
+            ':proprietaire_id' => $proprietaireId,
+            ':etat' => 'actif',
+            ':search' => $search,
+            ':search_nom' => $pattern,
+            ':search_categorie' => $pattern,
+            ':search_marque' => $pattern,
+        ]);
+
+        return (int) $stmt->fetchColumn();
+    }
+
+    /** @return array<string, mixed>|null */
+    public function findById(int $id, int $proprietaireId): ?array
+    {
+        $stmt = $this->db->prepare(
+            'SELECT v.id, v.nom, v.etat, v.categorie AS categorie_id, c.libelle AS categorie,
+                    v.marque AS marque_id, m.libelle AS marque
+             FROM vehicule v
+             LEFT JOIN categorie c ON c.id = v.categorie
+             LEFT JOIN marque m ON m.id = v.marque
+             WHERE v.id = :id
+               AND v.id_proprietaire = :proprietaire_id
+               AND v.etat = \'actif\''
+        );
+        $stmt->execute([
+            ':id' => $id,
+            ':proprietaire_id' => $proprietaireId,
+        ]);
+        $vehicule = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        return $vehicule === false ? null : $vehicule;
+    }
+
+    public function update(int $id, int $proprietaireId, string $nom, int $categorie, int $marque): bool
+    {
+        $stmt = $this->db->prepare(
+            'UPDATE vehicule
+             SET nom = :nom, categorie = :categorie, marque = :marque
+             WHERE id = :id
+               AND id_proprietaire = :proprietaire_id
+               AND etat = \'actif\''
+        );
+        $stmt->execute([
+            ':nom' => $nom,
+            ':categorie' => $categorie,
+            ':marque' => $marque,
+            ':id' => $id,
+            ':proprietaire_id' => $proprietaireId,
+        ]);
+
+        return $stmt->rowCount() > 0;
+    }
+
+    /** @return array<int, array<string, mixed>> */
+    public function getEntretienHistory(int $vehiculeId, int $proprietaireId): array
+    {
+        $stmt = $this->db->prepare(
+            'SELECT ev.id, ev.dateEntretien, t.libelle AS type, s.libelle AS statut
+             FROM entretienVehicule ev
+             JOIN vehicule v ON v.id = ev.vehicule
+             LEFT JOIN typeEntretien t ON t.id = ev.typeEntretien
+             LEFT JOIN statutEntretien s ON s.id = ev.statutEntretien
+             WHERE v.id = :vehicule_id
+               AND v.id_proprietaire = :proprietaire_id
+             ORDER BY ev.dateEntretien DESC, ev.id DESC'
+        );
+        $stmt->execute([
+            ':vehicule_id' => $vehiculeId,
+            ':proprietaire_id' => $proprietaireId,
+        ]);
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function softDelete(int $id, int $proprietaireId): bool
+    {
+        $stmt = $this->db->prepare(
+            "UPDATE vehicule
+             SET etat = 'supprime'
+             WHERE id = :id
+               AND id_proprietaire = :proprietaire_id
+               AND etat = 'actif'"
+        );
+        $stmt->execute([
+            ':id' => $id,
+            ':proprietaire_id' => $proprietaireId,
+        ]);
+
+        return $stmt->rowCount() > 0;
+    }
 }
-?>

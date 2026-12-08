@@ -4,6 +4,37 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const isLoginForm = form.id === "loginForm";
   const statusBox = document.querySelector("#formStatus");
+  form.noValidate = true;
+
+  const retryCountdown = document.querySelector("[data-retry-countdown]");
+  if (isLoginForm && retryCountdown) {
+    const countdownValue = retryCountdown.querySelector("[data-retry-countdown-value]");
+    const submitButton = form.querySelector('button[type="submit"]');
+    const retryAfter = Number.parseInt(retryCountdown.dataset.retryCountdown, 10);
+
+    if (Number.isFinite(retryAfter) && retryAfter > 0) {
+      const unlockAt = Date.now() + retryAfter * 1000;
+      if (submitButton) submitButton.disabled = true;
+
+      const updateCountdown = () => {
+        const remaining = Math.max(0, Math.ceil((unlockAt - Date.now()) / 1000));
+        if (remaining === 0) {
+          retryCountdown.textContent = "Vous pouvez réessayer maintenant.";
+          if (submitButton) submitButton.disabled = false;
+          return false;
+        }
+
+        if (countdownValue) countdownValue.textContent = String(remaining);
+        return true;
+      };
+
+      if (updateCountdown()) {
+        const countdownTimer = window.setInterval(() => {
+          if (!updateCountdown()) window.clearInterval(countdownTimer);
+        }, 1000);
+      }
+    }
+  }
 
   const registrationFields = {
     nom: { input: "#nom", err: "#nomError" },
@@ -88,13 +119,14 @@ document.addEventListener("DOMContentLoaded", () => {
       applyServerResult(data);
 
       if (data.ok) {
-        setStatus("success", "Validation OK ✅ Envoi en cours...");
+        setStatus("success", "Envoi en cours...");
         form.submit();
       } else {
         setStatus("danger", "Veuillez corriger les erreurs.");
       }
     } catch (err) {
-      setStatus("warning", err.message || "Une erreur est survenue.");
+      setStatus("warning", "La validation rapide est indisponible. Le formulaire va être vérifié normalement.");
+      form.submit();
     }
   });
 
@@ -103,7 +135,9 @@ document.addEventListener("DOMContentLoaded", () => {
       try {
         const data = await callValidate();
         applyServerResult(data);
-      } catch (_) { }
+      } catch (err) {
+        setStatus("warning", "La validation rapide est indisponible. L'envoi vérifiera les champs.");
+      }
     });
   });
 });

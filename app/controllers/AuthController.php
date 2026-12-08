@@ -2,21 +2,37 @@
 
 namespace app\controllers;
 
+use app\models\TypeEntretienModel;
 use app\services\UserService;
 use app\services\Validator;
 use app\models\UserModel;
 
 use Flight;
+use RuntimeException;
 use Throwable;
 
 class AuthController
 {
 
+    public function home()
+    {
+        $types = new TypeEntretienModel(Flight::db());
+        Flight::render('accueil', [
+            'list' => $types->getAll(),
+        ]);
+    }
+
     public function showLogin()
     {
+        $this->ensureSessionStarted();
+        $expired = !empty($_SESSION['auth_expired']);
+        unset($_SESSION['auth_expired']);
+
         Flight::render('auth/login', [
             'values' => ['email' => '', 'password' => ''],
             'errors' => ['email' => '', 'password' => ''],
+            'attemptsRemaining' => null,
+            'authExpired' => $expired,
             'success' => false
         ]);
     }
@@ -92,7 +108,7 @@ class AuthController
         }
     }
 
-    public static function postRegister()
+    public function postRegister()
     {
         $pdo  = Flight::db();
         $repo = new UserModel($pdo);
@@ -113,11 +129,9 @@ class AuthController
 
         if ($res['ok']) {
             $svc->register($res['values'], (string)$input['password']);
-            Flight::render('auth/register', [
-                'values' => ['nom' => '', 'prenom' => '', 'email' => '', 'telephone' => ''],
-                'errors' => ['nom' => '', 'prenom' => '', 'email' => '', 'password' => '', 'confirm_password' => '', 'telephone' => ''],
-                'success' => true
-            ]);
+
+            $this->startSession($res['values']['email']);
+            $this->redirectionByRole($_SESSION['user']);
             return;
         }
 
@@ -147,23 +161,82 @@ class AuthController
         }
 
         $svc = new UserService(Flight::db());
-        if (!$svc->login($res['values']['email'], (string)$input['password'])) {
+        $login = $svc->login($res['values']['email'], (string)$input['password']);
+        if (!$login['success']) {
             Flight::render('auth/login', [
                 'values' => $res['values'],
                 'errors' => [
                     'email' => '',
                     'password' => '',
-                    '_global' => 'Email ou mot de passe incorrect'
+                    '_global' => $login['locked']
+                        ? 'Trop de tentatives.'
+                        : 'Email ou mot de passe incorrect.'
                 ],
+                'attemptsRemaining' => $login['attempts_remaining'] <= 3 && !$login['locked']
+                    ? $login['attempts_remaining']
+                    : null,
+                'retryAfter' => $login['locked'] ? $login['retry_after'] : 0,
+                'authExpired' => false,
                 'success' => false
             ]);
             return;
         }
 
-        Flight::render('auth/login', [
-            'values' => ['email' => ''],
-            'errors' => ['email' => '', 'password' => '', '_global' => ''],
-            'success' => true
-        ]);
+        $this->startSession($res['values']['email']);
+        $this->redirectionByRole($_SESSION['user']);
+    }
+
+    public function startSession($email)
+    {
+        $user = new UserModel(Flight::db());
+        $u = $user->findByEmail($email);
+
+        if (!is_array($u)) {
+            throw new RuntimeException('Utilisateur introuvable lors de la création de la session.');
+        }
+
+        $this->ensureSessionStarted();
+        if (!session_regenerate_id(true)) {
+            throw new RuntimeException("Impossible de renouveler l'identifiant de session.");
+        }
+
+        $_SESSION['user'] = $u;
+        $_SESSION['auth_token'] = bin2hex(random_bytes(32));
+        $_SESSION['auth_expires_at'] = time() + 900;
+    }
+
+    public function logout()
+    {
+        $this->ensureSessionStarted();
+        unset($_SESSION['user'], $_SESSION['auth_token'], $_SESSION['auth_expires_at']);
+        if (!session_regenerate_id(true)) {
+            throw new RuntimeException("Impossible de renouveler l'identifiant de session.");
+        }
+        Flight::redirect('/');
+    }
+
+    private function ensureSessionStarted(): void
+    {
+        if (session_status() !== PHP_SESSION_ACTIVE && !session_start()) {
+            throw new RuntimeException('Impossible de démarrer la session.');
+        }
+    }
+
+    private function redirectionByRole(array $user): void
+    {
+        $role = strtolower(trim((string) ($user['role'] ?? '')));
+
+        switch ($role) {
+            case 'gestionnaire':
+                Flight::redirect('/gestionnaire/entretiens');
+                return;
+            case 'client':
+                Flight::redirect('/entretiens');
+                return;
+            case 'admin':
+            case 'visiteur':
+            default:
+                Flight::redirect('/');
+        }
     }
 }

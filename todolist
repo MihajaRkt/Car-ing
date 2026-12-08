@@ -11,8 +11,9 @@
 ## Taches
 
 - Authentification
-  - login
-  - inscription
+  - login (OK)
+  - inscription (OK)
+  - session
 
 - Autorisation
   - role influence les pages affichees

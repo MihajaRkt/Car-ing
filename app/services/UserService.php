@@ -75,7 +75,8 @@ final class UserService
         );
     }
 
-    public function login(string $email, string $password): bool
+    /** @return array{success:bool,locked:bool,attempts_remaining:int,retry_after:int} */
+    public function login(string $email, string $password): array
     {
         return $this->userModel->login($email, $password);
     }
