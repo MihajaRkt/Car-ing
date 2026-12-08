@@ -69,6 +69,7 @@ $pageUrl = static fn(int $page): string => $appBaseUrl . 'vehicules?' . http_bui
                         <thead>
                             <tr>
                                 <th scope="col">Nom</th>
+                                <th scope="col">Immatriculation</th>
                                 <th scope="col">Marque</th>
                                 <th scope="col">Catégorie</th>
                                 <th scope="col"><span class="visually-hidden">Actions</span></th>
@@ -78,6 +79,9 @@ $pageUrl = static fn(int $page): string => $appBaseUrl . 'vehicules?' . http_bui
                             <?php foreach ($liste as $vehicule): ?>
                                 <tr>
                                     <td class="fw-semibold"><?= $escape($vehicule['nom']) ?></td>
+                                    <td>
+                                        <code><?= $escape($vehicule['matricule'] ?? '—') ?></code>
+                                    </td>
                                     <td><?= $escape($vehicule['marque'] ?? 'Non définie') ?></td>
                                     <td><?= $escape($vehicule['categorie'] ?? 'Non définie') ?></td>
                                     <td class="text-end cell-actions">

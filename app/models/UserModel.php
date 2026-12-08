@@ -171,4 +171,16 @@ class UserModel
             'retry_after' => $lockedUntil !== null ? max(0, $lockedUntil - $now) : 0,
         ];
     }
+
+    /** @return array<int, array<string, mixed>> */
+    public function getAllWithRoles(): array
+    {
+        $stmt = $this->pdo->query("
+            SELECT u.id, u.nom, u.prenom, u.email, u.telephone, u.idrole, r.nom AS role
+            FROM users u
+            LEFT JOIN role r ON r.id = u.idrole
+            ORDER BY u.id
+        ");
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
 }

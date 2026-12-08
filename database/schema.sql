@@ -61,7 +61,8 @@ CREATE TABLE typeEntretien (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     libelle TEXT NOT NULL,
     description TEXT NOT NULL,
-    temps_estimation TEXT NOT NULL
+    temps_estimation TEXT NOT NULL,
+    prix INTEGER NOT NULL DEFAULT 0 CHECK (prix >= 0)
 );
 
 DROP TABLE IF EXISTS vehicule;
@@ -69,13 +70,17 @@ DROP TABLE IF EXISTS vehicule;
 CREATE TABLE vehicule (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     nom TEXT NOT NULL,
+    matricule TEXT NOT NULL DEFAULT '',
     categorie INTEGER,
     marque INTEGER,
     id_proprietaire INT NOT NULL,
+    etat TEXT NOT NULL DEFAULT 'actif' CHECK (etat IN ('actif', 'supprime')),
     FOREIGN KEY (id_proprietaire) REFERENCES users (id),
     FOREIGN KEY (categorie) REFERENCES categorie (id),
     FOREIGN KEY (marque) REFERENCES marque (id)
 );
+
+DROP TABLE IF EXISTS paiement;
 
 DROP TABLE IF EXISTS entretienVehicule;
 
@@ -92,6 +97,16 @@ CREATE TABLE entretienVehicule (
     FOREIGN KEY (id_gestionnaire) REFERENCES users (id),
     FOREIGN KEY (typeEntretien) REFERENCES typeEntretien (id),
     FOREIGN KEY (statutEntretien) REFERENCES statutEntretien (id)
+);
+
+CREATE TABLE paiement (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_entretien INTEGER NOT NULL UNIQUE,
+    montant INTEGER NOT NULL CHECK (montant > 0),
+    devise TEXT NOT NULL DEFAULT 'MGA',
+    statut TEXT NOT NULL DEFAULT 'paye' CHECK (statut IN ('a_payer', 'paye')),
+    date_paiement TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (id_entretien) REFERENCES entretienVehicule (id)
 );
 
 DROP TABLE IF EXISTS entretienVehiculeHistorique;

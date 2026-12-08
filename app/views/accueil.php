@@ -26,6 +26,7 @@ $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUO
                     <article class="service-card">
                         <h3 class="service-card__title"><?= $escape($type['libelle']) ?></h3>
                         <span class="service-card__time">Durée estimée : <?= $escape($type['temps_estimation']) ?></span>
+                        <p class="service-card__price"><?= number_format((int) ($type['prix'] ?? 0), 0, ',', ' ') ?> MGA</p>
                         <div class="service-card__detail">
                             <p><?= nl2br($escape($type['description'])) ?></p>
                             <a href="<?= $escape($appBaseUrl) ?>login">Se connecter pour réserver</a>

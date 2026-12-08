@@ -85,8 +85,10 @@
                                 <th scope="col">Référence</th>
                                 <th scope="col">Véhicule</th>
                                 <th scope="col">Type</th>
+                                <th scope="col">Prix</th>
                                 <th scope="col">Statut</th>
                                 <th scope="col">Date</th>
+                                <th scope="col">Paiement</th>
                                 <th scope="col"><span class="visually-hidden">Action</span></th>
                             </tr>
                         </thead>
@@ -96,8 +98,16 @@
                                     <td>#<?= (int) $e['id'] ?></td>
                                     <td class="fw-semibold"><?= $escape($e['nom']) ?></td>
                                     <td><?= $escape($e['type'] ?? 'Non défini') ?></td>
+                                    <td class="price-cell"><?= (int) ($e['prix'] ?? 0) > 0 ? number_format((int) $e['prix'], 0, ',', ' ') . ' MGA' : 'Tarif non défini' ?></td>
                                     <td><span class="status-pill <?= $statusStyle($e['statut'] ?? '') ?>"><?= $escape($e['statut'] ?? 'Non défini') ?></span></td>
                                     <td><?= $escape($e['dateEntretien'] ?? 'Non définie') ?></td>
+                                    <td>
+                                        <?php if (($e['statut_paiement'] ?? '') === 'paye'): ?>
+                                            <span class="status-pill status-pill--done">Payé</span>
+                                        <?php else: ?>
+                                            <span class="text-muted">Après clôture</span>
+                                        <?php endif; ?>
+                                    </td>
                                     <td class="cell-actions"><a class="btn btn-sm btn-outline-primary" href="<?= $escape($appBaseUrl) ?>entretiens/<?= (int) $e['id'] ?>">Détail</a></td>
                                 </tr>
                             <?php endforeach; ?>

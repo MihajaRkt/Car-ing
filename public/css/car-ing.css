@@ -431,6 +431,16 @@ a:focus-visible {
     white-space: nowrap;
 }
 
+.price-cell {
+    color: var(--car-blue) !important;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.manager-table {
+    min-width: 1050px;
+}
+
 /* Pagination */
 .pagination {
     --bs-pagination-color: var(--car-blue);
@@ -658,6 +668,13 @@ a:focus-visible {
     color: #704b00;
     font-size: .85rem;
     font-weight: 700;
+}
+
+.service-card__price {
+    margin: .85rem 0 0;
+    color: var(--car-blue);
+    font-size: 1.2rem;
+    font-weight: 800;
 }
 
 .service-card__detail {

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace app\middlewares;
 
 use Flight;
+use app\models\AppSettingModel;
 use RuntimeException;
 
 final class RoleMiddleware
@@ -59,7 +60,8 @@ final class RoleMiddleware
             return false;
         }
 
-        $_SESSION['auth_expires_at'] = time() + 300;
+        $_SESSION['auth_expires_at'] = time()
+            + (new AppSettingModel(Flight::db()))->getAuthExpiresDelay();
 
         return true;
     }

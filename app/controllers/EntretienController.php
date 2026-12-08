@@ -2,6 +2,8 @@
 
 namespace app\controllers;
 
+use DomainException;
+use PDOException;
 use app\models\AppSettingModel;
 use app\models\CategorieModel;
 use app\models\EntretienModel;
@@ -98,7 +100,86 @@ class EntretienController
             'currentPage' => $page,
             'totalPages' => $totalPages,
             'totalResults' => $totalResults,
+            'managerMessage' => $_SESSION['manager_status_message'] ?? null,
         ]);
+        unset($_SESSION['manager_status_message']);
+    }
+
+    public function findForManager($id): void
+    {
+        if ($this->currentUserId() === null) {
+            Flight::redirect('/');
+            return;
+        }
+
+        $entretienId = filter_var($id, FILTER_VALIDATE_INT);
+        $db = Flight::db();
+        $entretien = $entretienId !== false && $entretienId > 0
+            ? (new EntretienModel($db))->getEntretienForManager((int) $entretienId)
+            : null;
+
+        if ($entretien === null) {
+            Flight::response()->status(404);
+        }
+
+        Flight::render('entretien/manager-fiche', [
+            'entretien' => $entretien,
+            'statuts' => (new StatutEntretienModel($db))->getAll(),
+            'managerMessage' => $_SESSION['manager_status_message'] ?? null,
+        ]);
+        unset($_SESSION['manager_status_message']);
+    }
+
+    public function updateStatusForManager($id): void
+    {
+        $managerId = $this->currentUserId();
+        if ($managerId === null) {
+            Flight::redirect('/');
+            return;
+        }
+
+        $entretienId = filter_var($id, FILTER_VALIDATE_INT);
+        $rawStatusId = Flight::request()->data->target_status_id ?? null;
+        $targetStatusId = is_scalar($rawStatusId)
+            ? filter_var($rawStatusId, FILTER_VALIDATE_INT)
+            : false;
+
+        if ($entretienId === false || $entretienId < 1 || $targetStatusId === false || $targetStatusId < 1) {
+            $_SESSION['manager_status_message'] = [
+                'type' => 'danger',
+                'text' => 'Le statut demandé est invalide.',
+            ];
+            Flight::redirect(
+                $entretienId !== false && $entretienId > 0
+                    ? '/gestionnaire/entretiens/' . (int) $entretienId
+                    : '/gestionnaire/entretiens'
+            );
+            return;
+        }
+
+        try {
+            (new EntretienModel(Flight::db()))->transitionStatusForManager(
+                (int) $entretienId,
+                $managerId,
+                (int) $targetStatusId
+            );
+            $_SESSION['manager_status_message'] = [
+                'type' => 'success',
+                'text' => 'Le statut a été mis à jour. Le paiement a été enregistré si l’entretien est terminé.',
+            ];
+        } catch (DomainException $error) {
+            $_SESSION['manager_status_message'] = [
+                'type' => 'danger',
+                'text' => $error->getMessage(),
+            ];
+        } catch (PDOException $error) {
+            $_SESSION['manager_status_message'] = [
+                'type' => 'danger',
+                'text' => 'La mise à jour a échoué. Aucun changement n’a été enregistré.',
+            ];
+        }
+
+        Flight::redirect('/gestionnaire/entretiens/' . (int) $entretienId);
     }
 
     public function getAll()
@@ -187,6 +268,7 @@ class EntretienController
         $values = [
             'vehicule_id' => (string) ($data->vehicule_id ?? ''),
             'nom' => trim((string) ($data->nom ?? '')),
+            'matricule' => trim((string) ($data->matricule ?? '')),
             'marque' => (string) ($data->marque ?? ''),
             'categorie' => (string) ($data->categorie ?? ''),
             'dateEntretien' => (string) ($data->dateEntretien ?? ''),
@@ -224,6 +306,7 @@ class EntretienController
                 $vehicule = new VehiculeModel($db);
                 $vehiculeId = $vehicule->create(
                     $values['nom'],
+                    $values['matricule'],
                     (int) $values['categorie'],
                     (int) $values['marque'],
                     $userId
@@ -317,5 +400,19 @@ class EntretienController
 
         [$year, $month, $day] = array_map('intval', explode('-', $value));
         return checkdate($month, $day, $year) ? $value : null;
+    }
+
+    private function managerListUrl(): string
+    {
+        $query = Flight::request()->query;
+        $params = [];
+        foreach (['q', 'date_debut', 'date_fin', 'statut', 'page'] as $key) {
+            $value = $query->$key ?? null;
+            if (is_scalar($value) && (string) $value !== '') {
+                $params[$key] = (string) $value;
+            }
+        }
+
+        return '/gestionnaire/entretiens' . ($params === [] ? '' : '?' . http_build_query($params));
     }
 }
