@@ -44,6 +44,11 @@ $router->group('', function (Router $router) use ($app) {
 
 	$router->group('', function (Router $router) use ($auth) {
 		$router->get('/logout', [$auth, 'logout']);
+		$router->get('/profile', [$auth, 'profile']);
+		$router->get('/profile/modifier', [$auth, 'editProfile']);
+		$router->post('/profile/modifier', [$auth, 'editProfile']);
+		$router->get('/profile/password', [$auth, 'changePassword']);
+		$router->post('/profile/password', [$auth, 'changePassword']);
 	}, [new RoleMiddleware(['client', 'gestionnaire', 'admin'])]);
 
 	$router->group('', function (Router $router) {

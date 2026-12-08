@@ -24,7 +24,8 @@ $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUO
                 <?php if (in_array($role, ['client', 'gestionnaire', 'admin'], true)): ?>
                     <a href="<?= $escape($appBaseUrl) ?>entretiens">Entretiens</a>
                 <?php endif; ?>
-                <a class="car-navbar__action" href="<?= $escape($appBaseUrl) ?>logout">Déconnexion</a>
+                <a class="car-navbar" href="<?= $escape($appBaseUrl) ?>profile">Profil</a>
+                <a class="car-navbar__action" href="<?= $escape($appBaseUrl) ?>logout" onclick="return confirm('Êtes-vous sûr de vouloir vous déconnecter ?');">Déconnexion</a>
             <?php else: ?>
                 <a href="<?= $escape($appBaseUrl) ?>login">Connexion</a>
                 <a class="car-navbar__action" href="<?= $escape($appBaseUrl) ?>register">Créer un compte</a>

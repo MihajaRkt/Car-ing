@@ -215,6 +215,145 @@ class AuthController
         Flight::redirect('/');
     }
 
+    public function profile()
+    {
+        $this->ensureSessionStarted();
+        $user = $_SESSION['user'] ?? null;
+        if (!is_array($user)) {
+            Flight::redirect('/login');
+            return;
+        }
+        Flight::render('profile', [
+            'user' => $user,
+        ]);
+    }
+
+    public function editProfile()
+    {
+        $this->ensureSessionStarted();
+        $user = $_SESSION['user'] ?? null;
+        if (!is_array($user)) {
+            Flight::redirect('/login');
+            return;
+        }
+
+        $errors = ['nom' => '', 'prenom' => '', 'telephone' => '', '_global' => ''];
+        $values = [
+            'nom' => $user['nom'] ?? '',
+            'prenom' => $user['prenom'] ?? '',
+            'telephone' => $user['telephone'] ?? '',
+        ];
+
+        $req = Flight::request();
+        if ($req->getMethod() === 'POST') {
+            $values['nom'] = trim((string)($req->data->nom ?? ''));
+            $values['prenom'] = trim((string)($req->data->prenom ?? ''));
+            $values['telephone'] = preg_replace('/\s+/', '', trim((string)($req->data->telephone ?? '')));
+
+            if (mb_strlen($values['nom']) < 2) {
+                $errors['nom'] = 'Le nom doit contenir au moins 2 caractères.';
+            }
+            if (mb_strlen($values['prenom']) < 2) {
+                $errors['prenom'] = 'Le prénom doit contenir au moins 2 caractères.';
+            }
+            if (strlen($values['telephone']) < 8 || strlen($values['telephone']) > 15 || !preg_match('/^[0-9]+$/', $values['telephone'])) {
+                $errors['telephone'] = 'Le téléphone doit contenir entre 8 et 15 chiffres.';
+            }
+
+            $ok = true;
+            foreach ($errors as $m) {
+                if ($m !== '') {
+                    $ok = false;
+                    break;
+                }
+            }
+
+            if ($ok) {
+                $userModel = new UserModel(Flight::db());
+                $userModel->updateProfile((int)$user['id'], $values['nom'], $values['prenom'], $values['telephone']);
+
+                $_SESSION['user']['nom'] = $values['nom'];
+                $_SESSION['user']['prenom'] = $values['prenom'];
+                $_SESSION['user']['telephone'] = $values['telephone'];
+
+                Flight::redirect('/profile?updated=1');
+                return;
+            }
+        }
+
+        Flight::render('profile/edit', [
+            'user' => $user,
+            'values' => $values,
+            'errors' => $errors,
+        ]);
+    }
+
+    public function changePassword()
+    {
+        $this->ensureSessionStarted();
+        $user = $_SESSION['user'] ?? null;
+        if (!is_array($user)) {
+            Flight::redirect('/login');
+            return;
+        }
+
+        $errors = ['old_password' => '', 'password' => '', 'confirm_password' => '', '_global' => ''];
+        $values = [];
+
+        $req = Flight::request();
+        if ($req->getMethod() === 'POST') {
+            $oldPassword = (string)($req->data->old_password ?? '');
+            $newPassword = (string)($req->data->password ?? '');
+            $confirmPassword = (string)($req->data->confirm_password ?? '');
+
+            $userModel = new UserModel(Flight::db());
+            $dbUser = $userModel->findById((int)$user['id']);
+
+            if (!is_array($dbUser) || !password_verify($oldPassword, $dbUser['password_hash'] ?? '')) {
+                $errors['old_password'] = 'L\'ancien mot de passe est incorrect.';
+            }
+            if (strlen($newPassword) < 8) {
+                $errors['password'] = 'Le mot de passe doit contenir au moins 8 caractères.';
+            }
+            if (strlen($confirmPassword) < 8) {
+                $errors['confirm_password'] = 'Veuillez confirmer le mot de passe (min 8 caractères).';
+            } elseif ($newPassword !== $confirmPassword) {
+                $errors['confirm_password'] = 'Les mots de passe ne correspondent pas.';
+                if ($errors['password'] === '') {
+                    $errors['password'] = 'Vérifiez le mot de passe et sa confirmation.';
+                }
+            }
+
+            $ok = true;
+            foreach ($errors as $m) {
+                if ($m !== '') {
+                    $ok = false;
+                    break;
+                }
+            }
+
+            if ($ok) {
+                $hash = password_hash($newPassword, PASSWORD_DEFAULT);
+                $userModel->updatePassword((int)$user['id'], $hash);
+
+                Flight::redirect('/profile?passwordChanged=1');
+                return;
+            }
+
+            $values = [
+                'old_password' => $oldPassword,
+                'password' => $newPassword,
+                'confirm_password' => $confirmPassword,
+            ];
+        }
+
+        Flight::render('profile/password', [
+            'user' => $user,
+            'values' => $values,
+            'errors' => $errors,
+        ]);
+    }
+
     private function ensureSessionStarted(): void
     {
         if (session_status() !== PHP_SESSION_ACTIVE && !session_start()) {

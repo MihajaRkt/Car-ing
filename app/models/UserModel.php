@@ -42,6 +42,39 @@ class UserModel
         return $st->fetch(PDO::FETCH_ASSOC);
     }
 
+    public function findById($id)
+    {
+        $st = $this->pdo->prepare("
+            SELECT users.id, users.nom, users.prenom, users.email, users.telephone, role.nom AS role, users.password_hash
+            FROM users
+            LEFT JOIN role ON role.id = users.idrole
+            WHERE users.id = ?
+            LIMIT 1
+        ");
+        $st->execute([(int)$id]);
+        return $st->fetch(PDO::FETCH_ASSOC);
+    }
+
+    public function updateProfile($id, $nom, $prenom, $telephone)
+    {
+        $st = $this->pdo->prepare("
+            UPDATE users
+            SET nom = ?, prenom = ?, telephone = ?
+            WHERE id = ?
+        ");
+        return $st->execute([(string)$nom, (string)$prenom, (string)$telephone, (int)$id]);
+    }
+
+    public function updatePassword($id, $hash)
+    {
+        $st = $this->pdo->prepare("
+            UPDATE users
+            SET password_hash = ?
+            WHERE id = ?
+        ");
+        return $st->execute([(string)$hash, (int)$id]);
+    }
+
     public function create(string $nom, string $prenom, string $email, string $hash, string $telephone)
     {
         $roleId = $this->pdo->query("SELECT id FROM role WHERE lower(nom) = 'client' LIMIT 1")->fetchColumn();
