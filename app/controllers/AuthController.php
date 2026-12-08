@@ -215,6 +215,19 @@ class AuthController
         Flight::redirect('/');
     }
 
+    public function profile()
+    {
+        $this->ensureSessionStarted();
+        $user = $_SESSION['user'] ?? null;
+        if (!is_array($user)) {
+            Flight::redirect('/login');
+            return;
+        }
+        Flight::render('profile', [
+            'user' => $user,
+        ]);
+    }
+
     private function ensureSessionStarted(): void
     {
         if (session_status() !== PHP_SESSION_ACTIVE && !session_start()) {

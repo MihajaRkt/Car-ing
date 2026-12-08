@@ -44,6 +44,7 @@ $router->group('', function (Router $router) use ($app) {
 
 	$router->group('', function (Router $router) use ($auth) {
 		$router->get('/logout', [$auth, 'logout']);
+		$router->get('/profile', [$auth, 'profile']);
 	}, [new RoleMiddleware(['client', 'gestionnaire', 'admin'])]);
 
 	$router->group('', function (Router $router) {
