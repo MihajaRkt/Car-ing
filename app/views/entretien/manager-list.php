@@ -29,6 +29,8 @@ $pageUrl = static fn(int $page): string => '/gestionnaire/entretiens?' . http_bu
     'statut' => $filters['statut'],
     'page' => $page,
 ]);
+// Inline car icon SVG (from car-ing.svg)
+$carIcon = '<svg class="car-icon" viewBox="0 0 96 64" width="20" height="14" aria-hidden="true"><path fill="#f3a712" d="m18 36 7-16c1-3 4-5 7-5h32c3 0 6 2 7 5l7 16 7 4v14h-8a9 9 0 0 1-18 0H39a9 9 0 0 1-18 0h-8V40z"/><path fill="#10283f" d="m31 19-6 14h46l-6-14c-.4-1-1.4-2-3-2H34c-1.4 0-2.5.8-3 2"/><path fill="#dce8f0" d="m33 21-4 10h17V18H34c-.5 0-.8.6-1 1m17-3v13h17l-4-10c-.3-.8-.8-3-3-3z"/><path fill="#fff" d="M17 38h9v5h-9zm53 0h9v5h-9z"/><circle cx="30" cy="55" r="6" fill="#10283f"/><circle cx="66" cy="55" r="6" fill="#10283f"/><circle cx="30" cy="55" r="2" fill="#dce8f0"/><circle cx="66" cy="55" r="2" fill="#dce8f0"/></svg>';
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -38,7 +40,7 @@ $pageUrl = static fn(int $page): string => '/gestionnaire/entretiens?' . http_bu
 </head>
 
 <body>
-    <?php include __DIR__ . '/../includes/navbar-gestionnaire.html'; ?>
+    <?php include __DIR__ . '/../includes/navbar-gestionnaire.php'; ?>
 
     <main class="container">
         <header class="page-header">
@@ -117,28 +119,28 @@ $pageUrl = static fn(int $page): string => '/gestionnaire/entretiens?' . http_bu
                         </thead>
                         <tbody>
                             <?php foreach ($liste as $entretien): ?>
-                                <tr>
-                                    <td>#<?= (int) $entretien['id'] ?></td>
-                                    <td class="fw-semibold"><?= $escape($entretien['nom']) ?></td>
-                                    <td><?= $escape(trim(($entretien['client_prenom'] ?? '') . ' ' . ($entretien['client_nom'] ?? '')) ?: 'Non défini') ?></td>
-                                    <td><?= $escape($entretien['type'] ?? 'Non défini') ?></td>
-                                    <td class="price-cell"><?= (int) ($entretien['prix'] ?? 0) > 0 ? number_format((int) $entretien['prix'], 0, ',', ' ') . ' MGA' : 'Tarif non défini' ?></td>
-                                    <td><span class="status-pill <?= $statusStyle($entretien['statut'] ?? '') ?>"><?= $escape($entretien['statut'] ?? 'Non défini') ?></span></td>
-                                    <td><?= $escape($entretien['dateEntretien'] ?? 'Non définie') ?></td>
-                                    <td><?= $escape(trim(($entretien['gestionnaire_prenom'] ?? '') . ' ' . ($entretien['gestionnaire_nom'] ?? '')) ?: 'Non assigné') ?></td>
-                                    <td>
-                                        <?php if (($entretien['statut_paiement'] ?? '') === 'paye'): ?>
-                                            <span class="status-pill status-pill--done">Payé</span>
-                                        <?php elseif (mb_strtolower(trim((string) ($entretien['statut'] ?? ''))) === 'terminé'): ?>
-                                            <span class="text-danger">Paiement manquant</span>
-                                        <?php else: ?>
-                                            <span class="text-muted">Après clôture</span>
-                                        <?php endif; ?>
-                                    </td>
-                                    <td class="cell-actions">
-                                        <a class="btn btn-sm btn-outline-primary" href="/gestionnaire/entretiens/<?= (int) $entretien['id'] ?>">Ouvrir la fiche</a>
-                                    </td>
-                                </tr>
+                            <tr>
+                                <td>#<?= (int) $entretien['id'] ?></td>
+                                <td class="fw-semibold"><?= $escape($entretien['nom']) ?></td>
+                                <td><?= $escape(trim(($entretien['client_prenom'] ?? '') . ' ' . ($entretien['client_nom'] ?? '')) ?: 'Non défini') ?></td>
+                                <td><?= $escape($entretien['type'] ?? 'Non défini') ?></td>
+                                <td class="price-cell"><?= (int) ($entretien['prix'] ?? 0) > 0 ? number_format((int) $entretien['prix'], 0, ',', ' ') . ' MGA' : 'Tarif non défini' ?></td>
+                                <td><span class="status-pill <?= $statusStyle($entretien['statut'] ?? '') ?>"><?= $escape($entretien['statut'] ?? 'Non défini') ?></span></td>
+                                <td><?= $escape($entretien['dateEntretien'] ?? 'Non définie') ?></td>
+                                <td><?= $escape(trim(($entretien['gestionnaire_prenom'] ?? '') . ' ' . ($entretien['gestionnaire_nom'] ?? '')) ?: 'Non assigné') ?></td>
+                                <td>
+                                    <?php if (($entretien['statut_paiement'] ?? '') === 'paye'): ?>
+                                        <span class="status-pill status-pill--done">Payé</span>
+                                    <?php elseif (mb_strtolower(trim((string) ($entretien['statut'] ?? ''))) === 'terminé'): ?>
+                                        <span class="text-danger">Paiement manquant</span>
+                                    <?php else: ?>
+                                        <span class="text-muted">Après clôture</span>
+                                    <?php endif; ?>
+                                </td>
+                                <td class="cell-actions">
+                                    <a class="btn btn-sm btn-outline-primary" href="/gestionnaire/entretiens/<?= (int) $entretien['id'] ?>">Ouvrir la fiche</a>
+                                </td>
+                            </tr>
                             <?php endforeach; ?>
                         </tbody>
                     </table>

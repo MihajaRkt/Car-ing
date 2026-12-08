@@ -441,17 +441,6 @@ a:focus-visible {
     min-width: 1050px;
 }
 
-.manager-status-form {
-    display: flex;
-    min-width: 235px;
-    align-items: center;
-    gap: .45rem;
-}
-
-.manager-status-form .form-select {
-    min-width: 130px;
-}
-
 /* Pagination */
 .pagination {
     --bs-pagination-color: var(--car-blue);

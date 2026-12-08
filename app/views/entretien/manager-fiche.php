@@ -38,7 +38,7 @@ if (is_array($entretien)) {
     <?php $pageTitle = 'Fiche entretien'; include __DIR__ . '/../includes/head.php'; ?>
 </head>
 <body>
-    <?php include __DIR__ . '/../includes/navbar-gestionnaire.html'; ?>
+    <?php include __DIR__ . '/../includes/navbar-gestionnaire.php'; ?>
     <main class="container">
         <a class="btn btn-outline-secondary detail-back" href="<?= $escape($appBaseUrl) ?>gestionnaire/entretiens">Retour aux réservations</a>
 
