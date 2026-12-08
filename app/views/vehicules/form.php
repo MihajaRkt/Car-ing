@@ -1,5 +1,5 @@
 <?php
-$values = $values ?? ['nom' => '', 'categorie' => '', 'marque' => ''];
+$values = $values ?? ['nom' => '', 'matricule' => '', 'categorie' => '', 'marque' => ''];
 $errors = $errors ?? [];
 $marques = $marques ?? [];
 $categories = $categories ?? [];
@@ -199,13 +199,13 @@ $immatriculationLettres = [
     'UZ' => 'UZ (Toliara)',
 ];
 
-// Parse existing nom value to pre-fill the two fields
-$nomValue = $values['nom'] ?? '';
-$nomNumber = '';
-$nomLettres = '';
-if (preg_match('/^(\d{1,4})\s*([A-Z]{2,3})$/i', $nomValue, $matches)) {
-    $nomNumber = (int)$matches[1];
-    $nomLettres = strtoupper($matches[2]);
+// Parse existing matricule value to pre-fill the two fields
+$matriculeValue = $values['matricule'] ?? '';
+$matriculeNumber = '';
+$matriculeLettres = '';
+if (preg_match('/^(\d{1,4})\s*([A-Z]{2,3})$/i', $matriculeValue, $matches)) {
+    $matriculeNumber = (int)$matches[1];
+    $matriculeLettres = strtoupper($matches[2]);
 }
 ?>
 <!DOCTYPE html>
@@ -289,22 +289,28 @@ if (preg_match('/^(\d{1,4})\s*([A-Z]{2,3})$/i', $nomValue, $matches)) {
             <form action="<?= $escape($appBaseUrl . ($vehiculeId === null ? 'vehicules' : 'vehicules/' . (int) $vehiculeId . '/modifier')) ?>" method="post" id="vehiculeForm">
                 <div class="row g-3">
                     <div class="col-12">
+                        <label for="nom" class="form-label">Nom du véhicule</label>
+                        <input type="text" class="form-control <?= !empty($errors['nom']) ? 'is-invalid' : '' ?>" id="nom" name="nom" value="<?= $escape($values['nom'] ?? '') ?>" placeholder="Ex: Ma Toyota, Voiture de fonction..." required>
+                        <?php if (!empty($errors['nom'])): ?><div class="invalid-feedback"><?= $escape($errors['nom']) ?></div><?php endif; ?>
+                    </div>
+
+                    <div class="col-12">
                         <label class="form-label">Immatriculation (Madagascar)</label>
                         <div class="immatriculation-group">
-                            <input type="number" class="form-control number-input <?= !empty($errors['nom']) ? 'is-invalid' : '' ?>"
-                                   id="nomNumber" name="nomNumber"
-                                   value="<?= $escape($nomNumber) ?>"
+                            <input type="number" class="form-control number-input <?= !empty($errors['matricule']) ? 'is-invalid' : '' ?>"
+                                   id="matriculeNumber" name="matriculeNumber"
+                                   value="<?= $escape($matriculeNumber) ?>"
                                    min="1" max="9999" step="1"
                                    placeholder="Ex: 1234"
                                    required
                                    inputmode="numeric">
                             <div class="searchable-select-wrapper">
-                                <select class="form-select lettres-select <?= !empty($errors['nom']) ? 'is-invalid' : '' ?>"
-                                        id="nomLettres" name="nomLettres"
+                                <select class="form-select lettres-select <?= !empty($errors['matricule']) ? 'is-invalid' : '' ?>"
+                                        id="matriculeLettres" name="matriculeLettres"
                                         required>
                                     <option value="">Choisir la série (province)</option>
                                     <?php foreach ($immatriculationLettres as $code => $label): ?>
-                                        <option value="<?= $escape($code) ?>" <?= $nomLettres === $code ? 'selected' : '' ?>><?= $escape($label) ?></option>
+                                        <option value="<?= $escape($code) ?>" <?= $matriculeLettres === $code ? 'selected' : '' ?>><?= $escape($label) ?></option>
                                     <?php endforeach; ?>
                                 </select>
                             </div>
@@ -312,8 +318,8 @@ if (preg_match('/^(\d{1,4})\s*([A-Z]{2,3})$/i', $nomValue, $matches)) {
                         <div class="immatriculation-preview mt-2" id="immatriculationPreview">
                             <span id="previewNumber">0000</span> <span id="previewLettres">--</span>
                         </div>
-                        <?php if (!empty($errors['nom'])): ?><div class="invalid-feedback"><?= $escape($errors['nom']) ?></div><?php endif; ?>
-                        <input type="hidden" id="nom" name="nom" value="<?= $escape($nomValue) ?>">
+                        <?php if (!empty($errors['matricule'])): ?><div class="invalid-feedback"><?= $escape($errors['matricule']) ?></div><?php endif; ?>
+                        <input type="hidden" id="matricule" name="matricule" value="<?= $escape($matriculeValue) ?>">
                     </div>
 
                     <div class="col-md-6">
@@ -349,16 +355,16 @@ if (preg_match('/^(\d{1,4})\s*([A-Z]{2,3})$/i', $nomValue, $matches)) {
 
     <script>
         document.addEventListener('DOMContentLoaded', function() {
-            const numberInput = document.getElementById('nomNumber');
-            const lettresSelect = document.getElementById('nomLettres');
-            const hiddenNom = document.getElementById('nom');
+            const numberInput = document.getElementById('matriculeNumber');
+            const lettresSelect = document.getElementById('matriculeLettres');
+            const hiddenMatricule = document.getElementById('matricule');
             const previewNumber = document.getElementById('previewNumber');
             const previewLettres = document.getElementById('previewLettres');
 
             function updateHiddenAndPreview() {
                 const num = numberInput.value ? String(numberInput.value).padStart(4, '0') : '0000';
                 const lettres = lettresSelect.value || '--';
-                hiddenNom.value = num + ' ' + lettres;
+                hiddenMatricule.value = num + ' ' + lettres;
                 previewNumber.textContent = num;
                 previewLettres.textContent = lettres;
             }

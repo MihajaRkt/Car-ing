@@ -2,8 +2,10 @@
 
 namespace app\models;
 
+use DomainException;
 use Flight;
 use PDO;
+use Throwable;
 
 class EntretienModel
 {
@@ -12,6 +14,40 @@ class EntretienModel
     public function __construct($db)
     {
         $this->db = $db;
+        new TypeEntretienModel($db);
+        $this->ensurePaymentTable();
+    }
+
+    private function ensurePaymentTable(): void
+    {
+        $stmt = $this->db->prepare(
+            "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'paiement'"
+        );
+        $stmt->execute();
+        $tableExists = $stmt->fetchColumn() !== false;
+
+        $this->db->exec(
+            'CREATE TABLE IF NOT EXISTS paiement (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                id_entretien INTEGER NOT NULL UNIQUE,
+                montant INTEGER NOT NULL CHECK (montant > 0),
+                devise TEXT NOT NULL DEFAULT \'MGA\',
+                statut TEXT NOT NULL DEFAULT \'paye\' CHECK (statut IN (\'a_payer\', \'paye\')),
+                date_paiement TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (id_entretien) REFERENCES entretienVehicule (id)
+            )'
+        );
+
+        if (!$tableExists) {
+            $this->db->exec(
+                "INSERT INTO paiement (id_entretien, montant, devise, statut, date_paiement)
+                 SELECT ev.id, t.prix, 'MGA', 'paye', COALESCE(ev.dateEntretien, CURRENT_TIMESTAMP)
+                 FROM entretienVehicule ev
+                 JOIN typeEntretien t ON t.id = ev.typeEntretien
+                 JOIN statutEntretien s ON s.id = ev.statutEntretien
+                 WHERE s.libelle = 'Terminé' AND t.prix > 0"
+            );
+        }
     }
 
     public function getEntretiens(int $userId, string $search, int $limit, int $offset): array
@@ -19,11 +55,14 @@ class EntretienModel
         $params = [':user_id' => $userId];
         $searchClause = $this->searchClause($search, $params);
         $stmt = $this->db->prepare(
-            'SELECT ev.id, ev.dateEntretien, v.nom, s.libelle AS statut, t.libelle AS type
+            'SELECT ev.id, ev.dateEntretien, v.nom, s.libelle AS statut, t.libelle AS type,
+                    t.prix, p.montant AS montant_paye, p.devise AS devise_paiement,
+                    p.statut AS statut_paiement
              FROM entretienVehicule ev
              JOIN vehicule v ON v.id = ev.vehicule
              LEFT JOIN statutEntretien s ON s.id = ev.statutEntretien
              LEFT JOIN typeEntretien t ON t.id = ev.typeEntretien
+             LEFT JOIN paiement p ON p.id_entretien = ev.id
              WHERE ev.id_user = :user_id' . $searchClause . '
              ORDER BY ev.dateEntretien DESC, ev.id DESC'
             . ' LIMIT :limit OFFSET :offset'
@@ -77,8 +116,10 @@ class EntretienModel
     ): array {
         [$where, $params] = $this->managerFilters($search, $startDate, $endDate, $statusId);
         $stmt = $this->db->prepare(
-            'SELECT ev.id, ev.dateEntretien, v.nom,
+            'SELECT ev.id, ev.dateEntretien, v.nom, ev.statutEntretien AS statut_id,
                     s.libelle AS statut, t.libelle AS type,
+                    t.prix, p.montant AS montant_paye, p.devise AS devise_paiement,
+                    p.statut AS statut_paiement,
                     client.nom AS client_nom, client.prenom AS client_prenom,
                     gestionnaire.nom AS gestionnaire_nom, gestionnaire.prenom AS gestionnaire_prenom
              FROM entretienVehicule ev
@@ -86,7 +127,8 @@ class EntretienModel
              LEFT JOIN users client ON client.id = ev.id_user
              LEFT JOIN users gestionnaire ON gestionnaire.id = ev.id_gestionnaire
              LEFT JOIN statutEntretien s ON s.id = ev.statutEntretien
-             LEFT JOIN typeEntretien t ON t.id = ev.typeEntretien'
+             LEFT JOIN typeEntretien t ON t.id = ev.typeEntretien
+             LEFT JOIN paiement p ON p.id_entretien = ev.id'
              . $where
              . ' ORDER BY ev.dateEntretien DESC, ev.id DESC LIMIT :limit OFFSET :offset'
         );
@@ -126,13 +168,16 @@ class EntretienModel
     {
         $stmt = $this->db->prepare(
             'SELECT ev.id, ev.dateEntretien, v.nom, c.libelle AS categorie,
-                    m.libelle AS marque, s.libelle AS statut, t.libelle AS type
+                    m.libelle AS marque, s.libelle AS statut, t.libelle AS type,
+                    t.prix, p.montant AS montant_paye, p.devise AS devise_paiement,
+                    p.statut AS statut_paiement
              FROM entretienVehicule ev
              JOIN vehicule v ON v.id = ev.vehicule
              LEFT JOIN categorie c ON c.id = v.categorie
              LEFT JOIN marque m ON m.id = v.marque
              LEFT JOIN statutEntretien s ON s.id = ev.statutEntretien
              LEFT JOIN typeEntretien t ON t.id = ev.typeEntretien
+             LEFT JOIN paiement p ON p.id_entretien = ev.id
              WHERE ev.id = :id AND ev.id_user = :user_id'
         );
         $stmt->execute([
@@ -158,6 +203,81 @@ class EntretienModel
         ]);
 
         return (int) $this->db->lastInsertId();
+    }
+
+    public function transitionStatusForManager(int $id, int $managerId, int $targetStatusId): void
+    {
+        $this->db->beginTransaction();
+
+        try {
+            $stmt = $this->db->prepare(
+                'SELECT ev.vehicule, ev.statutEntretien, ev.typeEntretien,
+                        current_status.libelle AS current_status,
+                        target_status.libelle AS target_status,
+                        t.prix
+                 FROM entretienVehicule ev
+                 JOIN statutEntretien current_status ON current_status.id = ev.statutEntretien
+                 JOIN statutEntretien target_status ON target_status.id = :target_status_id
+                 LEFT JOIN typeEntretien t ON t.id = ev.typeEntretien
+                 WHERE ev.id = :id'
+            );
+            $stmt->execute([
+                ':id' => $id,
+                ':target_status_id' => $targetStatusId,
+            ]);
+            $entretien = $stmt->fetch(PDO::FETCH_ASSOC);
+
+            if ($entretien === false) {
+                throw new DomainException("Cet entretien ou le statut demandé n'existe pas.");
+            }
+
+            $currentStatus = mb_strtolower(trim((string) $entretien['current_status']));
+            $targetStatus = mb_strtolower(trim((string) $entretien['target_status']));
+            $allowedTransitions = [
+                'en attente' => ['en cours'],
+                'en cours' => ['terminé', 'annulé'],
+            ];
+            if (!in_array($targetStatus, $allowedTransitions[$currentStatus] ?? [], true)) {
+                throw new DomainException('Transition de statut invalide. Respectez les étapes autorisées.');
+            }
+
+            if ($targetStatus === 'terminé' && (int) ($entretien['prix'] ?? 0) <= 0) {
+                throw new DomainException('Aucun prix valide n’est défini pour cet entretien.');
+            }
+
+            $update = $this->db->prepare(
+                'UPDATE entretienVehicule
+                 SET statutEntretien = :target_status_id, id_gestionnaire = :manager_id
+                 WHERE id = :id AND statutEntretien = :current_status_id'
+            );
+            $update->execute([
+                ':target_status_id' => $targetStatusId,
+                ':manager_id' => $managerId,
+                ':id' => $id,
+                ':current_status_id' => $entretien['statutEntretien'],
+            ]);
+            if ($update->rowCount() !== 1) {
+                throw new DomainException('Le statut a déjà été modifié. Rechargez la liste puis réessayez.');
+            }
+
+            if ($targetStatus === 'terminé') {
+                $payment = $this->db->prepare(
+                    'INSERT INTO paiement (id_entretien, montant, devise, statut)
+                     VALUES (:entretien_id, :montant, \'MGA\', \'paye\')'
+                );
+                $payment->execute([
+                    ':entretien_id' => $id,
+                    ':montant' => (int) $entretien['prix'],
+                ]);
+            }
+
+            $this->db->commit();
+        } catch (Throwable $error) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+            throw $error;
+        }
     }
 
     private function searchClause(string $search, array &$params): string

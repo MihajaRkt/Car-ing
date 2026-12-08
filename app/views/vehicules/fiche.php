@@ -29,8 +29,12 @@ $historiqueEntretiens = $historiqueEntretiens ?? [];
             </div>
             <dl class="data-list">
                 <div class="data-list__row">
-                    <dt class="data-list__label">Nom ou matricule</dt>
+                    <dt class="data-list__label">Nom</dt>
                     <dd class="data-list__value"><?= $escape($vehicule['nom'] ?? '—') ?></dd>
+                </div>
+                <div class="data-list__row">
+                    <dt class="data-list__label">Immatriculation</dt>
+                    <dd class="data-list__value"><code><?= $escape($vehicule['matricule'] ?? '—') ?></code></dd>
                 </div>
                 <div class="data-list__row">
                     <dt class="data-list__label">Marque</dt>

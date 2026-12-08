@@ -32,14 +32,32 @@ class VehiculeModel
         );
     }
 
-    public function create(string $nom, int $categorie, int $marque, int $proprietaireId): int
+    private function ensureMatriculeColumn(): void
     {
+        $columns = $this->db->query('PRAGMA table_info(vehicule)')->fetchAll(PDO::FETCH_ASSOC);
+        foreach ($columns as $column) {
+            if (($column['name'] ?? null) === 'matricule') {
+                return;
+            }
+        }
+
+        $this->db->exec(
+            "ALTER TABLE vehicule
+             ADD COLUMN matricule TEXT DEFAULT ''"
+        );
+    }
+
+    public function create(string $nom, string $matricule, int $categorie, int $marque, int $proprietaireId): int
+    {
+        $this->ensureMatriculeColumn();
+
         $stmt = $this->db->prepare(
-            'INSERT INTO vehicule (nom, categorie, marque, id_proprietaire)
-             VALUES (:nom, :categorie, :marque, :proprietaire_id)'
+            'INSERT INTO vehicule (nom, matricule, categorie, marque, id_proprietaire)
+             VALUES (:nom, :matricule, :categorie, :marque, :proprietaire_id)'
         );
         $stmt->execute([
             ':nom' => $nom,
+            ':matricule' => $matricule,
             ':categorie' => $categorie,
             ':marque' => $marque,
             ':proprietaire_id' => $proprietaireId,
@@ -52,7 +70,7 @@ class VehiculeModel
     public function getVehicules(int $proprietaireId, string $search, int $limit, int $offset): array
     {
         $stmt = $this->db->prepare(
-            'SELECT v.id, v.nom, c.libelle AS categorie, m.libelle AS marque
+            'SELECT v.id, v.nom, v.matricule, c.libelle AS categorie, m.libelle AS marque
              FROM vehicule v
              LEFT JOIN categorie c ON c.id = v.categorie
              LEFT JOIN marque m ON m.id = v.marque
@@ -61,6 +79,7 @@ class VehiculeModel
                AND (
                     :search = \'\'
                     OR v.nom LIKE :search_nom
+                    OR v.matricule LIKE :search_matricule
                     OR c.libelle LIKE :search_categorie
                     OR m.libelle LIKE :search_marque
                )
@@ -72,6 +91,7 @@ class VehiculeModel
         $stmt->bindValue(':etat', 'actif', PDO::PARAM_STR);
         $stmt->bindValue(':search', $search, PDO::PARAM_STR);
         $stmt->bindValue(':search_nom', $pattern, PDO::PARAM_STR);
+        $stmt->bindValue(':search_matricule', $pattern, PDO::PARAM_STR);
         $stmt->bindValue(':search_categorie', $pattern, PDO::PARAM_STR);
         $stmt->bindValue(':search_marque', $pattern, PDO::PARAM_STR);
         $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
@@ -114,7 +134,7 @@ class VehiculeModel
     public function findById(int $id, int $proprietaireId): ?array
     {
         $stmt = $this->db->prepare(
-            'SELECT v.id, v.nom, v.etat, v.categorie AS categorie_id, c.libelle AS categorie,
+            'SELECT v.id, v.nom, v.matricule, v.etat, v.categorie AS categorie_id, c.libelle AS categorie,
                     v.marque AS marque_id, m.libelle AS marque
              FROM vehicule v
              LEFT JOIN categorie c ON c.id = v.categorie
@@ -132,17 +152,20 @@ class VehiculeModel
         return $vehicule === false ? null : $vehicule;
     }
 
-    public function update(int $id, int $proprietaireId, string $nom, int $categorie, int $marque): bool
+    public function update(int $id, int $proprietaireId, string $nom, string $matricule, int $categorie, int $marque): bool
     {
+        $this->ensureMatriculeColumn();
+
         $stmt = $this->db->prepare(
             'UPDATE vehicule
-             SET nom = :nom, categorie = :categorie, marque = :marque
+             SET nom = :nom, matricule = :matricule, categorie = :categorie, marque = :marque
              WHERE id = :id
                AND id_proprietaire = :proprietaire_id
                AND etat = \'actif\''
         );
         $stmt->execute([
             ':nom' => $nom,
+            ':matricule' => $matricule,
             ':categorie' => $categorie,
             ':marque' => $marque,
             ':id' => $id,

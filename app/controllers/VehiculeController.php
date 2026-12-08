@@ -72,6 +72,7 @@ class VehiculeController
         try {
             $id = (new VehiculeModel(Flight::db()))->create(
                 $values['nom'],
+                $values['matricule'],
                 (int) $values['categorie'],
                 (int) $values['marque'],
                 $userId
@@ -144,6 +145,7 @@ class VehiculeController
                 (int) $vehicule['id'],
                 $userId,
                 $values['nom'],
+                $values['matricule'],
                 (int) $values['categorie'],
                 (int) $values['marque']
             );
@@ -241,17 +243,19 @@ class VehiculeController
     {
         $data = Flight::request()->data;
 
-        $nomNumber = trim((string) ($data->nomNumber ?? ''));
-        $nomLettres = trim((string) ($data->nomLettres ?? ''));
-        $nom = '';
-        if ($nomNumber !== '' && $nomLettres !== '') {
-            $nom = str_pad($nomNumber, 4, '0', STR_PAD_LEFT) . ' ' . strtoupper($nomLettres);
+        $nom = trim((string) ($data->nom ?? ''));
+        $matriculeNumber = trim((string) ($data->matriculeNumber ?? ''));
+        $matriculeLettres = trim((string) ($data->matriculeLettres ?? ''));
+        $matricule = '';
+        if ($matriculeNumber !== '' && $matriculeLettres !== '') {
+            $matricule = str_pad($matriculeNumber, 4, '0', STR_PAD_LEFT) . ' ' . strtoupper($matriculeLettres);
         }
 
         return [
             'nom' => $nom,
-            'nomNumber' => $nomNumber,
-            'nomLettres' => $nomLettres,
+            'matricule' => $matricule,
+            'matriculeNumber' => $matriculeNumber,
+            'matriculeLettres' => $matriculeLettres,
             'categorie' => (string) ($data->categorie ?? ''),
             'marque' => (string) ($data->marque ?? ''),
         ];
@@ -262,21 +266,26 @@ class VehiculeController
      */
     private function validate(array $values): array
     {
-        $errors = ['nom' => '', 'nomNumber' => '', 'nomLettres' => '', 'categorie' => '', 'marque' => ''];
+        $errors = ['nom' => '', 'matricule' => '', 'matriculeNumber' => '', 'matriculeLettres' => '', 'categorie' => '', 'marque' => ''];
 
-        // Validate nom (combined from nomNumber and nomLettres)
+        // Validate nom (vehicle name)
         if ($values['nom'] === '') {
-            $errors['nom'] = 'L\'immatriculation est obligatoire.';
-            if ($values['nomNumber'] === '') {
-                $errors['nomNumber'] = 'Le numéro (4 chiffres) est obligatoire.';
+            $errors['nom'] = 'Le nom du véhicule est obligatoire.';
+        }
+
+        // Validate matricule (combined from matriculeNumber and matriculeLettres)
+        if ($values['matricule'] === '') {
+            $errors['matricule'] = 'L\'immatriculation est obligatoire.';
+            if ($values['matriculeNumber'] === '') {
+                $errors['matriculeNumber'] = 'Le numéro (4 chiffres) est obligatoire.';
             }
-            if ($values['nomLettres'] === '') {
-                $errors['nomLettres'] = 'La série (province) est obligatoire.';
+            if ($values['matriculeLettres'] === '') {
+                $errors['matriculeLettres'] = 'La série (province) est obligatoire.';
             }
         } else {
             // Validate format: 4 digits + space + 2-3 letters
-            if (!preg_match('/^\d{4} [A-Z]{2,3}$/', $values['nom'])) {
-                $errors['nom'] = 'Format d\'immatriculation invalide (ex: 1234 TAB).';
+            if (!preg_match('/^\d{4} [A-Z]{2,3}$/', $values['matricule'])) {
+                $errors['matricule'] = 'Format d\'immatriculation invalide (ex: 1234 TAB).';
             }
         }
 
@@ -304,18 +313,20 @@ class VehiculeController
      */
     private function formValues(array $vehicule): array
     {
-        $nom = (string) $vehicule['nom'];
-        $nomNumber = '';
-        $nomLettres = '';
-        if (preg_match('/^(\d{1,4})\s*([A-Z]{2,3})$/i', $nom, $matches)) {
-            $nomNumber = (int)$matches[1];
-            $nomLettres = strtoupper($matches[2]);
+        $nom = (string) ($vehicule['nom'] ?? '');
+        $matricule = (string) ($vehicule['matricule'] ?? '');
+        $matriculeNumber = '';
+        $matriculeLettres = '';
+        if (preg_match('/^(\d{1,4})\s*([A-Z]{2,3})$/i', $matricule, $matches)) {
+            $matriculeNumber = (int)$matches[1];
+            $matriculeLettres = strtoupper($matches[2]);
         }
 
         return [
             'nom' => $nom,
-            'nomNumber' => (string) $nomNumber,
-            'nomLettres' => $nomLettres,
+            'matricule' => $matricule,
+            'matriculeNumber' => (string) $matriculeNumber,
+            'matriculeLettres' => $matriculeLettres,
             'categorie' => (string) $vehicule['categorie_id'],
             'marque' => (string) $vehicule['marque_id'],
         ];

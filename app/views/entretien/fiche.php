@@ -70,12 +70,26 @@ $statusStyle = static function ($status): string {
                         <dd class="data-list__value"><?= htmlspecialchars($entretien['type'] ?? '—') ?></dd>
                     </div>
                     <div class="data-list__row">
+                        <dt class="data-list__label">Prix</dt>
+                        <dd class="data-list__value"><?= (int) ($entretien['prix'] ?? 0) > 0 ? number_format((int) $entretien['prix'], 0, ',', ' ') . ' MGA' : 'Tarif non défini' ?></dd>
+                    </div>
+                    <div class="data-list__row">
                         <dt class="data-list__label">Date prévue</dt>
                         <dd class="data-list__value"><?= htmlspecialchars($entretien['dateEntretien'] ?? '—') ?></dd>
                     </div>
                     <div class="data-list__row">
                         <dt class="data-list__label">Statut</dt>
                         <dd class="data-list__value"><span class="status-pill <?= $statusStyle($entretien['statut'] ?? '') ?>"><?= $escape($entretien['statut'] ?? 'Non défini') ?></span></dd>
+                    </div>
+                    <div class="data-list__row">
+                        <dt class="data-list__label">Paiement</dt>
+                        <dd class="data-list__value">
+                            <?php if (($entretien['statut_paiement'] ?? '') === 'paye'): ?>
+                                <span class="status-pill status-pill--done">Payé — <?= number_format((int) $entretien['montant_paye'], 0, ',', ' ') ?> <?= $escape($entretien['devise_paiement'] ?? 'MGA') ?></span>
+                            <?php else: ?>
+                                <span class="text-muted">En attente de la clôture de l'entretien</span>
+                            <?php endif; ?>
+                        </dd>
                     </div>
                 </dl>
             </section>

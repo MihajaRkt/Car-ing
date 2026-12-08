@@ -6,13 +6,46 @@ $statuts = $statuts ?? [];
 $currentPage = $currentPage ?? 1;
 $totalPages = $totalPages ?? 1;
 $totalResults = $totalResults ?? count($liste);
+$managerMessage = $managerMessage ?? null;
 $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+$statusStyle = static function ($status): string {
+    $status = mb_strtolower(trim((string) $status));
+    if (strpos($status, 'termin') !== false) {
+        return 'status-pill--done';
+    }
+    if (strpos($status, 'cours') !== false) {
+        return 'status-pill--active';
+    }
+    if (strpos($status, 'annul') !== false) {
+        return 'status-pill--cancelled';
+    }
+
+    return 'status-pill--pending';
+};
+$nextStatusesFor = static function ($currentStatus) use ($statuts): array {
+    $allowedLabels = [
+        'en attente' => ['en cours'],
+        'en cours' => ['terminé', 'annulé'],
+    ];
+    $allowed = $allowedLabels[mb_strtolower(trim((string) $currentStatus))] ?? [];
+
+    return array_values(array_filter($statuts, static function (array $status) use ($allowed): bool {
+        return in_array(mb_strtolower(trim((string) $status['libelle'])), $allowed, true);
+    }));
+};
 $pageUrl = static fn(int $page): string => '/gestionnaire/entretiens?' . http_build_query([
     'q' => $filters['q'],
     'date_debut' => $filters['date_debut'],
     'date_fin' => $filters['date_fin'],
     'statut' => $filters['statut'],
     'page' => $page,
+]);
+$statusAction = static fn(int $id): string => '/gestionnaire/entretiens/' . $id . '/statut?' . http_build_query([
+    'q' => $filters['q'],
+    'date_debut' => $filters['date_debut'],
+    'date_fin' => $filters['date_fin'],
+    'statut' => $filters['statut'],
+    'page' => $currentPage,
 ]);
 ?>
 <!DOCTYPE html>
@@ -23,18 +56,26 @@ $pageUrl = static fn(int $page): string => '/gestionnaire/entretiens?' . http_bu
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Réservations - Gestionnaire</title>
     <link rel="stylesheet" href="/bootstrap/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/css/car-ing.css">
 </head>
 
 <body>
     <?php include __DIR__ . '/../includes/navbar-gestionnaire.html'; ?>
 
-    <main class="container py-4">
-        <header class="mb-4">
-            <h1 class="mb-1">Liste des réservations</h1>
-            <p class="text-muted mb-0">Consultez et filtrez les entretiens de tous les utilisateurs.</p>
+    <main class="container">
+        <header class="page-header">
+            <div>
+                <p class="page-eyebrow">Espace gestionnaire</p>
+                <h1>Liste des réservations</h1>
+                <p class="page-header__lede">Consultez les demandes et faites progresser les entretiens étape par étape.</p>
+            </div>
         </header>
 
-        <form class="border rounded p-3 mb-4" method="get" action="/gestionnaire/entretiens" role="search">
+        <?php if (is_array($managerMessage) && !empty($managerMessage['text'])): ?>
+            <div class="alert alert-<?= $escape($managerMessage['type'] ?? 'info') ?>" role="status"><?= $escape($managerMessage['text']) ?></div>
+        <?php endif; ?>
+
+        <form class="panel mb-4" method="get" action="/gestionnaire/entretiens" role="search">
             <div class="row g-3 align-items-end">
                 <div class="col-12 col-md-6">
                     <label class="form-label" for="vehicle-search">Nom du véhicule</label>
@@ -68,39 +109,70 @@ $pageUrl = static fn(int $page): string => '/gestionnaire/entretiens?' . http_bu
         </form>
 
         <?php if ($liste === []): ?>
-            <section class="border rounded p-3 mb-4">
-                <h2 class="h4">Aucune réservation trouvée</h2>
-                <p class="mb-0">Aucune réservation ne correspond aux filtres sélectionnés.</p>
+            <section class="panel">
+                <div class="panel-empty">
+                    <h2 class="panel-empty__title">Aucune réservation trouvée</h2>
+                    <p class="panel-empty__text">Aucune réservation ne correspond aux filtres sélectionnés.</p>
+                </div>
             </section>
         <?php else: ?>
-            <section class="border rounded p-3 mb-4" aria-labelledby="manager-list-title">
-                <h2 id="manager-list-title" class="h4 mb-3">
-                    Réservations
-                    <span class="fs-6 text-muted">(<?= (int) $totalResults ?>)</span>
-                </h2>
+            <section class="panel" aria-labelledby="manager-list-title">
+                <div class="panel-heading panel-heading--split">
+                    <h2 id="manager-list-title" class="panel-title">Réservations</h2>
+                    <span class="panel-count"><?= (int) $totalResults ?> <?= $totalResults > 1 ? 'résultats' : 'résultat' ?></span>
+                </div>
                 <div class="table-responsive">
-                    <table class="table table-striped table-hover align-middle mb-0">
+                    <table class="table table-striped table-hover align-middle manager-table mb-0">
                         <thead>
                             <tr>
                                 <th scope="col">Référence</th>
                                 <th scope="col">Véhicule</th>
                                 <th scope="col">Client</th>
                                 <th scope="col">Type</th>
+                                <th scope="col">Prix</th>
                                 <th scope="col">Statut</th>
                                 <th scope="col">Date</th>
                                 <th scope="col">Gestionnaire</th>
+                                <th scope="col">Paiement</th>
+                                <th scope="col">Action</th>
                             </tr>
                         </thead>
                         <tbody>
                             <?php foreach ($liste as $entretien): ?>
+                                <?php $nextStatuses = $nextStatusesFor($entretien['statut'] ?? ''); ?>
                                 <tr>
                                     <td>#<?= (int) $entretien['id'] ?></td>
                                     <td class="fw-semibold"><?= $escape($entretien['nom']) ?></td>
                                     <td><?= $escape(trim(($entretien['client_prenom'] ?? '') . ' ' . ($entretien['client_nom'] ?? '')) ?: 'Non défini') ?></td>
                                     <td><?= $escape($entretien['type'] ?? 'Non défini') ?></td>
-                                    <td><span class="badge text-bg-secondary"><?= $escape($entretien['statut'] ?? 'Non défini') ?></span></td>
+                                    <td class="price-cell"><?= (int) ($entretien['prix'] ?? 0) > 0 ? number_format((int) $entretien['prix'], 0, ',', ' ') . ' MGA' : 'Tarif non défini' ?></td>
+                                    <td><span class="status-pill <?= $statusStyle($entretien['statut'] ?? '') ?>"><?= $escape($entretien['statut'] ?? 'Non défini') ?></span></td>
                                     <td><?= $escape($entretien['dateEntretien'] ?? 'Non définie') ?></td>
                                     <td><?= $escape(trim(($entretien['gestionnaire_prenom'] ?? '') . ' ' . ($entretien['gestionnaire_nom'] ?? '')) ?: 'Non assigné') ?></td>
+                                    <td>
+                                        <?php if (($entretien['statut_paiement'] ?? '') === 'paye'): ?>
+                                            <span class="status-pill status-pill--done">Payé</span>
+                                        <?php elseif (mb_strtolower(trim((string) ($entretien['statut'] ?? ''))) === 'terminé'): ?>
+                                            <span class="text-danger">Paiement manquant</span>
+                                        <?php else: ?>
+                                            <span class="text-muted">Après clôture</span>
+                                        <?php endif; ?>
+                                    </td>
+                                    <td>
+                                        <?php if ($nextStatuses !== []): ?>
+                                            <form class="manager-status-form" action="<?= $escape($statusAction((int) $entretien['id'])) ?>" method="post">
+                                                <label class="visually-hidden" for="status-<?= (int) $entretien['id'] ?>">Nouveau statut</label>
+                                                <select class="form-select form-select-sm" id="status-<?= (int) $entretien['id'] ?>" name="target_status_id" required>
+                                                    <?php foreach ($nextStatuses as $nextStatus): ?>
+                                                        <option value="<?= (int) $nextStatus['id'] ?>"><?= $escape($nextStatus['libelle']) ?></option>
+                                                    <?php endforeach; ?>
+                                                </select>
+                                                <button class="btn btn-sm btn-primary" type="submit">Appliquer</button>
+                                            </form>
+                                        <?php else: ?>
+                                            <span class="text-muted">Aucune action</span>
+                                        <?php endif; ?>
+                                    </td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>

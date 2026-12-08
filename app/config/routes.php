@@ -73,6 +73,7 @@ $router->group('', function (Router $router) use ($app) {
 	$router->group('', function (Router $router) {
 		$entretien = new EntretienController();
 		$router->get('/gestionnaire/entretiens', [$entretien, 'getAllForManager']);
+		$router->post('/gestionnaire/entretiens/@id/statut', [$entretien, 'updateStatusForManager']);
 	}, [new RoleMiddleware(['gestionnaire'])]);
 	
 }, [SecurityHeadersMiddleware::class]);
