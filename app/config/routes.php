@@ -68,5 +68,10 @@ $router->group('', function (Router $router) use ($app) {
 		$router->get('/entretiens', [$entretien, 'getAll']);
 		$router->get('/entretiens/@id', [$entretien, 'find']);
 	}, [new RoleMiddleware(['client', 'gestionnaire', 'admin'])]);
+
+	$router->group('', function (Router $router) {
+		$entretien = new EntretienController();
+		$router->get('/gestionnaire/entretiens', [$entretien, 'getAllForManager']);
+	}, [new RoleMiddleware(['gestionnaire'])]);
 	
 }, [SecurityHeadersMiddleware::class]);
