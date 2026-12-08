@@ -268,6 +268,7 @@ class EntretienController
         $values = [
             'vehicule_id' => (string) ($data->vehicule_id ?? ''),
             'nom' => trim((string) ($data->nom ?? '')),
+            'matricule' => trim((string) ($data->matricule ?? '')),
             'marque' => (string) ($data->marque ?? ''),
             'categorie' => (string) ($data->categorie ?? ''),
             'dateEntretien' => (string) ($data->dateEntretien ?? ''),
@@ -305,6 +306,7 @@ class EntretienController
                 $vehicule = new VehiculeModel($db);
                 $vehiculeId = $vehicule->create(
                     $values['nom'],
+                    $values['matricule'],
                     (int) $values['categorie'],
                     (int) $values['marque'],
                     $userId

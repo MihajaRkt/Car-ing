@@ -2,6 +2,7 @@
 
 namespace app\controllers;
 
+use app\models\AppSettingModel;
 use app\models\TypeEntretienModel;
 use app\services\UserService;
 use app\services\Validator;
@@ -202,7 +203,8 @@ class AuthController
 
         $_SESSION['user'] = $u;
         $_SESSION['auth_token'] = bin2hex(random_bytes(32));
-        $_SESSION['auth_expires_at'] = time() + 900;
+        $_SESSION['auth_expires_at'] = time()
+            + (new AppSettingModel(Flight::db()))->getAuthExpiresDelay();
     }
 
     public function logout()
@@ -234,6 +236,8 @@ class AuthController
                 Flight::redirect('/entretiens');
                 return;
             case 'admin':
+                Flight::redirect('/admin');
+                return;
             case 'visiteur':
             default:
                 Flight::redirect('/');

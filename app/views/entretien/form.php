@@ -42,7 +42,7 @@ $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUO
                 <?php else: ?>
                     <div class="mb-3">
                         <label for="nom" class="form-label">Matricule du véhicule</label>
-                        <input type="text" class="form-control <?= isset($errors['nom']) ? 'is-invalid' : '' ?>" id="nom" name="nom" value="<?= $escape($values['nom'] ?? '') ?>" required>
+                        <input type="text" class="form-control <?= isset($errors['nom']) ? 'is-invalid' : '' ?>" id="nom" name="matricule" value="<?= $escape($values['matricule'] ?? '') ?>" required>
                         <?php if (isset($errors['nom'])): ?><div class="invalid-feedback"><?= $escape($errors['nom']) ?></div><?php endif; ?>
                     </div>
 

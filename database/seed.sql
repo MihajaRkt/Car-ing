@@ -21,7 +21,9 @@ INSERT INTO login_attempts (email, failed_attempts, locked_until) VALUES
     ('paul@test.mg',  3, 1700000000);
 
 INSERT INTO app_settings (setting_key, setting_value) VALUES
-    ('pagination_page_size', '2');
+    ('pagination_page_size', '5'),
+    ('auth_expires_at', '900');
+
 
 -- 4. Catégories de véhicules
 INSERT INTO categorie (id, libelle) VALUES

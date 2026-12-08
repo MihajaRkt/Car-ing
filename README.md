@@ -31,7 +31,7 @@ SQL
 ```
 
 `PRAGMA foreign_key_check` ne doit afficher aucune ligne. Les comptes de
-démonstration utilisent tous le mot de passe `password123` :
+démonstration utilisent tous le mot de passe `test` :
 
 | Rôle | Adresse |
 | --- | --- |

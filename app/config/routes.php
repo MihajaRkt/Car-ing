@@ -1,5 +1,6 @@
 <?php
 
+use app\controllers\AdminController;
 use app\controllers\ApiExampleController;
 use app\controllers\AuthController;
 use app\controllers\EntretienController;
@@ -31,7 +32,6 @@ $app->map('notFound', static function () use ($app): void {
 $router->group('', function (Router $router) use ($app) {
 
 	$livreur = new InterfaceController();
-	// $router->get('/', [$livreur, 'getAll']);
 
 	$auth = new AuthController();
 	$router->get('/', [$auth, 'home']);
@@ -76,5 +76,17 @@ $router->group('', function (Router $router) use ($app) {
 		$router->get('/gestionnaire/entretiens/@id', [$entretien, 'findForManager']);
 		$router->post('/gestionnaire/entretiens/@id/statut', [$entretien, 'updateStatusForManager']);
 	}, [new RoleMiddleware(['gestionnaire'])]);
-	
+
+	$router->group('', function (Router $router) {
+		$admin = new AdminController();
+		$router->get('/admin', [$admin, 'dashboard']);
+		$router->get('/admin/users', [$admin, 'users']);
+		$router->post('/admin/users/@id/role', [$admin, 'updateUserRole']);
+		$router->get('/admin/types-entretien', [$admin, 'typeEntretienList']);
+		$router->get('/admin/types-entretien/nouveau', [$admin, 'typeEntretienForm']);
+		$router->post('/admin/types-entretien/creer', [$admin, 'typeEntretienCreate']);
+		$router->get('/admin/types-entretien/@id/supprimer', [$admin, 'typeEntretienDeleteConfirm']);
+		$router->post('/admin/types-entretien/@id/supprimer', [$admin, 'typeEntretienDelete']);
+	}, [new RoleMiddleware(['admin'])]);
+
 }, [SecurityHeadersMiddleware::class]);

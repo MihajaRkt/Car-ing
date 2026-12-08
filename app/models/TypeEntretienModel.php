@@ -50,4 +50,13 @@ class TypeEntretienModel
         $stmt->execute();
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
+
+    /** @return array<string, mixed>|null */
+    public function getById(int $id): ?array
+    {
+        $stmt = $this->db->prepare("SELECT * FROM typeEntretien WHERE id = ?");
+        $stmt->execute([$id]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        return $row === false ? null : $row;
+    }
 }
