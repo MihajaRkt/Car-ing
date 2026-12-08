@@ -2,6 +2,7 @@
 $vehicule = $vehicule ?? [];
 $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 $hasEntretiens = $hasEntretiens ?? false;
+$historiqueEntretiens = $historiqueEntretiens ?? [];
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -20,20 +21,58 @@ $hasEntretiens = $hasEntretiens ?? false;
         <?php endif; ?>
 
         <header class="mb-4">
-            <p class="text-muted mb-1">Fiche véhicule #<?= (int) ($vehicule['id'] ?? 0) ?></p>
-            <h1 class="mb-2"><?= $escape($vehicule['nom'] ?? '') ?></h1>
+            <p class="vehicle-eyebrow mb-1">Fiche véhicule #<?= (int) ($vehicule['id'] ?? 0) ?></p>
+            <h1 class="vehicle-title mb-2"><?= $escape($vehicule['nom'] ?? '') ?></h1>
         </header>
 
         <section class="border rounded p-3 mb-4" aria-labelledby="vehicle-title">
-            <h2 id="vehicle-title" class="h4 mb-3">Informations du véhicule</h2>
+            <h2 id="vehicle-title" class="section-title h4 mb-3">Informations du véhicule</h2>
             <dl class="row mb-0">
-                <dt class="col-sm-4 text-muted">Nom ou matricule</dt>
+                <dt class="col-sm-4 vehicle-label">Nom ou matricule</dt>
                 <dd class="col-sm-8 fw-semibold"><?= $escape($vehicule['nom'] ?? '—') ?></dd>
-                <dt class="col-sm-4 text-muted">Marque</dt>
-                <dd class="col-sm-8"><?= $escape($vehicule['marque'] ?? '—') ?></dd>
-                <dt class="col-sm-4 text-muted">Catégorie</dt>
-                <dd class="col-sm-8"><?= $escape($vehicule['categorie'] ?? '—') ?></dd>
+                <dt class="col-sm-4 vehicle-label">Marque</dt>
+                <dd class="col-sm-8 vehicle-value"><?= $escape($vehicule['marque'] ?? '—') ?></dd>
+                <dt class="col-sm-4 vehicle-label">Catégorie</dt>
+                <dd class="col-sm-8 vehicle-value"><?= $escape($vehicule['categorie'] ?? '—') ?></dd>
             </dl>
+        </section>
+
+        <section class="border rounded p-3 mb-4" aria-labelledby="maintenance-history-title">
+            <h2 id="maintenance-history-title" class="section-title h4 mb-3">Historique des entretiens</h2>
+            <?php if ($historiqueEntretiens === []): ?>
+                <p class="history-empty mb-0">Aucun entretien n'est encore enregistré pour ce véhicule.</p>
+            <?php else: ?>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th scope="col">Date</th>
+                                <th scope="col">Entretien</th>
+                                <th scope="col">Statut</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($historiqueEntretiens as $entretien): ?>
+                                <?php
+                                $statut = (string) ($entretien['statut'] ?? 'Non défini');
+                                $statusClass = stripos($statut, 'termin') !== false
+                                    ? 'status-pill--done'
+                                    : (stripos($statut, 'cours') !== false
+                                        ? 'status-pill--active'
+                                        : (stripos($statut, 'annul') !== false
+                                            ? 'status-pill--cancelled'
+                                            : 'status-pill--pending'));
+                                ?>
+                                <tr>
+                                    <td class="history-date"><?= $escape($entretien['dateEntretien'] ?? 'Date non définie') ?></td>
+                                    <td class="history-type"><?= $escape($entretien['type'] ?? 'Type non défini') ?></td>
+                                    <td><span class="status-pill <?= $statusClass ?>"><?= $escape($statut) ?></span></td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+            <?php endif; ?>
         </section>
 
         <div class="d-flex flex-wrap gap-2">

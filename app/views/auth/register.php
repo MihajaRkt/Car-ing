@@ -24,16 +24,17 @@ $invalidClass = static function (array $fieldErrors, string $field): string {
     <?php $pageTitle = 'Inscription'; include __DIR__ . '/../includes/head.php'; ?>
 </head>
 
-<body class="bg-light">
+<body>
     <?php include __DIR__ . '/../includes/navbar.php'; ?>
-    <div class="container mt-5">
+    <main class="container auth-shell auth-shell--wide">
         <div class="row justify-content-center">
-            <div class="col-md-6">
-                <div class="card">
-                    <div class="card-header text-center">
-                        <h4>Inscription utilisateur</h4>
+            <div class="col-12">
+                <div class="card auth-card">
+                    <div class="card-header text-center py-3">
+                        <h4>Créer un compte</h4>
+                        <p class="mb-0">Renseignez vos informations pour commencer.</p>
                     </div>
-                    <div class="card-body">
+                    <div class="card-body p-4">
 
                         <?php if (!empty($errors['_global'])): ?>
                             <div class="alert alert-danger"><?= $escape($errors['_global']) ?></div>
@@ -43,47 +44,52 @@ $invalidClass = static function (array $fieldErrors, string $field): string {
                             <div class="alert alert-success">Inscription réussie ✅</div>
                         <?php endif; ?>
 
-                        <form id="registerForm" method="post" action="<?= $escape($appBaseUrl) ?>register" novalidate>
+                        <form id="registerForm" method="post" action="<?= $escape($appBaseUrl) ?>register">
                             <input type="hidden" name="csrf_token" value="<?= $escape($csrfToken) ?>">
-                            <div id="formStatus" class="alert d-none"></div>
+                            <div id="formStatus" class="alert d-none" role="status" aria-live="polite"></div>
 
-                            <div class="mb-3">
+                            <div class="row g-3">
+                            <div class="col-md-6">
                                 <label for="nom" class="form-label">Nom</label>
-                                <input id="nom" name="nom" class="form-control <?= $invalidClass($errors, 'nom') ?>" value="<?= $escape($values['nom'] ?? '') ?>">
+                                <input id="nom" name="nom" class="form-control <?= $invalidClass($errors, 'nom') ?>" value="<?= $escape($values['nom'] ?? '') ?>" autocomplete="family-name" required>
                                 <div class="invalid-feedback" id="nomError"><?= $escape($errors['nom'] ?? '') ?></div>
                             </div>
 
-                            <div class="mb-3">
+                            <div class="col-md-6">
                                 <label for="prenom" class="form-label">Prénom</label>
-                                <input id="prenom" name="prenom" class="form-control <?= $invalidClass($errors, 'prenom') ?>" value="<?= $escape($values['prenom'] ?? '') ?>">
+                                <input id="prenom" name="prenom" class="form-control <?= $invalidClass($errors, 'prenom') ?>" value="<?= $escape($values['prenom'] ?? '') ?>" autocomplete="given-name" required>
                                 <div class="invalid-feedback" id="prenomError"><?= $escape($errors['prenom'] ?? '') ?></div>
                             </div>
 
-                            <div class="mb-3">
+                            <div class="col-md-6">
                                 <label for="email" class="form-label">Email</label>
-                                <input id="email" name="email" class="form-control <?= $invalidClass($errors, 'email') ?>" value="<?= $escape($values['email'] ?? '') ?>">
+                                <input id="email" name="email" type="email" class="form-control <?= $invalidClass($errors, 'email') ?>" value="<?= $escape($values['email'] ?? '') ?>" autocomplete="email" required>
                                 <div class="invalid-feedback" id="emailError"><?= $escape($errors['email'] ?? '') ?></div>
                             </div>
 
-                            <div class="mb-3">
+                            <div class="col-md-6">
                                 <label for="password" class="form-label">Mot de passe</label>
-                                <input id="password" name="password" type="password" class="form-control <?= $invalidClass($errors, 'password') ?>">
+                                <input id="password" name="password" type="password" class="form-control <?= $invalidClass($errors, 'password') ?>" autocomplete="new-password" required>
                                 <div class="invalid-feedback" id="passwordError"><?= $escape($errors['password'] ?? '') ?></div>
                             </div>
 
-                            <div class="mb-3">
+                            <div class="col-md-6">
                                 <label for="confirm_password" class="form-label">Confirmation</label>
-                                <input id="confirm_password" name="confirm_password" type="password" class="form-control <?= $invalidClass($errors, 'confirm_password') ?>">
+                                <input id="confirm_password" name="confirm_password" type="password" class="form-control <?= $invalidClass($errors, 'confirm_password') ?>" autocomplete="new-password" required>
                                 <div class="invalid-feedback" id="confirmPasswordError"><?= $escape($errors['confirm_password'] ?? '') ?></div>
                             </div>
 
-                            <div class="mb-3">
+                            <div class="col-md-6">
                                 <label for="telephone" class="form-label">Téléphone</label>
-                                <input id="telephone" name="telephone" class="form-control <?= $invalidClass($errors, 'telephone') ?>" value="<?= $escape($values['telephone'] ?? '') ?>">
+                                <input id="telephone" name="telephone" type="tel" class="form-control <?= $invalidClass($errors, 'telephone') ?>" value="<?= $escape($values['telephone'] ?? '') ?>" autocomplete="tel" required>
                                 <div class="invalid-feedback" id="telephoneError"><?= $escape($errors['telephone'] ?? '') ?></div>
                             </div>
+                            </div>
 
-                            <button class="btn btn-primary w-100" type="submit">S'inscrire</button>
+                            <div class="form-actions mt-4">
+                                <button class="btn btn-primary" type="submit">Créer mon compte</button>
+                                <a class="btn btn-outline-secondary" href="<?= $escape($appBaseUrl) ?>login">J'ai déjà un compte</a>
+                            </div>
                         </form>
 
                         <script nonce="<?= $escape($appCspNonce) ?>" src="<?= $escape($appAssetBaseUrl) ?>js/validation-ajax.js" defer></script>
@@ -91,7 +97,7 @@ $invalidClass = static function (array $fieldErrors, string $field): string {
                 </div>
             </div>
         </div>
-    </div>
+    </main>
 </body>
 
 </html>

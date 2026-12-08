@@ -98,7 +98,7 @@ class VehiculeController
             return;
         }
 
-        $this->renderFiche($vehicule);
+        $this->renderFiche($vehicule, $userId);
     }
 
     public function editForm($id): void
@@ -171,7 +171,7 @@ class VehiculeController
 
         $model = new VehiculeModel(Flight::db());
         if ($model->hasEntretiens((int) $vehicule['id'])) {
-            $this->renderFiche($vehicule, 'Ce véhicule ne peut pas être supprimé car il possède déjà des entretiens.');
+            $this->renderFiche($vehicule, $userId, 'Ce véhicule ne peut pas être supprimé car il possède déjà des entretiens.');
             return;
         }
 
@@ -179,7 +179,7 @@ class VehiculeController
             $model->delete((int) $vehicule['id'], $userId);
             Flight::redirect('/vehicules');
         } catch (PDOException $e) {
-            $this->renderFiche($vehicule, 'La suppression du véhicule a échoué. Veuillez réessayer.');
+            $this->renderFiche($vehicule, $userId, 'La suppression du véhicule a échoué. Veuillez réessayer.');
         }
     }
 
@@ -196,12 +196,14 @@ class VehiculeController
     }
 
     /** @param array<string, mixed> $vehicule */
-    private function renderFiche(array $vehicule, ?string $error = null): void
+    private function renderFiche(array $vehicule, int $userId, ?string $error = null): void
     {
+        $model = new VehiculeModel(Flight::db());
         Flight::render('vehicules/fiche', [
             'vehicule' => $vehicule,
             'error' => $error,
-            'hasEntretiens' => (new VehiculeModel(Flight::db()))->hasEntretiens((int) $vehicule['id']),
+            'hasEntretiens' => $model->hasEntretiens((int) $vehicule['id']),
+            'historiqueEntretiens' => $model->getEntretienHistory((int) $vehicule['id'], $userId),
         ]);
     }
 

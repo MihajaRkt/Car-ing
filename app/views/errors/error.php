@@ -28,17 +28,16 @@ $escape = static function ($value): string {
                 <h1 class="h3 mb-3"><?= $escape($title) ?></h1>
                 <p class="text-secondary mb-4"><?= $escape($message) ?></p>
                 <div class="d-flex flex-column flex-sm-row justify-content-center gap-2">
-                    <button class="btn btn-primary" type="button" id="goBack">Retour</button>
+                    <a class="btn btn-primary" href="<?= $escape($baseUrl) ?>" id="goBack">Retour</a>
                 </div>
             </div>
         </section>
     </main>
     <script nonce="<?= $escape($nonce) ?>">
-        document.getElementById('goBack').addEventListener('click', function () {
+        document.getElementById('goBack').addEventListener('click', function (event) {
             if (window.history.length > 1) {
+                event.preventDefault();
                 window.history.back();
-            } else {
-                window.location.href = <?= json_encode($baseUrl, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
             }
         });
     </script>

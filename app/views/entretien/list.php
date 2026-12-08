@@ -15,6 +15,20 @@
     $totalPages = $totalPages ?? 1;
     $totalResults = $totalResults ?? count($liste);
     $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    $statusStyle = static function ($status): string {
+        $status = mb_strtolower((string) $status);
+        if (strpos($status, 'termin') !== false) {
+            return 'status-pill--done';
+        }
+        if (strpos($status, 'cours') !== false) {
+            return 'status-pill--active';
+        }
+        if (strpos($status, 'annul') !== false) {
+            return 'status-pill--cancelled';
+        }
+
+        return 'status-pill--pending';
+    };
     $pageUrl = static fn(int $page): string => $appBaseUrl . 'entretiens?' . http_build_query([
         'q' => $search,
         'page' => $page,
@@ -77,7 +91,7 @@
                                     <td>#<?= (int) $e['id'] ?></td>
                                     <td class="fw-semibold"><?= $escape($e['nom']) ?></td>
                                     <td><?= $escape($e['type'] ?? 'Non défini') ?></td>
-                                    <td><span class="badge text-bg-secondary"><?= $escape($e['statut'] ?? 'Non défini') ?></span></td>
+                                    <td><span class="status-pill <?= $statusStyle($e['statut'] ?? '') ?>"><?= $escape($e['statut'] ?? 'Non défini') ?></span></td>
                                     <td><?= $escape($e['dateEntretien'] ?? 'Non définie') ?></td>
                                     <td><a class="btn btn-sm btn-outline-primary" href="<?= $escape($appBaseUrl) ?>entretiens/<?= (int) $e['id'] ?>">Détail</a></td>
                                 </tr>

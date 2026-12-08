@@ -1,5 +1,19 @@
 <?php
 $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+$statusStyle = static function ($status): string {
+    $status = mb_strtolower((string) $status);
+    if (strpos($status, 'termin') !== false) {
+        return 'status-pill--done';
+    }
+    if (strpos($status, 'cours') !== false) {
+        return 'status-pill--active';
+    }
+    if (strpos($status, 'annul') !== false) {
+        return 'status-pill--cancelled';
+    }
+
+    return 'status-pill--pending';
+};
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -44,7 +58,7 @@ $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUO
                     <dt class="col-sm-4 text-muted">Date prévue</dt>
                     <dd class="col-sm-8"><?= htmlspecialchars($entretien['dateEntretien'] ?? '—') ?></dd>
                     <dt class="col-sm-4 text-muted">Statut</dt>
-                    <dd class="col-sm-8"><span class="badge text-bg-secondary"><?= htmlspecialchars($entretien['statut'] ?? 'Non défini') ?></span></dd>
+                    <dd class="col-sm-8"><span class="status-pill <?= $statusStyle($entretien['statut'] ?? '') ?>"><?= $escape($entretien['statut'] ?? 'Non défini') ?></span></dd>
                 </dl>
             </section>
         <?php endif; ?>

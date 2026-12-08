@@ -17,15 +17,20 @@ $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUO
 <body>
     <?php include __DIR__ . '/../includes/navbar.php'; ?>
     <main class="container">
-        <h1 class="mb-4">Planifier un entretien</h1>
+        <section class="form-panel form-panel--wide">
+            <header class="form-heading">
+                <p class="form-eyebrow">Suivi du véhicule</p>
+                <h1>Planifier un entretien</h1>
+                <p class="text-muted mb-0">Choisissez le véhicule, la date et le type d'intervention.</p>
+            </header>
 
-        <?php if (isset($errors['_global'])): ?>
-            <div class="alert alert-danger"><?= htmlspecialchars($errors['_global']) ?></div>
-        <?php endif; ?>
+            <?php if (isset($errors['_global'])): ?>
+                <div class="alert alert-danger"><?= $escape($errors['_global']) ?></div>
+            <?php endif; ?>
 
-        <form action="<?= $escape($appBaseUrl) ?>entretiens" method="post">
+            <form action="<?= $escape($appBaseUrl) ?>entretiens" method="post">
             <fieldset class="border rounded p-3 mb-4">
-                <legend class="float-none w-auto px-2 fs-4">Véhicule</legend>
+                <legend class="float-none w-auto px-2 fs-5">Véhicule</legend>
 
                 <?php if ($vehicule !== null): ?>
                     <input type="hidden" name="vehicule_id" value="<?= (int) $vehicule['id'] ?>">
@@ -67,7 +72,7 @@ $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUO
             </fieldset>
 
             <fieldset class="border rounded p-3 mb-4">
-                <legend class="float-none w-auto px-2 fs-4">Entretien</legend>
+                <legend class="float-none w-auto px-2 fs-5">Entretien</legend>
 
                 <div class="row">
                     <div class="col-md-6 mb-3">
@@ -88,9 +93,12 @@ $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUO
                 </div>
             </fieldset>
 
-            <button type="submit" class="btn btn-primary">Enregistrer</button>
-            <a href="<?= $escape($vehicule !== null ? $appBaseUrl . 'vehicules/' . (int) $vehicule['id'] : $appBaseUrl . 'entretiens') ?>" class="btn btn-outline-secondary">Annuler</a>
-        </form>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary">Planifier l'entretien</button>
+                    <a href="<?= $escape($vehicule !== null ? $appBaseUrl . 'vehicules/' . (int) $vehicule['id'] : $appBaseUrl . 'entretiens') ?>" class="btn btn-outline-secondary">Annuler</a>
+                </div>
+            </form>
+        </section>
     </main>
 </body>
 

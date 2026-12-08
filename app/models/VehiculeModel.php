@@ -137,6 +137,27 @@ class VehiculeModel
         return $stmt->fetchColumn() !== false;
     }
 
+    /** @return array<int, array<string, mixed>> */
+    public function getEntretienHistory(int $vehiculeId, int $proprietaireId): array
+    {
+        $stmt = $this->db->prepare(
+            'SELECT ev.id, ev.dateEntretien, t.libelle AS type, s.libelle AS statut
+             FROM entretienVehicule ev
+             JOIN vehicule v ON v.id = ev.vehicule
+             LEFT JOIN typeEntretien t ON t.id = ev.typeEntretien
+             LEFT JOIN statutEntretien s ON s.id = ev.statutEntretien
+             WHERE v.id = :vehicule_id
+               AND v.id_proprietaire = :proprietaire_id
+             ORDER BY ev.dateEntretien DESC, ev.id DESC'
+        );
+        $stmt->execute([
+            ':vehicule_id' => $vehiculeId,
+            ':proprietaire_id' => $proprietaireId,
+        ]);
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
     public function delete(int $id, int $proprietaireId): bool
     {
         $stmt = $this->db->prepare(
