@@ -1,13 +1,45 @@
+/* ==========================================================================
+   Car-ing — feuille de style applicative
+   --------------------------------------------------------------------------
+   1.  Jetons de conception (variables)
+   2.  Base : typographie, liens, mise en page générale
+   3.  Barre de navigation
+   4.  Panneaux & en-têtes (base partagée : formulaire, liste, fiche)
+   5.  Formulaires
+   6.  Listes : barre de recherche, tableau, pagination, état vide
+   7.  Fiches & détails : en-tête, blocs d'information, historique
+   8.  Composants transverses : boutons, pastilles, alertes, cartes
+   9.  Accueil
+   10. Adaptatif (mobile)
+   ========================================================================== */
+
+/* 1. JETONS DE CONCEPTION ================================================ */
+
 :root {
     color-scheme: light;
+
+    /* Couleurs */
     --car-ink: #10283f;
     --car-blue: #1c4968;
+    --car-teal: #18756d;
     --car-accent: #f3a712;
+    --car-eyebrow: #b46a08;
+    --car-label: #36586e;
+    --car-value: #314f68;
+    --car-muted: #617386;
     --car-background: #f3f6f8;
     --car-surface: #fff;
-    --car-muted: #617386;
     --car-border: #dce5eb;
+    --car-border-input: #cbd8e1;
+
+    /* Formes & élévations */
+    --car-radius: .9rem;
+    --car-radius-sm: .7rem;
+    --car-shadow-soft: 0 8px 24px rgb(16 40 63 / 5%);
+    --car-shadow: 0 10px 30px rgb(16 40 63 / 7%);
 }
+
+/* 2. BASE ================================================================ */
 
 body {
     min-height: 100vh;
@@ -35,6 +67,33 @@ main a:not(.btn):not(.page-link) {
 .text-secondary {
     color: var(--car-muted) !important;
 }
+
+h1,
+h2,
+h3,
+h4 {
+    color: var(--car-ink);
+    letter-spacing: -.025em;
+}
+
+h1 {
+    color: var(--car-blue);
+}
+
+h2 {
+    color: var(--car-teal);
+}
+
+main.container {
+    padding-top: 2rem;
+    padding-bottom: 3rem;
+}
+
+.error-page {
+    min-height: calc(100vh - 76px);
+}
+
+/* 3. BARRE DE NAVIGATION ================================================= */
 
 .car-navbar {
     background: var(--car-ink);
@@ -87,7 +146,7 @@ main a:not(.btn):not(.page-link) {
 
 .car-navbar__links a {
     padding: .55rem .85rem;
-    border-radius: .55rem;
+    border-radius: var(--car-radius-sm);
     font-weight: 600;
 }
 
@@ -101,27 +160,108 @@ main a:not(.btn):not(.page-link) {
     color: var(--car-ink);
 }
 
-main.container {
-    padding-top: 2rem;
-    padding-bottom: 3rem;
+/* 4. PANNEAUX & EN-TÊTES (base partagée) ==================================
+   Conteneur de contenu des vues : liste, fiche/détail et formulaire.
+   Le panneau donne le même cadre (surface, bordure, rayon, ombre) à toutes
+   les pages ; l'en-tête sépare le titre du corps, comme dans les formulaires.
+   ========================================================================= */
+
+.panel,
+.form-panel {
+    padding: clamp(1.25rem, 3vw, 1.75rem);
+    border: 1px solid var(--car-border);
+    border-radius: var(--car-radius);
+    background: var(--car-surface);
+    box-shadow: var(--car-shadow);
 }
 
-.error-page {
-    min-height: calc(100vh - 76px);
+.panel {
+    margin-bottom: 1.5rem;
 }
 
+/* En-tête de panneau : titre + sous-titre (bloc) ou titre + complément
+   (rangée répartie, pour les listes et les compteurs). */
+.panel-heading,
+.form-heading {
+    margin-bottom: 1.5rem;
+    padding-bottom: 1.15rem;
+    border-bottom: 1px solid var(--car-border);
+}
+
+.panel-heading--split {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem 1rem;
+}
+
+.panel-title {
+    margin-bottom: 0;
+    color: var(--car-teal);
+    font-size: 1.2rem;
+    font-weight: 700;
+    letter-spacing: -.02em;
+}
+
+.panel-count {
+    color: var(--car-muted);
+    font-size: .95rem;
+    font-weight: 600;
+}
+
+/* Sur-titre en petites capitales : formulaire, page, fiche. */
+.form-eyebrow,
+.page-eyebrow,
+.detail-eyebrow {
+    margin-bottom: .35rem;
+    color: var(--car-eyebrow);
+    font-size: .82rem;
+    font-weight: 750;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+}
+
+/* En-tête de page, au-dessus du panneau : titre + action principale. */
+.page-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.page-header h1 {
+    margin-bottom: .35rem;
+}
+
+.page-header__lede {
+    margin-bottom: 0;
+    color: var(--car-muted);
+}
+
+/* Zone de boutons du formulaire. */
+.form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+    align-items: center;
+}
+
+/* Cartes & blocs historiques gardent le même habillage que les panneaux. */
 .card,
 main section.border,
 main form fieldset {
     border-color: var(--car-border) !important;
-    border-radius: .9rem !important;
+    border-radius: var(--car-radius) !important;
     background-color: var(--car-surface);
-    box-shadow: 0 8px 24px rgb(16 40 63 / 5%);
+    box-shadow: var(--car-shadow-soft);
 }
 
 .card-header {
     border-bottom-color: var(--car-border);
-    border-radius: .9rem .9rem 0 0 !important;
+    border-radius: var(--car-radius) var(--car-radius) 0 0 !important;
     background: var(--car-ink);
     color: #fff;
 }
@@ -133,31 +273,32 @@ main form fieldset {
     color: #fff;
 }
 
-h1,
-h2,
-h3,
-h4 {
-    color: var(--car-ink);
-    letter-spacing: -.025em;
+/* 5. FORMULAIRES ========================================================= */
+
+/* Disposition du panneau formulaire : colonne centrée. */
+.form-panel {
+    width: min(100%, 760px);
+    margin: .5rem auto 1rem;
+    padding: clamp(1.25rem, 3vw, 2rem);
 }
 
-h1 {
-    color: var(--car-blue);
+.form-panel--wide {
+    max-width: 900px;
 }
 
-h2 {
-    color: #18756d;
+.form-heading h1 {
+    margin-bottom: .35rem;
 }
 
 .form-label {
-    color: #36586e;
+    color: var(--car-label);
     font-weight: 600;
 }
 
 .form-control,
 .form-select {
     min-height: 2.85rem;
-    border-color: #cbd8e1;
+    border-color: var(--car-border-input);
     color: var(--car-ink);
 }
 
@@ -180,46 +321,7 @@ a:focus-visible {
     outline-offset: 2px;
 }
 
-.form-panel {
-    width: min(100%, 760px);
-    margin: .5rem auto 1rem;
-    padding: clamp(1.25rem, 3vw, 2rem);
-    border: 1px solid var(--car-border);
-    border-radius: 1rem;
-    background: var(--car-surface);
-    box-shadow: 0 10px 30px rgb(16 40 63 / 7%);
-}
-
-.form-panel--wide {
-    max-width: 900px;
-}
-
-.form-heading {
-    margin-bottom: 1.5rem;
-    padding-bottom: 1.15rem;
-    border-bottom: 1px solid var(--car-border);
-}
-
-.form-heading h1 {
-    margin-bottom: .35rem;
-}
-
-.form-eyebrow {
-    margin-bottom: .35rem;
-    color: #b46a08;
-    font-size: .82rem;
-    font-weight: 750;
-    letter-spacing: .07em;
-    text-transform: uppercase;
-}
-
-.form-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: .75rem;
-    align-items: center;
-}
-
+/* Authentification */
 .auth-shell {
     width: min(100% - 1.5rem, 560px);
     padding-top: clamp(2rem, 7vh, 4.5rem);
@@ -242,31 +344,170 @@ a:focus-visible {
     padding: clamp(1.25rem, 4vw, 2rem);
 }
 
-.vehicle-eyebrow {
-    color: #b46a08;
-    font-size: .85rem;
+/* 6. LISTES =============================================================
+   Barre de recherche, état vide, tableau et pagination des vues « liste ».
+   ========================================================================= */
+
+/* Barre de recherche / filtres (au-dessus du panneau de résultats). */
+.list-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin-bottom: 1.5rem;
+}
+
+.list-toolbar__field {
+    flex: 1 1 260px;
+    min-width: 0;
+}
+
+.list-toolbar__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    align-items: center;
+}
+
+/* État vide (aucun résultat, aucune donnée). */
+.panel-empty {
+    max-width: 640px;
+}
+
+.panel-empty__title {
+    margin-bottom: .5rem;
+    color: var(--car-ink);
+    font-size: 1.15rem;
     font-weight: 700;
-    letter-spacing: .06em;
-    text-transform: uppercase;
 }
 
-.vehicle-title {
+.panel-empty__text {
+    margin-bottom: 1rem;
+    color: var(--car-muted);
+}
+
+.panel-empty__text:last-child {
+    margin-bottom: 0;
+}
+
+/* Tableau de lignes */
+.table {
+    --bs-table-striped-bg: #f4f7f9;
+}
+
+.table tbody td {
+    color: var(--car-value);
+}
+
+.table thead th {
+    color: var(--car-ink);
+    font-size: .9rem;
+    white-space: nowrap;
+}
+
+.table td.cell-actions {
+    white-space: nowrap;
+}
+
+/* Pagination */
+.pagination {
+    --bs-pagination-color: var(--car-blue);
+    --bs-pagination-hover-color: var(--car-ink);
+    --bs-pagination-focus-color: var(--car-ink);
+    --bs-pagination-active-bg: var(--car-blue);
+    --bs-pagination-active-border-color: var(--car-blue);
+    margin-bottom: 1rem;
+}
+
+.pagination .page-link {
+    font-weight: 600;
+}
+
+/* 7. FICHES & DÉTAILS ====================================================
+   En-tête de la fiche (retour, sur-titre, titre, accroche),
+   blocs d'information label/valeur, actions et historique.
+   ========================================================================= */
+
+.detail-back {
+    margin-bottom: 1.5rem;
+}
+
+.detail-header {
+    margin-bottom: 1.5rem;
+}
+
+.detail-title {
+    margin-bottom: .5rem;
     color: var(--car-blue);
+    font-size: clamp(1.7rem, 3vw, 2.2rem);
+    font-weight: 750;
+    letter-spacing: -.03em;
 }
 
-.section-title {
-    color: #18756d;
+.detail-lede {
+    margin-bottom: 0;
+    color: var(--car-muted);
 }
 
-.vehicle-label {
-    color: #607286;
+.detail-lede strong {
+    color: var(--car-ink);
+}
+
+.detail-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+    align-items: center;
+    margin-top: 1.5rem;
+}
+
+/* Liste label / valeur (équivalent lecture des champs d'un formulaire). */
+.data-list {
+    margin: 0;
+}
+
+.data-list__row {
+    display: grid;
+    grid-template-columns: minmax(180px, 32%) 1fr;
+    gap: .35rem 1.25rem;
+    padding: .8rem 0;
+    border-bottom: 1px solid var(--car-border);
+}
+
+.data-list__row:first-child {
+    padding-top: 0;
+}
+
+.data-list__row:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+.data-list__label {
+    margin-bottom: 0;
+    color: var(--car-label);
     font-weight: 600;
 }
 
-.vehicle-value {
-    color: #314f68;
+.data-list__value {
+    margin-bottom: 0;
+    color: var(--car-ink);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+/* Historique des entretiens */
+.history-date {
+    color: #a45b0a;
+    font-weight: 650;
+    white-space: nowrap;
+}
+
+.history-type {
+    color: #285d78;
     font-weight: 600;
 }
+
+/* 8. COMPOSANTS TRANSVERSES ============================================== */
 
 .btn-primary {
     border-color: var(--car-blue);
@@ -307,31 +548,7 @@ a:focus-visible {
     cursor: not-allowed;
 }
 
-.table {
-    --bs-table-striped-bg: #f4f7f9;
-}
-
-.table tbody td {
-    color: #314f68;
-}
-
-.table thead th {
-    color: var(--car-ink);
-    font-size: .9rem;
-    white-space: nowrap;
-}
-
-.history-date {
-    color: #a45b0a;
-    font-weight: 650;
-    white-space: nowrap;
-}
-
-.history-type {
-    color: #285d78;
-    font-weight: 600;
-}
-
+/* Pastilles de statut */
 .status-pill {
     display: inline-block;
     padding: .3rem .65rem;
@@ -360,26 +577,11 @@ a:focus-visible {
     color: #963b35;
 }
 
-.history-empty {
-    color: #69798a;
-    font-style: italic;
-}
-
 .alert {
-    border-radius: .7rem;
+    border-radius: var(--car-radius-sm);
 }
 
-.pagination .page-link {
-    font-weight: 600;
-}
-
-.pagination {
-    --bs-pagination-color: var(--car-blue);
-    --bs-pagination-hover-color: var(--car-ink);
-    --bs-pagination-focus-color: var(--car-ink);
-    --bs-pagination-active-bg: var(--car-blue);
-    --bs-pagination-active-border-color: var(--car-blue);
-}
+/* 9. ACCUEIL ============================================================= */
 
 .home-hero {
     padding: clamp(2.5rem, 7vw, 5rem) 1rem 2rem;
@@ -413,9 +615,9 @@ a:focus-visible {
     overflow: hidden;
     padding: 1.5rem;
     border: 1px solid var(--car-border);
-    border-radius: .9rem;
+    border-radius: var(--car-radius);
     background: var(--car-surface);
-    box-shadow: 0 8px 24px rgb(16 40 63 / 5%);
+    box-shadow: var(--car-shadow-soft);
 }
 
 .service-card__title {
@@ -438,6 +640,27 @@ a:focus-visible {
 .service-card__detail {
     margin-top: 1rem;
     color: var(--car-muted);
+}
+
+/* 10. ADAPTATIF ========================================================== */
+
+@media (max-width: 575.98px) {
+    .page-header,
+    .detail-actions {
+        align-items: flex-start;
+    }
+
+    .panel-heading--split {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    /* En pile : le libellé passe au-dessus de la valeur. */
+    .data-list__row {
+        grid-template-columns: 1fr;
+        gap: .15rem;
+        padding: .75rem 0;
+    }
 }
 
 @media (max-width: 540px) {

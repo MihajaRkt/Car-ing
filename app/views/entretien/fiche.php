@@ -23,42 +23,60 @@ $statusStyle = static function ($status): string {
 <body>
     <?php include __DIR__ . '/../includes/navbar.php'; ?>
     <main class="container">
-        <a class="btn btn-outline-secondary mb-4" href="<?= $escape($appBaseUrl) ?>entretiens">Retour aux entretiens</a>
+        <a class="btn btn-outline-secondary detail-back" href="<?= $escape($appBaseUrl) ?>entretiens">Retour aux entretiens</a>
 
         <?php if ($entretien === null): ?>
-            <section class="border rounded p-3 mb-4">
-                <h1 class="h3">Cette fiche n'existe pas.</h1>
-                <p>Elle a peut-être été supprimée ou l'adresse est incorrecte.</p>
-                <a class="btn btn-primary" href="<?= $escape($appBaseUrl) ?>entretiens">Voir la liste</a>
+            <section class="panel">
+                <div class="panel-empty">
+                    <h1 class="panel-empty__title">Cette fiche n'existe pas.</h1>
+                    <p class="panel-empty__text">Elle a peut-être été supprimée ou l'adresse est incorrecte.</p>
+                    <a class="btn btn-primary" href="<?= $escape($appBaseUrl) ?>entretiens">Voir la liste</a>
+                </div>
             </section>
         <?php else: ?>
-            <header class="mb-4">
-                <p class="text-muted mb-1">Entretien #<?= (int) $entretien['id'] ?></p>
-                <h1 class="mb-2"><?= htmlspecialchars($entretien['nom']) ?></h1>
-                <p class="mb-0">Entretien prévu le <strong><?= htmlspecialchars($entretien['dateEntretien'] ?? '—') ?></strong></p>
+            <header class="detail-header">
+                <p class="detail-eyebrow">Entretien #<?= (int) $entretien['id'] ?></p>
+                <h1 class="detail-title"><?= htmlspecialchars($entretien['nom']) ?></h1>
+                <p class="detail-lede">Entretien prévu le <strong><?= htmlspecialchars($entretien['dateEntretien'] ?? '—') ?></strong></p>
             </header>
 
-            <section class="border rounded p-3 mb-4" aria-labelledby="vehicle-title">
-                <h2 id="vehicle-title" class="h4 mb-3">Véhicule</h2>
-                <dl class="row mb-0">
-                    <dt class="col-sm-4 text-muted">Nom</dt>
-                    <dd class="col-sm-8 fw-semibold"><?= htmlspecialchars($entretien['nom'] ?? '—') ?></dd>
-                    <dt class="col-sm-4 text-muted">Marque</dt>
-                    <dd class="col-sm-8"><?= htmlspecialchars($entretien['marque'] ?? '—') ?></dd>
-                    <dt class="col-sm-4 text-muted">Catégorie</dt>
-                    <dd class="col-sm-8"><?= htmlspecialchars($entretien['categorie'] ?? '—') ?></dd>
+            <section class="panel" aria-labelledby="vehicle-title">
+                <div class="panel-heading">
+                    <h2 id="vehicle-title" class="panel-title">Véhicule</h2>
+                </div>
+                <dl class="data-list">
+                    <div class="data-list__row">
+                        <dt class="data-list__label">Nom</dt>
+                        <dd class="data-list__value"><?= htmlspecialchars($entretien['nom'] ?? '—') ?></dd>
+                    </div>
+                    <div class="data-list__row">
+                        <dt class="data-list__label">Marque</dt>
+                        <dd class="data-list__value"><?= htmlspecialchars($entretien['marque'] ?? '—') ?></dd>
+                    </div>
+                    <div class="data-list__row">
+                        <dt class="data-list__label">Catégorie</dt>
+                        <dd class="data-list__value"><?= htmlspecialchars($entretien['categorie'] ?? '—') ?></dd>
+                    </div>
                 </dl>
             </section>
 
-            <section class="border rounded p-3 mb-4" aria-labelledby="maintenance-title">
-                <h2 id="maintenance-title" class="h4 mb-3">Entretien</h2>
-                <dl class="row mb-0">
-                    <dt class="col-sm-4 text-muted">Type d'entretien</dt>
-                    <dd class="col-sm-8"><?= htmlspecialchars($entretien['type'] ?? '—') ?></dd>
-                    <dt class="col-sm-4 text-muted">Date prévue</dt>
-                    <dd class="col-sm-8"><?= htmlspecialchars($entretien['dateEntretien'] ?? '—') ?></dd>
-                    <dt class="col-sm-4 text-muted">Statut</dt>
-                    <dd class="col-sm-8"><span class="status-pill <?= $statusStyle($entretien['statut'] ?? '') ?>"><?= $escape($entretien['statut'] ?? 'Non défini') ?></span></dd>
+            <section class="panel" aria-labelledby="maintenance-title">
+                <div class="panel-heading">
+                    <h2 id="maintenance-title" class="panel-title">Entretien</h2>
+                </div>
+                <dl class="data-list">
+                    <div class="data-list__row">
+                        <dt class="data-list__label">Type d'entretien</dt>
+                        <dd class="data-list__value"><?= htmlspecialchars($entretien['type'] ?? '—') ?></dd>
+                    </div>
+                    <div class="data-list__row">
+                        <dt class="data-list__label">Date prévue</dt>
+                        <dd class="data-list__value"><?= htmlspecialchars($entretien['dateEntretien'] ?? '—') ?></dd>
+                    </div>
+                    <div class="data-list__row">
+                        <dt class="data-list__label">Statut</dt>
+                        <dd class="data-list__value"><span class="status-pill <?= $statusStyle($entretien['statut'] ?? '') ?>"><?= $escape($entretien['statut'] ?? 'Non défini') ?></span></dd>
+                    </div>
                 </dl>
             </section>
         <?php endif; ?>

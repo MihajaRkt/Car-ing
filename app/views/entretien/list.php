@@ -35,20 +35,21 @@
     ]);
     ?>
     <main class="container">
-        <header class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+        <header class="page-header">
             <div>
-                <h1 class="mb-1">Entretiens</h1>
-                <p class="text-muted mb-0">Suivez les opérations prévues pour chaque véhicule.</p>
+                <p class="page-eyebrow">Suivi du véhicule</p>
+                <h1>Entretiens</h1>
+                <p class="page-header__lede">Suivez les opérations prévues pour chaque véhicule.</p>
             </div>
             <a class="btn btn-primary" href="<?= $escape($appBaseUrl) ?>entretiens/form">Planifier un entretien</a>
         </header>
 
-        <form class="row g-2 mb-4" method="get" action="<?= $escape($appBaseUrl) ?>entretiens" role="search">
-            <div class="col">
+        <form class="list-toolbar" method="get" action="<?= $escape($appBaseUrl) ?>entretiens" role="search">
+            <div class="list-toolbar__field">
                 <label class="visually-hidden" for="entretien-search">Rechercher un entretien</label>
                 <input class="form-control" id="entretien-search" type="search" name="q" value="<?= $escape($search) ?>" placeholder="Véhicule, type, statut ou date">
             </div>
-            <div class="col-auto">
+            <div class="list-toolbar__actions">
                 <button class="btn btn-outline-primary" type="submit">Rechercher</button>
                 <?php if ($search !== ''): ?>
                     <a class="btn btn-outline-secondary" href="<?= $escape($appBaseUrl) ?>entretiens">Réinitialiser</a>
@@ -57,22 +58,26 @@
         </form>
 
         <?php if (count($liste) === 0): ?>
-            <section class="border rounded p-3 mb-4">
+            <section class="panel">
                 <?php if ($search !== ''): ?>
-                    <h2 class="h4">Aucun résultat</h2>
-                    <p class="mb-0">Aucun entretien ne correspond à « <?= $escape($search) ?> ».</p>
+                    <div class="panel-empty">
+                        <h2 class="panel-empty__title">Aucun résultat</h2>
+                        <p class="panel-empty__text">Aucun entretien ne correspond à « <?= $escape($search) ?> ».</p>
+                    </div>
                 <?php else: ?>
-                    <h2 class="h4">Aucun entretien planifié</h2>
-                    <p class="mb-3">Créez le premier entretien pour commencer le suivi.</p>
-                    <a class="btn btn-primary" href="<?= $escape($appBaseUrl) ?>entretiens/form">Ajouter un entretien</a>
+                    <div class="panel-empty">
+                        <h2 class="panel-empty__title">Aucun entretien planifié</h2>
+                        <p class="panel-empty__text">Créez le premier entretien pour commencer le suivi.</p>
+                        <a class="btn btn-primary" href="<?= $escape($appBaseUrl) ?>entretiens/form">Ajouter un entretien</a>
+                    </div>
                 <?php endif; ?>
             </section>
         <?php else: ?>
-            <section class="border rounded p-3 mb-4" aria-labelledby="maintenance-list-title">
-                <h2 id="maintenance-list-title" class="h4 mb-3">
-                    Entretiens planifiés
-                    <span class="fs-6 text-muted">(<?= (int) $totalResults ?>)</span>
-                </h2>
+            <section class="panel" aria-labelledby="maintenance-list-title">
+                <div class="panel-heading panel-heading--split">
+                    <h2 id="maintenance-list-title" class="panel-title">Entretiens planifiés</h2>
+                    <span class="panel-count"><?= (int) $totalResults ?> <?= $totalResults > 1 ? 'résultats' : 'résultat' ?></span>
+                </div>
                 <div class="table-responsive">
                     <table class="table table-striped table-hover align-middle mb-0">
                         <thead>
@@ -93,7 +98,7 @@
                                     <td><?= $escape($e['type'] ?? 'Non défini') ?></td>
                                     <td><span class="status-pill <?= $statusStyle($e['statut'] ?? '') ?>"><?= $escape($e['statut'] ?? 'Non défini') ?></span></td>
                                     <td><?= $escape($e['dateEntretien'] ?? 'Non définie') ?></td>
-                                    <td><a class="btn btn-sm btn-outline-primary" href="<?= $escape($appBaseUrl) ?>entretiens/<?= (int) $e['id'] ?>">Détail</a></td>
+                                    <td class="cell-actions"><a class="btn btn-sm btn-outline-primary" href="<?= $escape($appBaseUrl) ?>entretiens/<?= (int) $e['id'] ?>">Détail</a></td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>

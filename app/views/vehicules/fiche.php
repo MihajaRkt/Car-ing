@@ -14,33 +14,45 @@ $historiqueEntretiens = $historiqueEntretiens ?? [];
 <body>
     <?php include __DIR__ . '/../includes/navbar.php'; ?>
     <main class="container">
-        <a class="btn btn-outline-secondary mb-4" href="<?= $escape($appBaseUrl) ?>vehicules">Retour aux véhicules</a>
+        <a class="btn btn-outline-secondary detail-back" href="<?= $escape($appBaseUrl) ?>vehicules">Retour aux véhicules</a>
 
         <?php if (!empty($error)): ?>
             <div class="alert alert-danger"><?= $escape($error) ?></div>
         <?php endif; ?>
 
-        <header class="mb-4">
-            <p class="vehicle-eyebrow mb-1">Fiche véhicule #<?= (int) ($vehicule['id'] ?? 0) ?></p>
-            <h1 class="vehicle-title mb-2"><?= $escape($vehicule['nom'] ?? '') ?></h1>
+        <header class="detail-header">
+            <p class="detail-eyebrow">Fiche véhicule #<?= (int) ($vehicule['id'] ?? 0) ?></p>
+            <h1 class="detail-title"><?= $escape($vehicule['nom'] ?? '') ?></h1>
         </header>
 
-        <section class="border rounded p-3 mb-4" aria-labelledby="vehicle-title">
-            <h2 id="vehicle-title" class="section-title h4 mb-3">Informations du véhicule</h2>
-            <dl class="row mb-0">
-                <dt class="col-sm-4 vehicle-label">Nom ou matricule</dt>
-                <dd class="col-sm-8 fw-semibold"><?= $escape($vehicule['nom'] ?? '—') ?></dd>
-                <dt class="col-sm-4 vehicle-label">Marque</dt>
-                <dd class="col-sm-8 vehicle-value"><?= $escape($vehicule['marque'] ?? '—') ?></dd>
-                <dt class="col-sm-4 vehicle-label">Catégorie</dt>
-                <dd class="col-sm-8 vehicle-value"><?= $escape($vehicule['categorie'] ?? '—') ?></dd>
+        <section class="panel" aria-labelledby="vehicle-title">
+            <div class="panel-heading">
+                <h2 id="vehicle-title" class="panel-title">Informations du véhicule</h2>
+            </div>
+            <dl class="data-list">
+                <div class="data-list__row">
+                    <dt class="data-list__label">Nom ou matricule</dt>
+                    <dd class="data-list__value"><?= $escape($vehicule['nom'] ?? '—') ?></dd>
+                </div>
+                <div class="data-list__row">
+                    <dt class="data-list__label">Marque</dt>
+                    <dd class="data-list__value"><?= $escape($vehicule['marque'] ?? '—') ?></dd>
+                </div>
+                <div class="data-list__row">
+                    <dt class="data-list__label">Catégorie</dt>
+                    <dd class="data-list__value"><?= $escape($vehicule['categorie'] ?? '—') ?></dd>
+                </div>
             </dl>
         </section>
 
-        <section class="border rounded p-3 mb-4" aria-labelledby="maintenance-history-title">
-            <h2 id="maintenance-history-title" class="section-title h4 mb-3">Historique des entretiens</h2>
+        <section class="panel" aria-labelledby="maintenance-history-title">
+            <div class="panel-heading">
+                <h2 id="maintenance-history-title" class="panel-title">Historique des entretiens</h2>
+            </div>
             <?php if ($historiqueEntretiens === []): ?>
-                <p class="history-empty mb-0">Aucun entretien n'est encore enregistré pour ce véhicule.</p>
+                <div class="panel-empty">
+                    <p class="panel-empty__text">Aucun entretien n'est encore enregistré pour ce véhicule.</p>
+                </div>
             <?php else: ?>
                 <div class="table-responsive">
                     <table class="table table-hover align-middle mb-0">
@@ -75,7 +87,7 @@ $historiqueEntretiens = $historiqueEntretiens ?? [];
             <?php endif; ?>
         </section>
 
-        <div class="d-flex flex-wrap gap-2">
+        <div class="detail-actions">
             <a class="btn btn-primary" href="<?= $escape($appBaseUrl) ?>entretiens/form?vehicule=<?= (int) $vehicule['id'] ?>">Faire un entretien</a>
             <a class="btn btn-outline-primary" href="<?= $escape($appBaseUrl) ?>vehicules/<?= (int) $vehicule['id'] ?>/modifier">Modifier</a>
             <?php if (!$hasEntretiens): ?>

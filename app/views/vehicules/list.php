@@ -21,20 +21,21 @@ $pageUrl = static fn(int $page): string => $appBaseUrl . 'vehicules?' . http_bui
 <body>
     <?php include __DIR__ . '/../includes/navbar.php'; ?>
     <main class="container">
-        <header class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mb-4">
+        <header class="page-header">
             <div>
-                <h1 class="mb-1">Mes véhicules</h1>
-                <p class="text-muted mb-0">Consultez et gérez vos véhicules.</p>
+                <p class="page-eyebrow">Mon garage</p>
+                <h1>Mes véhicules</h1>
+                <p class="page-header__lede">Consultez et gérez vos véhicules.</p>
             </div>
             <a class="btn btn-primary" href="<?= $escape($appBaseUrl) ?>vehicules/form">Ajouter un véhicule</a>
         </header>
 
-        <form class="row g-2 mb-4" method="get" action="<?= $escape($appBaseUrl) ?>vehicules" role="search">
-            <div class="col">
+        <form class="list-toolbar" method="get" action="<?= $escape($appBaseUrl) ?>vehicules" role="search">
+            <div class="list-toolbar__field">
                 <label class="visually-hidden" for="vehicule-search">Rechercher un véhicule</label>
                 <input class="form-control" id="vehicule-search" type="search" name="q" value="<?= $escape($search) ?>" placeholder="Nom, marque ou catégorie">
             </div>
-            <div class="col-auto">
+            <div class="list-toolbar__actions">
                 <button class="btn btn-outline-primary" type="submit">Rechercher</button>
                 <?php if ($search !== ''): ?>
                     <a class="btn btn-outline-secondary" href="<?= $escape($appBaseUrl) ?>vehicules">Effacer</a>
@@ -43,22 +44,26 @@ $pageUrl = static fn(int $page): string => $appBaseUrl . 'vehicules?' . http_bui
         </form>
 
         <?php if ($liste === []): ?>
-            <section class="border rounded p-3 mb-4">
+            <section class="panel">
                 <?php if ($search !== ''): ?>
-                    <h2 class="h4">Aucun résultat</h2>
-                    <p class="mb-0">Aucun véhicule ne correspond à « <?= $escape($search) ?> ».</p>
+                    <div class="panel-empty">
+                        <h2 class="panel-empty__title">Aucun résultat</h2>
+                        <p class="panel-empty__text">Aucun véhicule ne correspond à « <?= $escape($search) ?> ».</p>
+                    </div>
                 <?php else: ?>
-                    <h2 class="h4">Aucun véhicule enregistré</h2>
-                    <p class="mb-3">Ajoutez votre premier véhicule pour commencer.</p>
-                    <a class="btn btn-primary" href="<?= $escape($appBaseUrl) ?>vehicules/form">Ajouter un véhicule</a>
+                    <div class="panel-empty">
+                        <h2 class="panel-empty__title">Aucun véhicule enregistré</h2>
+                        <p class="panel-empty__text">Ajoutez votre premier véhicule pour commencer.</p>
+                        <a class="btn btn-primary" href="<?= $escape($appBaseUrl) ?>vehicules/form">Ajouter un véhicule</a>
+                    </div>
                 <?php endif; ?>
             </section>
         <?php else: ?>
-            <section class="border rounded p-3 mb-4" aria-labelledby="vehicles-title">
-                <h2 id="vehicles-title" class="h4 mb-3">
-                    Véhicules
-                    <span class="fs-6 text-muted">(<?= (int) $totalResults ?>)</span>
-                </h2>
+            <section class="panel" aria-labelledby="vehicles-title">
+                <div class="panel-heading panel-heading--split">
+                    <h2 id="vehicles-title" class="panel-title">Véhicules</h2>
+                    <span class="panel-count"><?= (int) $totalResults ?> <?= $totalResults > 1 ? 'résultats' : 'résultat' ?></span>
+                </div>
                 <div class="table-responsive">
                     <table class="table table-striped table-hover align-middle mb-0">
                         <thead>
@@ -75,7 +80,7 @@ $pageUrl = static fn(int $page): string => $appBaseUrl . 'vehicules?' . http_bui
                                     <td class="fw-semibold"><?= $escape($vehicule['nom']) ?></td>
                                     <td><?= $escape($vehicule['marque'] ?? 'Non définie') ?></td>
                                     <td><?= $escape($vehicule['categorie'] ?? 'Non définie') ?></td>
-                                    <td class="text-end">
+                                    <td class="text-end cell-actions">
                                         <a class="btn btn-sm btn-outline-primary" href="<?= $escape($appBaseUrl) ?>vehicules/<?= (int) $vehicule['id'] ?>">Fiche</a>
                                         <a class="btn btn-sm btn-outline-secondary" href="<?= $escape($appBaseUrl) ?>vehicules/<?= (int) $vehicule['id'] ?>/modifier">Modifier</a>
                                     </td>
