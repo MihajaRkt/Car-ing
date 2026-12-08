@@ -286,6 +286,29 @@ main form fieldset {
     max-width: 900px;
 }
 
+.confirmation-panel {
+    width: min(100%, 680px);
+    margin: 2rem auto;
+    padding: clamp(1.25rem, 3vw, 2rem);
+    border: 1px solid #f0c7c3;
+    border-left: 5px solid #b64038;
+    border-radius: 1rem;
+    background: var(--car-surface);
+    box-shadow: 0 10px 30px rgb(16 40 63 / 7%);
+}
+
+.confirmation-panel h1 {
+    margin-bottom: 1rem;
+}
+
+.confirmation-note {
+    margin-bottom: 1.5rem;
+    padding: .85rem 1rem;
+    border-radius: .65rem;
+    background: #fff3f1;
+    color: #773a35;
+}
+
 .form-heading h1 {
     margin-bottom: .35rem;
 }

@@ -163,24 +163,46 @@ class VehiculeController
             return;
         }
 
+        $vehiculeId = filter_var($id, FILTER_VALIDATE_INT);
+        if ($vehiculeId === false || $vehiculeId < 1) {
+            Flight::redirect('/vehicules');
+            return;
+        }
+
+        $vehicule = $this->findOwnedVehicle($vehiculeId, $userId);
+        if ($vehicule === null) {
+            Flight::redirect('/vehicules');
+            return;
+        }
+
+        if ((string) (Flight::request()->data->confirm_delete ?? '') !== '1') {
+            Flight::redirect('/vehicules/' . (int) $vehicule['id'] . '/supprimer');
+            return;
+        }
+
+        try {
+            (new VehiculeModel(Flight::db()))->softDelete((int) $vehicule['id'], $userId);
+            Flight::redirect('/vehicules');
+        } catch (PDOException $e) {
+            $this->renderDeleteConfirmation($vehicule, 'La suppression du véhicule a échoué. Veuillez réessayer.');
+        }
+    }
+
+    public function confirmDelete($id): void
+    {
+        $userId = $this->currentUserId();
+        if ($userId === null) {
+            Flight::redirect('/');
+            return;
+        }
+
         $vehicule = $this->findOwnedVehicle($id, $userId);
         if ($vehicule === null) {
             Flight::redirect('/vehicules');
             return;
         }
 
-        $model = new VehiculeModel(Flight::db());
-        if ($model->hasEntretiens((int) $vehicule['id'])) {
-            $this->renderFiche($vehicule, $userId, 'Ce véhicule ne peut pas être supprimé car il possède déjà des entretiens.');
-            return;
-        }
-
-        try {
-            $model->delete((int) $vehicule['id'], $userId);
-            Flight::redirect('/vehicules');
-        } catch (PDOException $e) {
-            $this->renderFiche($vehicule, $userId, 'La suppression du véhicule a échoué. Veuillez réessayer.');
-        }
+        $this->renderDeleteConfirmation($vehicule);
     }
 
     /** @param array<string, string> $values */
@@ -196,14 +218,21 @@ class VehiculeController
     }
 
     /** @param array<string, mixed> $vehicule */
-    private function renderFiche(array $vehicule, int $userId, ?string $error = null): void
+    private function renderFiche(array $vehicule, int $userId): void
     {
         $model = new VehiculeModel(Flight::db());
         Flight::render('vehicules/fiche', [
             'vehicule' => $vehicule,
-            'error' => $error,
-            'hasEntretiens' => $model->hasEntretiens((int) $vehicule['id']),
             'historiqueEntretiens' => $model->getEntretienHistory((int) $vehicule['id'], $userId),
+        ]);
+    }
+
+    /** @param array<string, mixed> $vehicule */
+    private function renderDeleteConfirmation(array $vehicule, ?string $error = null): void
+    {
+        Flight::render('vehicules/confirm-delete', [
+            'vehicule' => $vehicule,
+            'error' => $error,
         ]);
     }
 

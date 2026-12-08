@@ -13,6 +13,23 @@ class VehiculeModel
     public function __construct(PDO $db)
     {
         $this->db = $db;
+        $this->ensureEtatColumn();
+    }
+
+    private function ensureEtatColumn(): void
+    {
+        $columns = $this->db->query('PRAGMA table_info(vehicule)')->fetchAll(PDO::FETCH_ASSOC);
+        foreach ($columns as $column) {
+            if (($column['name'] ?? null) === 'etat') {
+                return;
+            }
+        }
+
+        $this->db->exec(
+            "ALTER TABLE vehicule
+             ADD COLUMN etat TEXT NOT NULL DEFAULT 'actif'
+             CHECK (etat IN ('actif', 'supprime'))"
+        );
     }
 
     public function create(string $nom, int $categorie, int $marque, int $proprietaireId): int
@@ -40,6 +57,7 @@ class VehiculeModel
              LEFT JOIN categorie c ON c.id = v.categorie
              LEFT JOIN marque m ON m.id = v.marque
              WHERE v.id_proprietaire = :proprietaire_id
+               AND v.etat = :etat
                AND (
                     :search = \'\'
                     OR v.nom LIKE :search_nom
@@ -51,6 +69,7 @@ class VehiculeModel
         );
         $pattern = '%' . $search . '%';
         $stmt->bindValue(':proprietaire_id', $proprietaireId, PDO::PARAM_INT);
+        $stmt->bindValue(':etat', 'actif', PDO::PARAM_STR);
         $stmt->bindValue(':search', $search, PDO::PARAM_STR);
         $stmt->bindValue(':search_nom', $pattern, PDO::PARAM_STR);
         $stmt->bindValue(':search_categorie', $pattern, PDO::PARAM_STR);
@@ -70,6 +89,7 @@ class VehiculeModel
              LEFT JOIN categorie c ON c.id = v.categorie
              LEFT JOIN marque m ON m.id = v.marque
              WHERE v.id_proprietaire = :proprietaire_id
+               AND v.etat = :etat
                AND (
                     :search = \'\'
                     OR v.nom LIKE :search_nom
@@ -80,6 +100,7 @@ class VehiculeModel
         $pattern = '%' . $search . '%';
         $stmt->execute([
             ':proprietaire_id' => $proprietaireId,
+            ':etat' => 'actif',
             ':search' => $search,
             ':search_nom' => $pattern,
             ':search_categorie' => $pattern,
@@ -93,12 +114,14 @@ class VehiculeModel
     public function findById(int $id, int $proprietaireId): ?array
     {
         $stmt = $this->db->prepare(
-            'SELECT v.id, v.nom, v.categorie AS categorie_id, c.libelle AS categorie,
+            'SELECT v.id, v.nom, v.etat, v.categorie AS categorie_id, c.libelle AS categorie,
                     v.marque AS marque_id, m.libelle AS marque
              FROM vehicule v
              LEFT JOIN categorie c ON c.id = v.categorie
              LEFT JOIN marque m ON m.id = v.marque
-             WHERE v.id = :id AND v.id_proprietaire = :proprietaire_id'
+             WHERE v.id = :id
+               AND v.id_proprietaire = :proprietaire_id
+               AND v.etat = \'actif\''
         );
         $stmt->execute([
             ':id' => $id,
@@ -114,7 +137,9 @@ class VehiculeModel
         $stmt = $this->db->prepare(
             'UPDATE vehicule
              SET nom = :nom, categorie = :categorie, marque = :marque
-             WHERE id = :id AND id_proprietaire = :proprietaire_id'
+             WHERE id = :id
+               AND id_proprietaire = :proprietaire_id
+               AND etat = \'actif\''
         );
         $stmt->execute([
             ':nom' => $nom,
@@ -125,16 +150,6 @@ class VehiculeModel
         ]);
 
         return $stmt->rowCount() > 0;
-    }
-
-    public function hasEntretiens(int $id): bool
-    {
-        $stmt = $this->db->prepare(
-            'SELECT 1 FROM entretienVehicule WHERE vehicule = :id LIMIT 1'
-        );
-        $stmt->execute([':id' => $id]);
-
-        return $stmt->fetchColumn() !== false;
     }
 
     /** @return array<int, array<string, mixed>> */
@@ -158,10 +173,14 @@ class VehiculeModel
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function delete(int $id, int $proprietaireId): bool
+    public function softDelete(int $id, int $proprietaireId): bool
     {
         $stmt = $this->db->prepare(
-            'DELETE FROM vehicule WHERE id = :id AND id_proprietaire = :proprietaire_id'
+            "UPDATE vehicule
+             SET etat = 'supprime'
+             WHERE id = :id
+               AND id_proprietaire = :proprietaire_id
+               AND etat = 'actif'"
         );
         $stmt->execute([
             ':id' => $id,

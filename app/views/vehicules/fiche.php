@@ -1,7 +1,6 @@
 <?php
 $vehicule = $vehicule ?? [];
 $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-$hasEntretiens = $hasEntretiens ?? false;
 $historiqueEntretiens = $historiqueEntretiens ?? [];
 ?>
 <!DOCTYPE html>
@@ -16,13 +15,12 @@ $historiqueEntretiens = $historiqueEntretiens ?? [];
     <main class="container">
         <a class="btn btn-outline-secondary detail-back" href="<?= $escape($appBaseUrl) ?>vehicules">Retour aux véhicules</a>
 
-        <?php if (!empty($error)): ?>
-            <div class="alert alert-danger"><?= $escape($error) ?></div>
-        <?php endif; ?>
-
         <header class="detail-header">
             <p class="detail-eyebrow">Fiche véhicule #<?= (int) ($vehicule['id'] ?? 0) ?></p>
-            <h1 class="detail-title"><?= $escape($vehicule['nom'] ?? '') ?></h1>
+            <div class="detail-title-row">
+                <h1 class="detail-title"><?= $escape($vehicule['nom'] ?? '') ?></h1>
+                <span class="status-pill status-pill--active">Actif</span>
+            </div>
         </header>
 
         <section class="panel" aria-labelledby="vehicle-title">
@@ -90,13 +88,7 @@ $historiqueEntretiens = $historiqueEntretiens ?? [];
         <div class="detail-actions">
             <a class="btn btn-primary" href="<?= $escape($appBaseUrl) ?>entretiens/form?vehicule=<?= (int) $vehicule['id'] ?>">Faire un entretien</a>
             <a class="btn btn-outline-primary" href="<?= $escape($appBaseUrl) ?>vehicules/<?= (int) $vehicule['id'] ?>/modifier">Modifier</a>
-            <?php if (!$hasEntretiens): ?>
-                <form action="<?= $escape($appBaseUrl) ?>vehicules/<?= (int) $vehicule['id'] ?>/supprimer" method="post" onsubmit="return confirm('Supprimer ce véhicule ?');">
-                    <button class="btn btn-outline-danger" type="submit">Supprimer</button>
-                </form>
-            <?php else: ?>
-                <span class="text-muted align-self-center">Suppression impossible : des entretiens sont associés.</span>
-            <?php endif; ?>
+            <a class="btn btn-outline-danger" href="<?= $escape($appBaseUrl) ?>vehicules/<?= (int) $vehicule['id'] ?>/supprimer">Supprimer</a>
         </div>
     </main>
 </body>
