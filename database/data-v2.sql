@@ -3,8 +3,7 @@
 INSERT INTO role (id, nom) VALUES
     (1, 'ADMIN'),
     (2, 'CLIENT'),
-    (3, 'GESTIONNAIRE'),
-    (4, 'VISITEUR');
+    (3, 'GESTIONNAIRE');
 
 -- 2. Utilisateurs (mot de passe en clair pour test : "password123")
 --    Hash généré avec password_hash('password123', PASSWORD_DEFAULT)
@@ -14,8 +13,7 @@ INSERT INTO users (id, nom, prenom, email, password_hash, idrole, telephone) VAL
     (3, 'Randria', 'Paul',    'paul@test.mg',         '$2y$10$c1aGL7.KZs.VX5EfI44yAemUpQ7TxbD9wV.4wm19y2P6/FLbk8Dl2', 2, '0323456789'),
     (4, 'Rasoa',   'Julie',   'julie@test.mg',        '$2y$10$c1aGL7.KZs.VX5EfI44yAemUpQ7TxbD9wV.4wm19y2P6/FLbk8Dl2', 2, '0344567890'),
     (5, 'Andria',  'Marc',    'marc@test.mg',         '$2y$10$c1aGL7.KZs.VX5EfI44yAemUpQ7TxbD9wV.4wm19y2P6/FLbk8Dl2', 3, '0335678901'),
-    (6, 'Ravelo',  'Sophie',  'sophie@test.mg',       '$2y$10$c1aGL7.KZs.VX5EfI44yAemUpQ7TxbD9wV.4wm19y2P6/FLbk8Dl2', 3, '0346789012'),
-    (7, 'Visiteur','Anonyme', 'visiteur@test.mg',     '$2y$10$c1aGL7.KZs.VX5EfI44yAemUpQ7TxbD9wV.4wm19y2P6/FLbk8Dl2', 4, '0327890123');
+    (6, 'Ravelo',  'Sophie',  'sophie@test.mg',       '$2y$10$c1aGL7.KZs.VX5EfI44yAemUpQ7TxbD9wV.4wm19y2P6/FLbk8Dl2', 3, '0346789012');
 -- 3. Tentatives de connexion (tableau vide mais prêt)
 INSERT INTO login_attempts (email, failed_attempts, locked_until) VALUES
     ('marie@test.mg', 2, NULL),
