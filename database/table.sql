@@ -72,6 +72,7 @@ CREATE TABLE vehicule (
     categorie INTEGER,
     marque INTEGER,
     id_proprietaire INT NOT NULL,
+    etat TEXT NOT NULL DEFAULT 'actif' CHECK (etat IN ('actif', 'supprime')),
     FOREIGN KEY (id_proprietaire) REFERENCES users (id),
     FOREIGN KEY (categorie) REFERENCES categorie (id),
     FOREIGN KEY (marque) REFERENCES marque (id)

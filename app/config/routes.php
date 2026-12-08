@@ -55,6 +55,7 @@ $router->group('', function (Router $router) use ($app) {
 	$router->group('', function (Router $router) {
 		$v = new VehiculeController();
 		$router->get('/vehicules/form', [$v, 'form']);
+		$router->get('/vehicules/@id/supprimer', [$v, 'confirmDelete']);
 		$router->get('/vehicules/@id/modifier', [$v, 'editForm']);
 		$router->post('/vehicules/@id/modifier', [$v, 'update']);
 		$router->post('/vehicules/@id/supprimer', [$v, 'delete']);

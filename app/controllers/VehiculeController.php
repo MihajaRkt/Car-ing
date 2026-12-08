@@ -98,7 +98,7 @@ class VehiculeController
             return;
         }
 
-        $this->renderFiche($vehicule);
+        $this->renderFiche($vehicule, $userId);
     }
 
     public function editForm($id): void
@@ -163,24 +163,46 @@ class VehiculeController
             return;
         }
 
+        $vehiculeId = filter_var($id, FILTER_VALIDATE_INT);
+        if ($vehiculeId === false || $vehiculeId < 1) {
+            Flight::redirect('/vehicules');
+            return;
+        }
+
+        $vehicule = $this->findOwnedVehicle($vehiculeId, $userId);
+        if ($vehicule === null) {
+            Flight::redirect('/vehicules');
+            return;
+        }
+
+        if ((string) (Flight::request()->data->confirm_delete ?? '') !== '1') {
+            Flight::redirect('/vehicules/' . (int) $vehicule['id'] . '/supprimer');
+            return;
+        }
+
+        try {
+            (new VehiculeModel(Flight::db()))->softDelete((int) $vehicule['id'], $userId);
+            Flight::redirect('/vehicules');
+        } catch (PDOException $e) {
+            $this->renderDeleteConfirmation($vehicule, 'La suppression du véhicule a échoué. Veuillez réessayer.');
+        }
+    }
+
+    public function confirmDelete($id): void
+    {
+        $userId = $this->currentUserId();
+        if ($userId === null) {
+            Flight::redirect('/');
+            return;
+        }
+
         $vehicule = $this->findOwnedVehicle($id, $userId);
         if ($vehicule === null) {
             Flight::redirect('/vehicules');
             return;
         }
 
-        $model = new VehiculeModel(Flight::db());
-        if ($model->hasEntretiens((int) $vehicule['id'])) {
-            $this->renderFiche($vehicule, 'Ce véhicule ne peut pas être supprimé car il possède déjà des entretiens.');
-            return;
-        }
-
-        try {
-            $model->delete((int) $vehicule['id'], $userId);
-            Flight::redirect('/vehicules');
-        } catch (PDOException $e) {
-            $this->renderFiche($vehicule, 'La suppression du véhicule a échoué. Veuillez réessayer.');
-        }
+        $this->renderDeleteConfirmation($vehicule);
     }
 
     /** @param array<string, string> $values */
@@ -196,12 +218,21 @@ class VehiculeController
     }
 
     /** @param array<string, mixed> $vehicule */
-    private function renderFiche(array $vehicule, ?string $error = null): void
+    private function renderFiche(array $vehicule, int $userId): void
     {
+        $model = new VehiculeModel(Flight::db());
         Flight::render('vehicules/fiche', [
             'vehicule' => $vehicule,
+            'historiqueEntretiens' => $model->getEntretienHistory((int) $vehicule['id'], $userId),
+        ]);
+    }
+
+    /** @param array<string, mixed> $vehicule */
+    private function renderDeleteConfirmation(array $vehicule, ?string $error = null): void
+    {
+        Flight::render('vehicules/confirm-delete', [
+            'vehicule' => $vehicule,
             'error' => $error,
-            'hasEntretiens' => (new VehiculeModel(Flight::db()))->hasEntretiens((int) $vehicule['id']),
         ]);
     }
 
@@ -210,8 +241,17 @@ class VehiculeController
     {
         $data = Flight::request()->data;
 
+        $nomNumber = trim((string) ($data->nomNumber ?? ''));
+        $nomLettres = trim((string) ($data->nomLettres ?? ''));
+        $nom = '';
+        if ($nomNumber !== '' && $nomLettres !== '') {
+            $nom = str_pad($nomNumber, 4, '0', STR_PAD_LEFT) . ' ' . strtoupper($nomLettres);
+        }
+
         return [
-            'nom' => trim((string) ($data->nom ?? '')),
+            'nom' => $nom,
+            'nomNumber' => $nomNumber,
+            'nomLettres' => $nomLettres,
             'categorie' => (string) ($data->categorie ?? ''),
             'marque' => (string) ($data->marque ?? ''),
         ];
@@ -222,9 +262,22 @@ class VehiculeController
      */
     private function validate(array $values): array
     {
-        $errors = ['nom' => '', 'categorie' => '', 'marque' => ''];
+        $errors = ['nom' => '', 'nomNumber' => '', 'nomLettres' => '', 'categorie' => '', 'marque' => ''];
+
+        // Validate nom (combined from nomNumber and nomLettres)
         if ($values['nom'] === '') {
-            $errors['nom'] = 'Le nom du véhicule est obligatoire.';
+            $errors['nom'] = 'L\'immatriculation est obligatoire.';
+            if ($values['nomNumber'] === '') {
+                $errors['nomNumber'] = 'Le numéro (4 chiffres) est obligatoire.';
+            }
+            if ($values['nomLettres'] === '') {
+                $errors['nomLettres'] = 'La série (province) est obligatoire.';
+            }
+        } else {
+            // Validate format: 4 digits + space + 2-3 letters
+            if (!preg_match('/^\d{4} [A-Z]{2,3}$/', $values['nom'])) {
+                $errors['nom'] = 'Format d\'immatriculation invalide (ex: 1234 TAB).';
+            }
         }
 
         $categoryIds = array_column((new CategorieModel(Flight::db()))->getCategories(), 'id');
@@ -251,8 +304,18 @@ class VehiculeController
      */
     private function formValues(array $vehicule): array
     {
+        $nom = (string) $vehicule['nom'];
+        $nomNumber = '';
+        $nomLettres = '';
+        if (preg_match('/^(\d{1,4})\s*([A-Z]{2,3})$/i', $nom, $matches)) {
+            $nomNumber = (int)$matches[1];
+            $nomLettres = strtoupper($matches[2]);
+        }
+
         return [
-            'nom' => (string) $vehicule['nom'],
+            'nom' => $nom,
+            'nomNumber' => (string) $nomNumber,
+            'nomLettres' => $nomLettres,
             'categorie' => (string) $vehicule['categorie_id'],
             'marque' => (string) $vehicule['marque_id'],
         ];

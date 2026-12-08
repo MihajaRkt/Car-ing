@@ -17,30 +17,27 @@ $escape = static function ($value): string {
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="<?= $escape($baseUrl) ?>bootstrap/css/bootstrap.min.css">
-    <title><?= $escape($statusCode) ?> - <?= $escape($title) ?></title>
+    <?php $pageTitle = $statusCode . ' - ' . $title; include __DIR__ . '/../includes/head.php'; ?>
 </head>
 <body class="bg-light">
-    <main class="container min-vh-100 d-flex align-items-center justify-content-center py-5">
+    <?php include __DIR__ . '/../includes/navbar.php'; ?>
+    <main class="container error-page d-flex align-items-center justify-content-center py-5">
         <section class="card shadow-sm text-center w-100">
             <div class="card-body p-5">
-                <p class="display-1 fw-bold text-danger mb-2"><?= $escape($statusCode) ?></p>
+                <p class="display-1 fw-bold text-primary mb-2"><?= $escape($statusCode) ?></p>
                 <h1 class="h3 mb-3"><?= $escape($title) ?></h1>
                 <p class="text-secondary mb-4"><?= $escape($message) ?></p>
                 <div class="d-flex flex-column flex-sm-row justify-content-center gap-2">
-                    <button class="btn btn-primary" type="button" id="goBack">Retour</button>
+                    <a class="btn btn-primary" href="<?= $escape($baseUrl) ?>" id="goBack">Retour</a>
                 </div>
             </div>
         </section>
     </main>
     <script nonce="<?= $escape($nonce) ?>">
-        document.getElementById('goBack').addEventListener('click', function () {
+        document.getElementById('goBack').addEventListener('click', function (event) {
             if (window.history.length > 1) {
+                event.preventDefault();
                 window.history.back();
-            } else {
-                window.location.href = <?= json_encode($baseUrl, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
             }
         });
     </script>

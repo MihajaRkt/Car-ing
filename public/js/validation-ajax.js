@@ -4,6 +4,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const isLoginForm = form.id === "loginForm";
   const statusBox = document.querySelector("#formStatus");
+  form.noValidate = true;
 
   const retryCountdown = document.querySelector("[data-retry-countdown]");
   if (isLoginForm && retryCountdown) {
@@ -13,6 +14,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (Number.isFinite(retryAfter) && retryAfter > 0) {
       const unlockAt = Date.now() + retryAfter * 1000;
+      if (submitButton) submitButton.disabled = true;
 
       const updateCountdown = () => {
         const remaining = Math.max(0, Math.ceil((unlockAt - Date.now()) / 1000));
@@ -123,7 +125,8 @@ document.addEventListener("DOMContentLoaded", () => {
         setStatus("danger", "Veuillez corriger les erreurs.");
       }
     } catch (err) {
-      setStatus("warning", err.message || "Une erreur est survenue.");
+      setStatus("warning", "La validation rapide est indisponible. Le formulaire va être vérifié normalement.");
+      form.submit();
     }
   });
 
@@ -132,7 +135,9 @@ document.addEventListener("DOMContentLoaded", () => {
       try {
         const data = await callValidate();
         applyServerResult(data);
-      } catch (_) { }
+      } catch (err) {
+        setStatus("warning", "La validation rapide est indisponible. L'envoi vérifiera les champs.");
+      }
     });
   });
 });
