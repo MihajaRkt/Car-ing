@@ -131,13 +131,7 @@ class AuthController
             $svc->register($res['values'], (string)$input['password']);
 
             $this->startSession($res['values']['email']);
-            Flight::redirect('/entretiens');
-
-            // Flight::render('auth/register', [
-            //     'values' => ['nom' => '', 'prenom' => '', 'email' => '', 'telephone' => ''],
-            //     'errors' => ['nom' => '', 'prenom' => '', 'email' => '', 'password' => '', 'confirm_password' => '', 'telephone' => ''],
-            //     'success' => true
-            // ]);
+            $this->redirectionByRole($_SESSION['user']);
             return;
         }
 
@@ -189,7 +183,7 @@ class AuthController
         }
 
         $this->startSession($res['values']['email']);
-        Flight::redirect('/entretiens');
+        $this->redirectionByRole($_SESSION['user']);
     }
 
     public function startSession($email)
@@ -208,7 +202,7 @@ class AuthController
 
         $_SESSION['user'] = $u;
         $_SESSION['auth_token'] = bin2hex(random_bytes(32));
-        $_SESSION['auth_expires_at'] = time() + 300;
+        $_SESSION['auth_expires_at'] = time() + 900;
     }
 
     public function logout()
@@ -225,6 +219,24 @@ class AuthController
     {
         if (session_status() !== PHP_SESSION_ACTIVE && !session_start()) {
             throw new RuntimeException('Impossible de démarrer la session.');
+        }
+    }
+
+    private function redirectionByRole(array $user): void
+    {
+        $role = strtolower(trim((string) ($user['role'] ?? '')));
+
+        switch ($role) {
+            case 'gestionnaire':
+                Flight::redirect('/gestionnaire/entretiens');
+                return;
+            case 'client':
+                Flight::redirect('/entretiens');
+                return;
+            case 'admin':
+            case 'visiteur':
+            default:
+                Flight::redirect('/');
         }
     }
 }
