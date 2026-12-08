@@ -1,0 +1,108 @@
+DROP TABLE IF EXISTS role;
+
+CREATE TABLE role (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nom TEXT NOT NULL
+);
+
+DROP TABLE IF EXISTS users;
+
+CREATE TABLE IF NOT EXISTS users (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nom TEXT NOT NULL,
+    prenom TEXT NOT NULL,
+    email TEXT NOT NULL UNIQUE,
+    password_hash TEXT NOT NULL,
+    idrole INTEGER NOT NULL,
+    telephone TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (idrole) REFERENCES role (id)
+);
+
+DROP TABLE IF EXISTS login_attempts;
+
+CREATE TABLE IF NOT EXISTS login_attempts (
+    email TEXT PRIMARY KEY,
+    failed_attempts INTEGER NOT NULL DEFAULT 0,
+    locked_until INTEGER
+);
+
+DROP TABLE IF EXISTS app_settings;
+
+CREATE TABLE IF NOT EXISTS app_settings (
+    setting_key TEXT PRIMARY KEY,
+    setting_value TEXT NOT NULL
+);
+
+DROP TABLE IF EXISTS categorie;
+
+CREATE TABLE categorie (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    libelle TEXT NOT NULL
+);
+
+DROP TABLE IF EXISTS marque;
+
+CREATE TABLE marque (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    libelle TEXT NOT NULL
+);
+
+DROP TABLE IF EXISTS statutEntretien;
+
+CREATE TABLE statutEntretien (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    libelle TEXT NOT NULL
+);
+
+DROP TABLE IF EXISTS typeEntretien;
+
+CREATE TABLE typeEntretien (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    libelle TEXT NOT NULL,
+    description TEXT NOT NULL,
+    temps_estimation TEXT NOT NULL
+);
+
+DROP TABLE IF EXISTS vehicule;
+
+CREATE TABLE vehicule (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nom TEXT NOT NULL,
+    categorie INTEGER,
+    marque INTEGER,
+    id_proprietaire INT NOT NULL,
+    FOREIGN KEY (id_proprietaire) REFERENCES users (id),
+    FOREIGN KEY (categorie) REFERENCES categorie (id),
+    FOREIGN KEY (marque) REFERENCES marque (id)
+);
+
+DROP TABLE IF EXISTS entretienVehicule;
+
+CREATE TABLE entretienVehicule (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    vehicule INTEGER NOT NULL,
+    id_user INT NOT NULL,
+    id_gestionnaire INT,
+    dateEntretien TEXT,
+    typeEntretien INTEGER,
+    statutEntretien INTEGER,
+    FOREIGN KEY (vehicule) REFERENCES vehicule (id),
+    FOREIGN KEY (id_user) REFERENCES users (id),
+    FOREIGN KEY (id_gestionnaire) REFERENCES users (id),
+    FOREIGN KEY (typeEntretien) REFERENCES typeEntretien (id),
+    FOREIGN KEY (statutEntretien) REFERENCES statutEntretien (id)
+);
+
+DROP TABLE IF EXISTS entretienVehiculeHistorique;
+
+CREATE TABLE entretienVehiculeHistorique (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    idvehicule INTEGER NOT NULL,
+    idstatutEntretien INTEGER,
+    dateDebut TEXT,
+    dateFin TEXT,
+    FOREIGN KEY (idvehicule) REFERENCES vehicule (id),
+    FOREIGN KEY (idstatutEntretien) REFERENCES statutEntretien (id)
+);
+
