@@ -1,64 +1,56 @@
 <?php
 
-/** @var array $user */
 /** @var array $values */
 /** @var array $errors */
 
-$values = $values ?? [];
-$errors = $errors ?? ['old_password' => '', 'password' => '', 'confirm_password' => '', '_global' => ''];
+$values = $values ?? ['email' => ''];
+$errors = $errors ?? ['email' => '', '_global' => ''];
 $escape = static function ($value): string {
     return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 };
 $invalidClass = static function (array $fieldErrors, string $field): string {
     return ($fieldErrors[$field] ?? '') !== '' ? 'is-invalid' : '';
 };
-$pageTitle = 'Changer mon mot de passe';
+$pageTitle = 'Mot de passe oublié';
 ?>
 <!DOCTYPE html>
 <html lang="fr">
-
 <head>
     <?php include __DIR__ . '/../includes/head.php'; ?>
 </head>
-
 <body>
     <?php include __DIR__ . '/../includes/navbar.php'; ?>
 
     <main class="container py-4">
-        <header class="mb-4">
-            <h1 class="mb-1">Mot de passe oublie</h1>
-            <p class="text-muted mb-0">Renseignez votre ancien mot de passe et définissez un nouveau mot de passe.</p>
-        </header>
+        <div class="row justify-content-center">
+            <div class="col-12 col-md-6">
+                <div class="card auth-card">
+                    <div class="card-header text-center py-3">
+                        <h4>Mot de passe oublié</h4>
+                        <p class="mb-0">Entrez votre email pour recevoir un lien de réinitialisation.</p>
+                    </div>
+                    <div class="card-body p-4">
 
-        <?php if (!empty($errors['_global'])): ?>
-            <div class="alert alert-danger"><?= $escape($errors['_global']) ?></div>
-        <?php endif; ?>
+                        <?php if (!empty($errors['_global'])): ?>
+                            <div class="alert alert-danger"><?= $escape($errors['_global']) ?></div>
+                        <?php endif; ?>
 
-        <form method="post" action="<?= $escape(rtrim(defined('BASE_URL') ? BASE_URL : '', '/') . '/') ?>auth/reinitialize">
-            <div class="mb-3">
-                <label for="email" class="form-label">Email</label>
-                <input id="email" name="email" type="text" class="form-control <?= $invalidClass($errors, 'email') ?>" autocomplete="current-password" required value="<?= $escape($values['email'] ?? '') ?>">
-                <div class="invalid-feedback" id="oldPasswordError"><?= $escape($errors['email'] ?? '') ?></div>
+                        <form method="post" action="<?= $escape(rtrim(defined('BASE_URL') ? BASE_URL : '', '/') . '/') ?>password-reset/request">
+                            <div class="mb-3">
+                                <label for="email" class="form-label">Email</label>
+                                <input id="email" name="email" type="email" class="form-control <?= $invalidClass($errors, 'email') ?>" value="<?= $escape($values['email'] ?? '') ?>" autocomplete="email" required>
+                                <div class="invalid-feedback" id="emailError"><?= $escape($errors['email'] ?? '') ?></div>
+                            </div>
+
+                            <div class="form-actions mt-4">
+                                <button class="btn btn-primary w-100" type="submit">Envoyer le lien de réinitialisation</button>
+                                <a class="btn btn-outline-secondary w-100 mt-2" href="<?= $escape(rtrim(defined('BASE_URL') ? BASE_URL : '', '/') . '/') ?>login">Retour à la connexion</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
             </div>
-
-            <div class="mb-3">
-                <label for="password" class="form-label">Nouveau mot de passe</label>
-                <input id="password" name="password" type="password" class="form-control <?= $invalidClass($errors, 'password') ?>" autocomplete="new-password" required>
-                <div class="invalid-feedback" id="passwordError"><?= $escape($errors['password'] ?? '') ?></div>
-            </div>
-
-            <div class="mb-3">
-                <label for="confirm_password" class="form-label">Confirmer le nouveau mot de passe</label>
-                <input id="confirm_password" name="confirm_password" type="password" class="form-control <?= $invalidClass($errors, 'confirm_password') ?>" autocomplete="new-password" required>
-                <div class="invalid-feedback" id="confirmPasswordError"><?= $escape($errors['confirm_password'] ?? '') ?></div>
-            </div>
-
-            <div class="form-actions mt-4">
-                <button class="btn btn-primary" type="submit">Reinitaliser le mot de passe</button>
-                <a class="btn btn-outline-secondary" href="<?= $escape(rtrim(defined('BASE_URL') ? BASE_URL : '', '/') . '/') ?>profile">Annuler</a>
-            </div>
-        </form>
+        </div>
     </main>
 </body>
-
 </html>
