@@ -5,6 +5,7 @@ use app\controllers\ApiExampleController;
 use app\controllers\AuthController;
 use app\controllers\EntretienController;
 use app\controllers\InterfaceController;
+use app\controllers\TypeEntretienController;
 use app\controllers\VehiculeController;
 use app\middlewares\RoleMiddleware;
 use app\middlewares\SecurityHeadersMiddleware;
@@ -97,14 +98,19 @@ $router->group('', function (Router $router) use ($app) {
 
 	$router->group('', function (Router $router) {
 		$admin = new AdminController();
+		$typeEntretien = new TypeEntretienController();
 		$router->get('/admin', [$admin, 'dashboard']);
 		$router->get('/admin/users', [$admin, 'users']);
 		$router->post('/admin/users/@id/role', [$admin, 'updateUserRole']);
-		$router->get('/admin/types-entretien', [$admin, 'typeEntretienList']);
-		$router->get('/admin/types-entretien/nouveau', [$admin, 'typeEntretienForm']);
-		$router->post('/admin/types-entretien/creer', [$admin, 'typeEntretienCreate']);
-		$router->get('/admin/types-entretien/@id/supprimer', [$admin, 'typeEntretienDeleteConfirm']);
-		$router->post('/admin/types-entretien/@id/supprimer', [$admin, 'typeEntretienDelete']);
+		$router->get('/admin/types-entretien', [$typeEntretien, 'index']);
+		$router->get('/admin/types-entretien/corbeille', [$typeEntretien, 'trash']);
+		$router->get('/admin/types-entretien/nouveau', [$typeEntretien, 'createForm']);
+		$router->post('/admin/types-entretien/creer', [$typeEntretien, 'create']);
+		$router->get('/admin/types-entretien/@id/supprimer', [$typeEntretien, 'deleteConfirm']);
+		$router->post('/admin/types-entretien/@id/supprimer', [$typeEntretien, 'moveToTrash']);
+		$router->post('/admin/types-entretien/@id/restaurer', [$typeEntretien, 'restore']);
+		$router->get('/admin/types-entretien/@id/suppression-definitive', [$typeEntretien, 'permanentDeleteConfirm']);
+		$router->post('/admin/types-entretien/@id/suppression-definitive', [$typeEntretien, 'permanentDelete']);
 		$router->get('/admin/journal', [$admin, 'journal']);
 	}, [new RoleMiddleware(['admin'])]);
 }, [SecurityHeadersMiddleware::class]);
