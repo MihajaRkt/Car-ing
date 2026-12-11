@@ -1,6 +1,7 @@
 <?php
 $values = $values ?? ['libelle' => '', 'description' => '', 'temps_estimation' => '', 'prix' => ''];
 $errors = $errors ?? [];
+$csrfToken = $csrfToken ?? '';
 $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 ?>
 <!DOCTYPE html>
@@ -25,6 +26,7 @@ $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUO
             <?php endif; ?>
 
             <form action="/admin/types-entretien/creer" method="post">
+                <input type="hidden" name="csrf_token" value="<?= $escape($csrfToken) ?>">
                 <div class="row g-3">
                     <div class="col-12">
                         <label for="libelle" class="form-label">Libellé</label>
