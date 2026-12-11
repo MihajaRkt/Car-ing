@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace app\controllers;
 
 use app\models\AppSettingModel;
+use app\models\AuditLogModel;
 use app\models\CategorieModel;
 use app\models\MarqueModel;
 use app\models\VehiculeModel;
@@ -184,6 +185,9 @@ class VehiculeController
 
         try {
             (new VehiculeModel(Flight::db()))->softDelete((int) $vehicule['id'], $userId);
+            // Log vehicle deletion
+            $auditLog = new AuditLogModel(Flight::db());
+            $auditLog->log($userId, 'VEHICLE_DELETED', 'vehicule', (int) $vehicule['id'], 'Véhicule: ' . ($vehicule['nom'] ?? '') . ' (' . ($vehicule['matricule'] ?? '') . ')');
             Flight::redirect('/vehicules');
         } catch (PDOException $e) {
             $this->renderDeleteConfirmation($vehicule, 'La suppression du véhicule a échoué. Veuillez réessayer.');
