@@ -321,6 +321,14 @@ class EntretienController
 
             $db->commit();
             Flight::redirect('/entretiens');
+        } catch (DomainException $error) {
+            if ($db->inTransaction()) {
+                $db->rollBack();
+            }
+
+            $this->renderForm($values, [
+                'typeEntretien' => $error->getMessage(),
+            ], $selectedVehicle, $userId);
         } catch (Throwable $e) {
             if ($db->inTransaction()) {
                 $db->rollBack();
