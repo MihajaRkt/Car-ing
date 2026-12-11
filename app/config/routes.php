@@ -43,7 +43,8 @@ $router->group('', function (Router $router) use ($app) {
 	$router->post('/auth/reset-password', [$auth, 'processResetPassword']);
 	$router->get('/register', [$auth, 'showRegister']);
 	$router->post('/register', [$auth, 'postRegister']);
-	$router->post('/login', [$auth, 'postLogin']);
+	$router->get('/auth/verify-email', [$auth, 'verifyEmail']);
+	$router->get('/auth/verify-email/resend', [$auth, 'resendVerificationEmail']);
 	$router->post('/api/validate/register', [$auth, 'validateRegisterAjax']);
 	$router->post('/api/validate/login', [$auth, 'validateLoginAjax']);
 	$router->post('/reinitialize', [$auth, 'reinitialiser']);
@@ -55,6 +56,10 @@ $router->group('', function (Router $router) use ($app) {
 		$router->post('/profile/modifier', [$auth, 'editProfile']);
 		$router->get('/profile/password', [$auth, 'changePassword']);
 		$router->post('/profile/password', [$auth, 'changePassword']);
+		$router->get('/profile/email', [$auth, 'changeEmail']);
+		$router->post('/profile/email', [$auth, 'changeEmail']);
+		$router->post('/profile/email/cancel', [$auth, 'cancelEmailChange']);
+		$router->get('/auth/verify-email-change', [$auth, 'verifyEmailChange']);
 	}, [new RoleMiddleware(['client', 'gestionnaire', 'admin'])]);
 
 	$router->group('', function (Router $router) {

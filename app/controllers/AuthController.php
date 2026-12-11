@@ -212,6 +212,110 @@ class AuthController
         ]);
     }
 
+    public function changeEmail()
+    {
+        $this->ensureSessionStarted();
+        $user = $_SESSION['user'] ?? null;
+        if (!is_array($user)) {
+            Flight::redirect('/login');
+            return;
+        }
+
+        $errors = ['email' => '', 'password' => '', '_global' => ''];
+        $values = ['email' => ''];
+
+        $req = Flight::request();
+        if ($req->getMethod() === 'POST') {
+            $newEmail = trim((string)($req->data->email ?? ''));
+            $password = (string)($req->data->password ?? '');
+            $values['email'] = $newEmail;
+
+            $userModel = new UserModel(Flight::db());
+            $dbUser = $userModel->findById((int)$user['id']);
+
+            if (!is_array($dbUser) || !password_verify($password, $dbUser['password_hash'] ?? '')) {
+                $errors['password'] = 'Mot de passe actuel incorrect.';
+            }
+            if ($newEmail === '') {
+                $errors['email'] = "L'email est obligatoire.";
+            } elseif (!filter_var($newEmail, FILTER_VALIDATE_EMAIL)) {
+                $errors['email'] = "L'email n'est pas valide.";
+            } elseif ($userModel->emailExists($newEmail)) {
+                $errors['email'] = "Cet email est déjà utilisé.";
+            } elseif ($newEmail === $user['email']) {
+                $errors['email'] = "C'est déjà votre email actuel.";
+            }
+
+            $ok = true;
+            foreach ($errors as $m) {
+                if ($m !== '') {
+                    $ok = false;
+                    break;
+                }
+            }
+
+            if ($ok) {
+                $token = $userModel->initiateEmailChange((int)$user['id'], $newEmail);
+                $verifyLink = (defined('BASE_URL') ? BASE_URL : '') . "/auth/verify-email-change?token=" . urlencode($token);
+
+                $this->sendEmailChangeConfirmationEmail($newEmail, $verifyLink);
+                error_log("[EMAIL CHANGE] Pour: {$user['email']} -> {$newEmail} | Lien: $verifyLink");
+
+                Flight::redirect('/profile?emailChangeSent=1');
+                return;
+            }
+        }
+
+        Flight::render('profile/email', [
+            'user' => $user,
+            'values' => $values,
+            'errors' => $errors,
+        ]);
+    }
+
+    private function sendEmailChangeConfirmationEmail(string $newEmail, string $verifyLink): void
+    {
+    }
+
+    public function verifyEmailChange()
+    {
+        $token = (string)($_GET['token'] ?? '');
+        $errors = ['token' => '', '_global' => ''];
+
+        if ($token === '') {
+            $errors['token'] = 'Jeton manquant.';
+        } else {
+            $userModel = new UserModel(Flight::db());
+            $userData = $userModel->validateEmailChangeToken($token);
+            if (!$userData) {
+                $errors['token'] = 'Jeton invalide ou expiré.';
+            } else {
+                $userModel->confirmEmailChange((int)$userData['id']);
+                Flight::redirect('/profile?emailChanged=1');
+                return;
+            }
+        }
+
+        Flight::render('auth/verify-email-change', [
+            'errors' => $errors,
+        ]);
+    }
+
+    public function cancelEmailChange()
+    {
+        $this->ensureSessionStarted();
+        $user = $_SESSION['user'] ?? null;
+        if (!is_array($user)) {
+            Flight::redirect('/login');
+            return;
+        }
+
+        $userModel = new UserModel(Flight::db());
+        $userModel->cancelEmailChange((int)$user['id']);
+
+        Flight::redirect('/profile?emailChangeCancelled=1');
+    }
+
     public function showLogin()
     {
         $this->ensureSessionStarted();
@@ -318,10 +422,21 @@ class AuthController
         $res = Validator::validateRegister($input, $repo);
 
         if ($res['ok']) {
-            $svc->register($res['values'], (string)$input['password']);
+            $userId = $svc->register($res['values'], (string)$input['password']);
 
-            $this->startSession($res['values']['email']);
-            $this->redirectionByRole($_SESSION['user']);
+            $token = $repo->createEmailVerificationToken((int)$userId);
+            $verifyLink = (defined('BASE_URL') ? BASE_URL : '') . "/auth/verify-email?token=" . urlencode($token);
+
+            $this->sendVerificationEmail($res['values']['email'], $verifyLink);
+
+            error_log("[EMAIL VERIFICATION] Pour: {$res['values']['email']} | Lien: $verifyLink");
+
+            Flight::render('auth/register', [
+                'values' => $res['values'],
+                'errors' => $res['errors'],
+                'success' => true,
+                'verificationSent' => true,
+            ]);
             return;
         }
 
@@ -330,6 +445,58 @@ class AuthController
             'errors' => $res['errors'],
             'success' => false
         ]);
+    }
+
+    private function sendVerificationEmail(string $email, string $verifyLink): void
+    {
+    }
+
+    public function verifyEmail()
+    {
+        $token = (string)($_GET['token'] ?? '');
+        $errors = ['token' => '', '_global' => ''];
+
+        if ($token === '') {
+            $errors['token'] = 'Jeton manquant.';
+        } else {
+            $userModel = new UserModel(Flight::db());
+            $userData = $userModel->validateEmailVerificationToken($token);
+            if (!$userData) {
+                $errors['token'] = 'Jeton invalide ou expiré.';
+            } else {
+                $userModel->markEmailAsVerified((int)$userData['id']);
+                Flight::redirect('/login?verified=1');
+                return;
+            }
+        }
+
+        Flight::render('auth/verify-email', [
+            'errors' => $errors,
+        ]);
+    }
+
+    public function resendVerificationEmail()
+    {
+        $this->ensureSessionStarted();
+        $user = $_SESSION['user'] ?? null;
+        if (!is_array($user)) {
+            Flight::redirect('/login');
+            return;
+        }
+
+        if (!empty($user['email_verified_at'])) {
+            Flight::redirect('/profile?alreadyVerified=1');
+            return;
+        }
+
+        $userModel = new UserModel(Flight::db());
+        $token = $userModel->resendEmailVerification((int)$user['id']);
+        $verifyLink = (defined('BASE_URL') ? BASE_URL : '') . "/auth/verify-email?token=" . urlencode($token);
+
+        $this->sendVerificationEmail($user['email'], $verifyLink);
+        error_log("[EMAIL VERIFICATION RESEND] Pour: {$user['email']} | Lien: $verifyLink");
+
+        Flight::redirect('/profile?verificationResent=1');
     }
 
     public function postLogin()
@@ -366,6 +533,24 @@ class AuthController
                     ? $login['attempts_remaining']
                     : null,
                 'retryAfter' => $login['locked'] ? $login['retry_after'] : 0,
+                'authExpired' => false,
+                'success' => false
+            ]);
+            return;
+        }
+
+        $userModel = new UserModel(Flight::db());
+        $dbUser = $userModel->findByEmail($res['values']['email']);
+        if (is_array($dbUser) && empty($dbUser['email_verified_at'])) {
+            Flight::render('auth/login', [
+                'values' => $res['values'],
+                'errors' => [
+                    'email' => '',
+                    'password' => '',
+                    '_global' => 'Veuillez vérifier votre adresse email avant de vous connecter. <a href="' . (defined('BASE_URL') ? BASE_URL : '') . '/auth/verify-email/resend">Renvoyer le lien</a>'
+                ],
+                'attemptsRemaining' => null,
+                'retryAfter' => 0,
                 'authExpired' => false,
                 'success' => false
             ]);
