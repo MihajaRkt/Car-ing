@@ -21,20 +21,6 @@ class EntretienModel
 
     private function ensureHistoryTable(): void
     {
-        $this->db->exec(
-            'CREATE TABLE IF NOT EXISTS historiqueStatut (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                identretien INTEGER NOT NULL,
-                idancienstatut INTEGER,
-                idnouveaustatut INTEGER NOT NULL,
-                idutilisateur INTEGER NOT NULL,
-                date TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-                FOREIGN KEY (identretien) REFERENCES entretienVehicule(id),
-                FOREIGN KEY (idancienstatut) REFERENCES statutEntretien(id),
-                FOREIGN KEY (idnouveaustatut) REFERENCES statutEntretien(id),
-                FOREIGN KEY (idutilisateur) REFERENCES users(id)
-            )'
-        );
         $columns = $this->db->query('PRAGMA table_info(entretienVehiculeHistorique)')->fetchAll(PDO::FETCH_COLUMN, 1);
         if ($columns === []) {
             return;
