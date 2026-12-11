@@ -37,6 +37,10 @@ $router->group('', function (Router $router) use ($app) {
 	$router->get('/', [$auth, 'home']);
 	$router->get('/login', [$auth, 'showLogin']);
 	$router->get('/mdp-forgot', [$auth, 'formOubliPassword']);
+	$router->get('/password-reset/request', [$auth, 'requestPasswordReset']);
+	$router->post('/password-reset/request', [$auth, 'requestPasswordReset']);
+	$router->get('/auth/reset-password', [$auth, 'showResetPasswordForm']);
+	$router->post('/auth/reset-password', [$auth, 'processResetPassword']);
 	$router->get('/register', [$auth, 'showRegister']);
 	$router->post('/register', [$auth, 'postRegister']);
 	$router->post('/login', [$auth, 'postLogin']);
