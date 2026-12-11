@@ -250,6 +250,14 @@ class EntretienModel
 
     public function create(int $vehicule, string $dateEntretien, int $typeEntretien, int $userId, int $statutEntretien = 1): int
     {
+        $typeStmt = $this->db->prepare(
+            'SELECT 1 FROM typeEntretien WHERE id = ? AND deleted_at IS NULL'
+        );
+        $typeStmt->execute([$typeEntretien]);
+        if ($typeStmt->fetchColumn() === false) {
+            throw new DomainException("Ce type d'entretien n'est plus disponible.");
+        }
+
         $stmt = $this->db->prepare(
             'INSERT INTO entretienVehicule (vehicule, dateEntretien, typeEntretien, statutEntretien, id_user)
              VALUES (:vehicule, :dateEntretien, :typeEntretien, :statutEntretien, :id_user)'

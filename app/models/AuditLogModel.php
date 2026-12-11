@@ -18,21 +18,26 @@ class AuditLogModel
     public function log(?int $userId, string $action, ?string $entityType = null, ?int $entityId = null, ?string $details = null): void
     {
         try {
-            $stmt = $this->db->prepare(
-                'INSERT INTO AuditLog (user_id, action, entity_type, entity_id, details)
-                 VALUES (:user_id, :action, :entity_type, :entity_id, :details)'
-            );
-            $stmt->execute([
-                ':user_id' => $userId,
-                ':action' => $action,
-                ':entity_type' => $entityType,
-                ':entity_id' => $entityId,
-                ':details' => $details,
-            ]);
+            $this->logRequired($userId, $action, $entityType, $entityId, $details);
         } catch (\Throwable $e) {
             // Silently fail to not break main flow
             error_log('AuditLog failed: ' . $e->getMessage());
         }
+    }
+
+    public function logRequired(?int $userId, string $action, ?string $entityType = null, ?int $entityId = null, ?string $details = null): void
+    {
+        $stmt = $this->db->prepare(
+            'INSERT INTO AuditLog (user_id, action, entity_type, entity_id, details)
+             VALUES (:user_id, :action, :entity_type, :entity_id, :details)'
+        );
+        $stmt->execute([
+            ':user_id' => $userId,
+            ':action' => $action,
+            ':entity_type' => $entityType,
+            ':entity_id' => $entityId,
+            ':details' => $details,
+        ]);
     }
 
     /** @return array<int, array<string, mixed>> */
