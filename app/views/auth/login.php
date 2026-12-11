@@ -28,7 +28,8 @@ $invalidClass = static function (array $fieldErrors, string $field): string {
 <html lang="fr">
 
 <head>
-    <?php $pageTitle = 'Connexion'; include __DIR__ . '/../includes/head.php'; ?>
+    <?php $pageTitle = 'Connexion';
+    include __DIR__ . '/../includes/head.php'; ?>
 </head>
 
 
@@ -86,6 +87,8 @@ $invalidClass = static function (array $fieldErrors, string $field): string {
 
                             <button class="btn btn-primary w-100" type="submit">Se connecter</button>
                         </form>
+
+                        <a href="/mdp-forgot">Mot de passe oubliee ?</a>
 
                         <script nonce="<?= $escape($appCspNonce) ?>" src="<?= $escape($appAssetBaseUrl) ?>js/validation-ajax.js" defer></script>
                     </div>

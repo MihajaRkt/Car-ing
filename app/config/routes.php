@@ -36,11 +36,13 @@ $router->group('', function (Router $router) use ($app) {
 	$auth = new AuthController();
 	$router->get('/', [$auth, 'home']);
 	$router->get('/login', [$auth, 'showLogin']);
+	$router->get('/mdp-forgot', [$auth, 'formOubliPassword']);
 	$router->get('/register', [$auth, 'showRegister']);
 	$router->post('/register', [$auth, 'postRegister']);
 	$router->post('/login', [$auth, 'postLogin']);
 	$router->post('/api/validate/register', [$auth, 'validateRegisterAjax']);
 	$router->post('/api/validate/login', [$auth, 'validateLoginAjax']);
+	$router->post('/reinitialize', [$auth, 'reinitialiser']);
 
 	$router->group('', function (Router $router) use ($auth) {
 		$router->get('/logout', [$auth, 'logout']);
@@ -93,5 +95,4 @@ $router->group('', function (Router $router) use ($app) {
 		$router->get('/admin/types-entretien/@id/supprimer', [$admin, 'typeEntretienDeleteConfirm']);
 		$router->post('/admin/types-entretien/@id/supprimer', [$admin, 'typeEntretienDelete']);
 	}, [new RoleMiddleware(['admin'])]);
-
 }, [SecurityHeadersMiddleware::class]);

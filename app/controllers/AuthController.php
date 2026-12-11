@@ -23,6 +23,76 @@ class AuthController
         ]);
     }
 
+    public function formOubliPassword() {
+        Flight::render('auth/password-forgot');
+    }
+
+    public function changePassword()
+    {
+        $this->ensureSessionStarted();
+        $user = $_SESSION['user'] ?? null;
+        if (!is_array($user)) {
+            Flight::redirect('/login');
+            return;
+        }
+
+        $errors = ['email' => '', 'password' => '', 'confirm_password' => '', '_global' => ''];
+        $values = [];
+
+        $req = Flight::request();
+        if ($req->getMethod() === 'POST') {
+            $oldPassword = (string)($req->data->old_password ?? '');
+            $newPassword = (string)($req->data->password ?? '');
+            $confirmPassword = (string)($req->data->confirm_password ?? '');
+
+            $userModel = new UserModel(Flight::db());
+            $dbUser = $userModel->findById((int)$user['id']);
+
+            if (!is_array($dbUser) || !password_verify($oldPassword, $dbUser['password_hash'] ?? '')) {
+                $errors['old_password'] = 'L\'ancien mot de passe est incorrect.';
+            }
+            if (strlen($newPassword) < 8) {
+                $errors['password'] = 'Le mot de passe doit contenir au moins 8 caractères.';
+            }
+            if (strlen($confirmPassword) < 8) {
+                $errors['confirm_password'] = 'Veuillez confirmer le mot de passe (min 8 caractères).';
+            } elseif ($newPassword !== $confirmPassword) {
+                $errors['confirm_password'] = 'Les mots de passe ne correspondent pas.';
+                if ($errors['password'] === '') {
+                    $errors['password'] = 'Vérifiez le mot de passe et sa confirmation.';
+                }
+            }
+
+            $ok = true;
+            foreach ($errors as $m) {
+                if ($m !== '') {
+                    $ok = false;
+                    break;
+                }
+            }
+
+            if ($ok) {
+                $hash = password_hash($newPassword, PASSWORD_DEFAULT);
+                $userModel->updatePassword((int)$user['id'], $hash);
+
+                Flight::redirect('/profile?passwordChanged=1');
+                return;
+            }
+
+            $values = [
+                'old_password' => $oldPassword,
+                'password' => $newPassword,
+                'confirm_password' => $confirmPassword,
+            ];
+        }
+
+        Flight::render('profile/password', [
+            'user' => $user,
+            'values' => $values,
+            'errors' => $errors,
+        ]);
+    }
+
     public function showLogin()
     {
         $this->ensureSessionStarted();
@@ -300,7 +370,7 @@ class AuthController
         ]);
     }
 
-    public function changePassword()
+    public function reinitialiser()
     {
         $this->ensureSessionStarted();
         $user = $_SESSION['user'] ?? null;
@@ -309,20 +379,20 @@ class AuthController
             return;
         }
 
-        $errors = ['old_password' => '', 'password' => '', 'confirm_password' => '', '_global' => ''];
+        $errors = ['email' => '', 'password' => '', 'confirm_password' => '', '_global' => ''];
         $values = [];
 
         $req = Flight::request();
         if ($req->getMethod() === 'POST') {
-            $oldPassword = (string)($req->data->old_password ?? '');
+            $email = (string)($req->data->email ?? '');
             $newPassword = (string)($req->data->password ?? '');
             $confirmPassword = (string)($req->data->confirm_password ?? '');
 
             $userModel = new UserModel(Flight::db());
-            $dbUser = $userModel->findById((int)$user['id']);
+            $dbUser = $userModel->findByEmail($email);
 
-            if (!is_array($dbUser) || !password_verify($oldPassword, $dbUser['password_hash'] ?? '')) {
-                $errors['old_password'] = 'L\'ancien mot de passe est incorrect.';
+            if (!$dbUser || $dbUser == null) {
+                $errors['email'] = 'L\'email n\'est lie a aucune compte .';
             }
             if (strlen($newPassword) < 8) {
                 $errors['password'] = 'Le mot de passe doit contenir au moins 8 caractères.';
@@ -346,24 +416,25 @@ class AuthController
 
             if ($ok) {
                 $hash = password_hash($newPassword, PASSWORD_DEFAULT);
-                $userModel->updatePassword((int)$user['id'], $hash);
+                $userModel->updatePassword((int)$dbUser['id'], $hash);
 
                 Flight::redirect('/profile?passwordChanged=1');
                 return;
             }
 
             $values = [
-                'old_password' => $oldPassword,
+                'email' => $email,
                 'password' => $newPassword,
                 'confirm_password' => $confirmPassword,
             ];
         }
 
-        Flight::render('profile/password', [
-            'user' => $user,
-            'values' => $values,
-            'errors' => $errors,
-        ]);
+        // Flight::render('auth/password', [
+        //     'user' => $user,
+        //     'values' => $values,
+        //     'errors' => $errors,
+        // ]);
+        Flight::redirect('/auth/login');
     }
 
     private function ensureSessionStarted(): void
