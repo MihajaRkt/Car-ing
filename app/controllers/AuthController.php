@@ -3,6 +3,7 @@
 namespace app\controllers;
 
 use app\models\AppSettingModel;
+use app\models\AuditLogModel;
 use app\models\TypeEntretienModel;
 use app\services\UserService;
 use app\services\Validator;
@@ -520,6 +521,14 @@ class AuthController
         $svc = new UserService(Flight::db());
         $login = $svc->login($res['values']['email'], (string)$input['password']);
         if (!$login['success']) {
+            // Log failed login attempt
+            $auditLog = new AuditLogModel(Flight::db());
+            $email = strtolower(trim($res['values']['email'] ?? ''));
+            $userModel = new UserModel(Flight::db());
+            $existingUser = $userModel->findByEmail($email);
+            $auditUserId = is_array($existingUser) ? (int)$existingUser['id'] : null;
+            $auditLog->log($auditUserId, 'LOGIN_FAILED', 'user', $auditUserId, 'Email: ' . $email . ($login['locked'] ? ' (compte verrouillé)' : ''));
+
             Flight::render('auth/login', [
                 'values' => $res['values'],
                 'errors' => [

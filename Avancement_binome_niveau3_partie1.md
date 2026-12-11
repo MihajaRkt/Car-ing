@@ -38,7 +38,7 @@
 |---|---|---|---|
 | 1 | Mot de passe oublié | À faire | … |
 | 2 | Vérification de l'adresse e-mail | À faire | … |
-| 3 | Journal des actions sensibles | À faire | … |
+| 3 | Journal des actions sensibles | Terminé | 11/12/2026 |
 | 4 | Historique des changements de statut des commandes | Terminé | 11/12/2026 |
 | 5 | Tests de sécurité de la partie 1 | À faire | … |
 | 6 | Jalon de la partie 1 | À faire | … |
@@ -88,21 +88,24 @@
 
 ## Étape 3 : Journal des actions sensibles
 
-| Fonction | Fait | Dat<e | Réalisé par (ETU 1, ETU 2 ou les deux) |
+| Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table `AuditLog` ajoutée au schéma | [ ] | … | … |
-| Connexions échouées enregistrées | [ ] | … | … |
-| Suppressions (logiques et définitives) enregistrées | [ ] | … | … |
-| Changements de rôle enregistrés | [ ] | … | … |
-| Écran `/admin/journal` réservé à l'administrateur | [ ] | … | … |
-| Liste paginée avec filtre par action, utilisateur et date | [ ] | … | … |
-| Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [ ] | … | … |
+| Table `AuditLog` ajoutée au schéma | [x] | 11/12/2026 | ETU 2 |
+| Connexions échouées enregistrées | [x] | 11/12/2026 | ETU 2 |
+| Suppressions (logiques et définitives) enregistrées | [x] | 11/12/2026 | ETU 2 |
+| Changements de rôle enregistrés | [x] | 11/12/2026 | ETU 2 |
+| Écran `/admin/journal` réservé à l'administrateur | [x] | 11/12/2026 | ETU 2 |
+| Liste paginée avec filtre par action, utilisateur et date | [x] | 11/12/2026 | ETU 2 |
+| Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [x] | 11/12/2026 | ETU 2 |
 
 **Liste des actions journalisées et justification de chacune :**
 
 | Action | Raison de la journaliser |
 |---|---|
-| … | … |
+| `Connexion échouée` | Détecter les tentatives d'accès non autorisées |
+| `Véhicule supprimé` | Suivi des suppressions de véhicules |
+| `Rôle changé` | Suivi des modifications de permissions par l'administrateur |
+| `Type d'entretien supprimé` | Traçabilité des suppressions définitives de types d'entretien |
 
 ---
 

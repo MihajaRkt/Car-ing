@@ -104,5 +104,6 @@ $router->group('', function (Router $router) use ($app) {
 		$router->post('/admin/types-entretien/creer', [$admin, 'typeEntretienCreate']);
 		$router->get('/admin/types-entretien/@id/supprimer', [$admin, 'typeEntretienDeleteConfirm']);
 		$router->post('/admin/types-entretien/@id/supprimer', [$admin, 'typeEntretienDelete']);
+		$router->get('/admin/journal', [$admin, 'journal']);
 	}, [new RoleMiddleware(['admin'])]);
 }, [SecurityHeadersMiddleware::class]);
