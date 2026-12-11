@@ -150,3 +150,16 @@ CREATE TABLE historiqueStatut(
     FOREIGN KEY (idnouveaustatut) REFERENCES statutEntretien(id),
     FOREIGN KEY (idutilisateur) REFERENCES users(id)
 );
+
+DROP TABLE IF EXISTS AuditLog;
+
+CREATE TABLE AuditLog (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NULL,
+    action TEXT NOT NULL,
+    entity_type TEXT NULL,
+    entity_id INTEGER NULL,
+    details TEXT NULL,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id)
+);

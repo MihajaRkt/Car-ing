@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace app\controllers;
 
+use app\models\AppSettingModel;
+use app\models\AuditLogModel;
 use app\models\EntretienModel;
 use app\models\StatutEntretienModel;
 use app\models\TypeEntretienModel;
@@ -107,8 +109,23 @@ class AdminController
         $db = Flight::db();
 
         try {
+            // Get current role before update
+            $stmt = $db->prepare('SELECT idrole FROM users WHERE id = :id');
+            $stmt->execute([':id' => $userId]);
+            $currentRoleId = $stmt->fetchColumn();
+
             $stmt = $db->prepare('UPDATE users SET idrole = :role_id WHERE id = :id');
             $stmt->execute([':role_id' => $roleId, ':id' => $userId]);
+
+            // Log role change
+            $adminId = (int) ($_SESSION['user']['id'] ?? 0);
+            $adminId = $adminId > 0 ? $adminId : null;
+            $roleNames = [1 => 'ADMIN', 2 => 'CLIENT', 3 => 'GESTIONNAIRE'];
+            $oldRole = $roleNames[(int)$currentRoleId] ?? 'Inconnu';
+            $newRole = $roleNames[(int)$roleId] ?? 'Inconnu';
+            $auditLog = new AuditLogModel($db);
+            $auditLog->log($adminId, 'ROLE_CHANGED', 'user', $userId, "Rôle modifié de $oldRole vers $newRole");
+
             $_SESSION['admin_message'] = ['type' => 'success', 'text' => 'Rôle mis à jour avec succès.'];
         } catch (PDOException $e) {
             $_SESSION['admin_message'] = ['type' => 'danger', 'text' => 'Erreur lors de la mise à jour du rôle.'];
@@ -237,10 +254,21 @@ class AdminController
         $db = Flight::db();
 
         try {
+            // Get type info before deletion
+            $stmt = $db->prepare('SELECT libelle FROM typeEntretien WHERE id = :id');
+            $stmt->execute([':id' => $typeId]);
+            $typeLibelle = $stmt->fetchColumn();
+
             $stmt = $db->prepare('DELETE FROM typeEntretien WHERE id = :id');
             $stmt->execute([':id' => $typeId]);
 
             if ($stmt->rowCount() > 0) {
+                // Log deletion
+                $adminId = (int) ($_SESSION['user']['id'] ?? 0);
+                $adminId = $adminId > 0 ? $adminId : null;
+                $auditLog = new AuditLogModel($db);
+                $auditLog->log($adminId, 'TYPE_ENTRETIEN_DELETED', 'typeEntretien', $typeId, 'Type supprimé: ' . ($typeLibelle ?: ''));
+
                 $_SESSION['admin_message'] = ['type' => 'success', 'text' => 'Type d\'entretien supprimé avec succès.'];
             } else {
                 $_SESSION['admin_message'] = ['type' => 'danger', 'text' => 'Type d\'entretien introuvable.'];
@@ -250,6 +278,59 @@ class AdminController
         }
 
         Flight::redirect('/admin/types-entretien');
+    }
+
+    public function journal(): void
+    {
+        if (!$this->requireAdmin()) {
+            return;
+        }
+
+        $request = Flight::request();
+        $rawAction = $request->query->action ?? '';
+        $action = is_string($rawAction) ? trim($rawAction) : '';
+        $rawUserId = $request->query->user_id ?? '';
+        $userId = $rawUserId === '' ? null : filter_var($rawUserId, FILTER_VALIDATE_INT);
+        if ($userId === false) {
+            $userId = null;
+        }
+        $rawStartDate = $request->query->date_debut ?? '';
+        $rawEndDate = $request->query->date_fin ?? '';
+
+        $startDate = $this->validDate($rawStartDate);
+        $endDate = $this->validDate($rawEndDate);
+
+        $rawPage = $request->query->page ?? 1;
+        $page = is_scalar($rawPage) ? filter_var($rawPage, FILTER_VALIDATE_INT) : false;
+        $page = $page === false || $page < 1 ? 1 : $page;
+
+        $db = Flight::db();
+        $auditLog = new AuditLogModel($db);
+        $perPage = (new AppSettingModel($db))->getPaginationPageSize();
+        $totalResults = $auditLog->countAll($action !== '' ? $action : null, $userId, $startDate, $endDate);
+        $totalPages = max(1, (int) ceil($totalResults / $perPage));
+        $page = min($page, $totalPages);
+        $liste = $auditLog->getAll($action !== '' ? $action : null, $userId, $startDate, $endDate, $perPage, ($page - 1) * $perPage);
+        $actions = $auditLog->getDistinctActions();
+
+        // Get users for filter dropdown
+        $stmt = $db->query('SELECT id, prenom, nom, email FROM users ORDER BY nom, prenom');
+        $users = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        Flight::render('admin/journal', [
+            'liste' => $liste,
+            'actions' => $actions,
+            'users' => $users,
+            'filters' => [
+                'action' => $action,
+                'user_id' => $userId === null ? '' : (string) $userId,
+                'date_debut' => is_string($rawStartDate) ? $rawStartDate : '',
+                'date_fin' => is_string($rawEndDate) ? $rawEndDate : '',
+            ],
+            'currentPage' => $page,
+            'totalPages' => $totalPages,
+            'totalResults' => $totalResults,
+        ]);
     }
 
     private function validateTypeEntretien(array $values): array
@@ -268,6 +349,16 @@ class AdminController
             $errors['prix'] = 'Le prix doit être un nombre positif.';
         }
         return $errors;
+    }
+
+    private function validDate($value): ?string
+    {
+        if (!is_string($value) || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $value)) {
+            return null;
+        }
+
+        [$year, $month, $day] = array_map('intval', explode('-', $value));
+        return checkdate($month, $day, $year) ? $value : null;
     }
 
     private function requireAdmin(): bool
