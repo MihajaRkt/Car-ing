@@ -542,13 +542,15 @@ class AuthController
         $userModel = new UserModel(Flight::db());
         $dbUser = $userModel->findByEmail($res['values']['email']);
         if (is_array($dbUser) && empty($dbUser['email_verified_at'])) {
+            $resendLink = (defined('BASE_URL') ? BASE_URL : '') . '/auth/verify-email/resend';
             Flight::render('auth/login', [
                 'values' => $res['values'],
                 'errors' => [
                     'email' => '',
                     'password' => '',
-                    '_global' => 'Veuillez vérifier votre adresse email avant de vous connecter. <a href="' . (defined('BASE_URL') ? BASE_URL : '') . '/auth/verify-email/resend">Renvoyer le lien</a>'
+                    '_global' => 'Veuillez vérifier votre adresse email avant de vous connecter.',
                 ],
+                'resendLink' => $resendLink,
                 'attemptsRemaining' => null,
                 'retryAfter' => 0,
                 'authExpired' => false,

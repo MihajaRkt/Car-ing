@@ -46,7 +46,12 @@ $invalidClass = static function (array $fieldErrors, string $field): string {
                     <div class="card-body">
 
                         <?php if (!empty($errors['_global'])): ?>
-                            <div class="alert alert-danger"><?= $escape($errors['_global']) ?></div>
+                            <div class="alert alert-danger">
+                                <?= $escape($errors['_global']) ?>
+                                <?php if (!empty($resendLink)): ?>
+                                    <a class="alert-link ms-2" href="<?= $escape($resendLink) ?>">Renvoyer le lien</a>
+                                <?php endif; ?>
+                            </div>
                         <?php endif; ?>
 
                         <?php if ($retryAfter > 0): ?>
