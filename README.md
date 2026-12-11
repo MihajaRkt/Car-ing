@@ -60,6 +60,17 @@ composer start
 
 Ouvrir ensuite <http://localhost:8000>.
 
+## Corbeille des types d'entretien
+
+Depuis **Administration → Types d'entretien → Corbeille**, un administrateur
+peut restaurer un type ou demander sa suppression définitive. La mise à la
+corbeille masque le type des nouveaux formulaires sans modifier les entretiens
+historiques qui y font référence. Une restauration réactive uniquement le type;
+les entretiens et leur historique restent inchangés. La suppression définitive
+est refusée tant qu'un entretien utilise encore ce type. Les mises à la
+corbeille, restaurations et suppressions définitives sont inscrites au journal
+administrateur.
+
 ## Vérifier les adresses e-mail
 
 1. Créez un compte avec une adresse de test. La page confirme la création et le

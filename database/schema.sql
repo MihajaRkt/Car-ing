@@ -78,7 +78,8 @@ CREATE TABLE typeEntretien (
     libelle TEXT NOT NULL,
     description TEXT NOT NULL,
     temps_estimation TEXT NOT NULL,
-    prix INTEGER NOT NULL DEFAULT 0 CHECK (prix >= 0)
+    prix INTEGER NOT NULL DEFAULT 0 CHECK (prix >= 0),
+    deleted_at INTEGER
 );
 
 DROP TABLE IF EXISTS vehicule;
