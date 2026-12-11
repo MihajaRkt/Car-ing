@@ -27,6 +27,125 @@ class AuthController
         Flight::render('auth/password-forgot');
     }
 
+    public function requestPasswordReset()
+    {
+        $errors = ['email' => '', '_global' => ''];
+        $values = ['email' => ''];
+
+        $req = Flight::request();
+        if ($req->getMethod() === 'POST') {
+            $email = trim((string)($req->data->email ?? ''));
+            $values['email'] = $email;
+
+            if ($email === '') {
+                $errors['email'] = "L'email est obligatoire.";
+            } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                $errors['email'] = "L'email n'est pas valide.";
+            } else {
+                $userModel = new UserModel(Flight::db());
+                $user = $userModel->findByEmail($email);
+                if (is_array($user)) {
+                    $token = $userModel->createPasswordResetToken((int)$user['id']);
+                    $resetLink = (defined('BASE_URL') ? BASE_URL : '') . "/auth/reset-password?token=" . urlencode($token);
+
+                    $this->sendPasswordResetEmail($email, $resetLink);
+
+                    error_log("[PASSWORD RESET] Pour: $email | Lien: $resetLink");
+                }
+            }
+
+            Flight::render('auth/password-forgot-sent', [
+                'email' => $email,
+            ]);
+            return;
+        }
+
+        Flight::render('auth/password-forgot', [
+            'values' => $values,
+            'errors' => $errors,
+        ]);
+    }
+
+    private function sendPasswordResetEmail(string $email, string $resetLink): void
+    {
+    }
+
+    public function showResetPasswordForm()
+    {
+        $token = (string)($_GET['token'] ?? '');
+        $errors = ['token' => '', 'password' => '', 'confirm_password' => '', '_global' => ''];
+
+        if ($token === '') {
+            $errors['token'] = 'Jeton manquant.';
+        } else {
+            $userModel = new UserModel(Flight::db());
+            $tokenData = $userModel->validatePasswordResetToken($token);
+            if (!$tokenData) {
+                $errors['token'] = 'Jeton invalide ou expiré.';
+            }
+        }
+
+        Flight::render('auth/reset-password', [
+            'token' => $token,
+            'errors' => $errors,
+        ]);
+    }
+
+    public function processResetPassword()
+    {
+        $token = (string)($_POST['token'] ?? '');
+        $errors = ['token' => '', 'password' => '', 'confirm_password' => '', '_global' => ''];
+        $values = ['token' => $token];
+
+        $password = (string)($_POST['password'] ?? '');
+        $confirmPassword = (string)($_POST['confirm_password'] ?? '');
+
+        if ($token === '') {
+            $errors['token'] = 'Jeton manquant.';
+        }
+
+        if (strlen($password) < 8) {
+            $errors['password'] = 'Le mot de passe doit contenir au moins 8 caractères.';
+        }
+        if (strlen($confirmPassword) < 8) {
+            $errors['confirm_password'] = 'Veuillez confirmer le mot de passe (min 8 caractères).';
+        } elseif ($password !== $confirmPassword) {
+            $errors['confirm_password'] = 'Les mots de passe ne correspondent pas.';
+            if ($errors['password'] === '') {
+                $errors['password'] = 'Vérifiez le mot de passe et sa confirmation.';
+            }
+        }
+
+        $ok = true;
+        foreach ($errors as $m) {
+            if ($m !== '') {
+                $ok = false;
+                break;
+            }
+        }
+
+        if ($ok) {
+            $userModel = new UserModel(Flight::db());
+            $tokenData = $userModel->validatePasswordResetToken($token);
+
+            if ($tokenData) {
+                $hash = password_hash($password, PASSWORD_DEFAULT);
+                $userModel->updatePassword((int)$tokenData['user_id'], $hash);
+                $userModel->markPasswordResetTokenUsed((int)$tokenData['id']);
+
+                Flight::redirect('/login?reset=1');
+                return;
+            } else {
+                $errors['token'] = 'Jeton invalide ou expiré.';
+            }
+        }
+
+        Flight::render('auth/reset-password', [
+            'token' => $token,
+            'errors' => $errors,
+        ]);
+    }
+
     public function changePassword()
     {
         $this->ensureSessionStarted();

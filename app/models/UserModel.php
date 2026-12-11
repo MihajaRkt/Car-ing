@@ -172,6 +172,52 @@ class UserModel
         ];
     }
 
+    public function createPasswordResetToken(int $userId): string
+    {
+        $token = bin2hex(random_bytes(32));
+        $tokenHash = password_hash($token, PASSWORD_DEFAULT);
+        $expiresAt = time() + 3600;
+
+        $this->pdo->prepare("DELETE FROM password_reset_tokens WHERE user_id = ?")->execute([$userId]);
+
+        $st = $this->pdo->prepare("
+            INSERT INTO password_reset_tokens (user_id, token_hash, expires_at)
+            VALUES (?, ?, ?)
+        ");
+        $st->execute([$userId, $tokenHash, $expiresAt]);
+
+        return $token;
+    }
+
+    public function validatePasswordResetToken(string $token): ?array
+    {
+        $now = time();
+        $st = $this->pdo->prepare("
+            SELECT prt.id, prt.user_id, prt.token_hash, prt.expires_at, prt.used
+            FROM password_reset_tokens prt
+            WHERE prt.expires_at > ? AND prt.used = 0
+        ");
+        $st->execute([$now]);
+        $tokens = $st->fetchAll(PDO::FETCH_ASSOC);
+
+        foreach ($tokens as $row) {
+            if (password_verify($token, $row['token_hash'])) {
+                return $row;
+            }
+        }
+        return null;
+    }
+
+    public function markPasswordResetTokenUsed(int $tokenId): void
+    {
+        $this->pdo->prepare("UPDATE password_reset_tokens SET used = 1 WHERE id = ?")->execute([$tokenId]);
+    }
+
+    public function deletePasswordResetToken(int $userId): void
+    {
+        $this->pdo->prepare("DELETE FROM password_reset_tokens WHERE user_id = ?")->execute([$userId]);
+    }
+
     /** @return array<int, array<string, mixed>> */
     public function getAllWithRoles(): array
     {
