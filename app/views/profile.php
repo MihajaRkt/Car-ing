@@ -5,6 +5,7 @@ $passwordChanged = isset($_GET['passwordChanged']) && $_GET['passwordChanged'] =
 $verificationResent = isset($_GET['verificationResent']) && $_GET['verificationResent'] === '1';
 $alreadyVerified = isset($_GET['alreadyVerified']) && $_GET['alreadyVerified'] === '1';
 $emailChangeSent = isset($_GET['emailChangeSent']) && $_GET['emailChangeSent'] === '1';
+$emailChangeCancelled = isset($_GET['emailChangeCancelled']) && $_GET['emailChangeCancelled'] === '1';
 $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 $pageTitle = 'Mon profil';
 ?>
@@ -32,6 +33,9 @@ $pageTitle = 'Mon profil';
         <?php if ($emailChangeSent): ?>
             <div class="alert alert-success mb-4">Un lien de confirmation a été envoyé à votre nouvelle adresse email.</div>
         <?php endif; ?>
+        <?php if ($emailChangeCancelled): ?>
+            <div class="alert alert-info mb-4">La demande de changement d'adresse a été annulée.</div>
+        <?php endif; ?>
 
         <header class="mb-4">
             <h1 class="mb-1">Mon profil</h1>
@@ -54,7 +58,6 @@ $pageTitle = 'Mon profil';
                         <span class="badge text-bg-success ms-2">Vérifié</span>
                     <?php else: ?>
                         <span class="badge text-bg-warning ms-2">Non vérifié</span>
-                        <a class="btn btn-sm btn-outline-primary ms-2" href="<?= $escape(rtrim(defined('BASE_URL') ? BASE_URL : '', '/') . '/') ?>auth/verify-email/resend">Renvoyer</a>
                     <?php endif; ?>
                     <?php if (!empty($user['new_email'])): ?>
                         <div class="text-muted small mt-1">En attente de confirmation : <?= $escape($user['new_email']) ?></div>

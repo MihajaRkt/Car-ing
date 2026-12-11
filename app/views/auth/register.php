@@ -5,9 +5,11 @@
 /** @var bool $success */
 /** @var string $csrfToken */
 /** @var string $baseUrl */
+/** @var bool $verificationSent */
 $values = $values ?? ['nom' => '', 'prenom' => '', 'email' => '', 'telephone' => ''];
 $errors = $errors ?? ['nom' => '', 'prenom' => '', 'email' => '', 'password' => '', 'confirm_password' => '', 'telephone' => '', '_global' => ''];
 $success = $success ?? false;
+$verificationSent = $verificationSent ?? false;
 $csrfToken = $csrfToken ?? '';
 $baseUrl = $baseUrl ?? (defined('BASE_URL') ? BASE_URL . '/' : '/');
 $escape = static function ($value): string {
@@ -41,7 +43,9 @@ $invalidClass = static function (array $fieldErrors, string $field): string {
                         <?php endif; ?>
 
                         <?php if ($success): ?>
-                            <div class="alert alert-success">Inscription réussie ✅</div>
+                            <div class="alert <?= $verificationSent ? 'alert-success' : 'alert-warning' ?>">
+                                Compte créé. <?= $verificationSent ? 'Consultez votre boîte e-mail pour vérifier votre adresse avant de vous connecter.' : 'Le courriel de vérification n’a pas pu être envoyé. Vous pourrez demander un nouveau lien depuis la page de connexion.' ?>
+                            </div>
                         <?php endif; ?>
 
                         <form id="registerForm" method="post" action="<?= $escape($appBaseUrl) ?>register">

@@ -20,22 +20,36 @@ class UserModel
                 locked_until INTEGER
             )
         ");
+        $this->pdo->exec("
+            CREATE TABLE IF NOT EXISTS email_send_limits (
+                user_id INTEGER NOT NULL,
+                purpose TEXT NOT NULL,
+                last_sent_at INTEGER NOT NULL,
+                PRIMARY KEY (user_id, purpose)
+            )
+        ");
     }
 
     public function emailExists($email)
     {
-        $st = $this->pdo->prepare("SELECT 1 FROM users WHERE email=? LIMIT 1");
-        $st->execute([(string)$email]);
+        $st = $this->pdo->prepare("
+            SELECT 1 FROM users
+            WHERE lower(email) = lower(?) OR lower(new_email) = lower(?)
+            LIMIT 1
+        ");
+        $normalizedEmail = trim((string) $email);
+        $st->execute([$normalizedEmail, $normalizedEmail]);
         return (bool)$st->fetchColumn();
     }
 
     public function findByEmail($email)
     {
         $st = $this->pdo->prepare("
-            SELECT users.id, users.nom, users.prenom, users.email, users.telephone, role.nom AS role
+            SELECT users.id, users.nom, users.prenom, users.email, users.email_verified_at,
+                   users.new_email, users.telephone, role.nom AS role
             FROM users
             LEFT JOIN role ON role.id = users.idrole
-            WHERE users.email = ?
+            WHERE lower(users.email) = lower(?)
             LIMIT 1
         ");
         $st->execute([(string)$email]);
@@ -45,7 +59,8 @@ class UserModel
     public function findById($id)
     {
         $st = $this->pdo->prepare("
-            SELECT users.id, users.nom, users.prenom, users.email, users.telephone, role.nom AS role, users.password_hash
+            SELECT users.id, users.nom, users.prenom, users.email, users.email_verified_at,
+                   users.new_email, users.telephone, role.nom AS role, users.password_hash
             FROM users
             LEFT JOIN role ON role.id = users.idrole
             WHERE users.id = ?
@@ -55,22 +70,24 @@ class UserModel
         return $st->fetch(PDO::FETCH_ASSOC);
     }
 
-    public function updateProfile($id, $nom, $prenom, $telephone, $email)
+    public function updateProfile($id, $nom, $prenom, $telephone)
     {
         $st = $this->pdo->prepare("
             UPDATE users
-            SET nom = ?, prenom = ?, telephone = ?, email = ?
+            SET nom = ?, prenom = ?, telephone = ?
             WHERE id = ?
         ");
-        return $st->execute([(string)$nom, (string)$prenom, (string)$telephone, (string)$email, (int)$id]);
+        return $st->execute([(string)$nom, (string)$prenom, (string)$telephone, (int)$id]);
     }
 
     public function emailExistsExceptId($email, $id)
     {
         $st = $this->pdo->prepare("
-            SELECT 1 FROM users WHERE email = ? AND id != ? LIMIT 1
+            SELECT 1 FROM users
+            WHERE id != ? AND (lower(email) = lower(?) OR lower(new_email) = lower(?))
+            LIMIT 1
         ");
-        $st->execute([(string)$email, (int)$id]);
+        $st->execute([(int)$id, (string)$email, (string)$email]);
         return (bool)$st->fetchColumn();
     }
 
@@ -218,8 +235,12 @@ class UserModel
         $this->pdo->prepare("DELETE FROM password_reset_tokens WHERE user_id = ?")->execute([$userId]);
     }
 
-    public function createEmailVerificationToken(int $userId): string
+    public function createEmailVerificationToken(int $userId): ?string
     {
+        if (!$this->claimEmailSend($userId, 'verification')) {
+            return null;
+        }
+
         $token = bin2hex(random_bytes(32));
         $tokenHash = password_hash($token, PASSWORD_DEFAULT);
         $expiresAt = time() + 86400;
@@ -227,11 +248,11 @@ class UserModel
         $st = $this->pdo->prepare("
             UPDATE users
             SET new_email_token_hash = ?, new_email_token_expires_at = ?
-            WHERE id = ?
+            WHERE id = ? AND email_verified_at IS NULL AND new_email IS NULL
         ");
         $st->execute([$tokenHash, $expiresAt, $userId]);
 
-        return $token;
+        return $st->rowCount() === 1 ? $token : null;
     }
 
     public function validateEmailVerificationToken(string $token): ?array
@@ -241,6 +262,7 @@ class UserModel
             SELECT id, email_verified_at, new_email_token_hash, new_email_token_expires_at
             FROM users
             WHERE new_email_token_expires_at > ? AND new_email_token_hash IS NOT NULL
+              AND email_verified_at IS NULL AND new_email IS NULL
         ");
         $st->execute([$now]);
         $users = $st->fetchAll(PDO::FETCH_ASSOC);
@@ -253,28 +275,67 @@ class UserModel
         return null;
     }
 
-    public function markEmailAsVerified(int $userId): void
+    public function markEmailAsVerified(int $userId): bool
     {
-        $this->pdo->prepare("
+        $stmt = $this->pdo->prepare("
             UPDATE users
             SET email_verified_at = ?, new_email_token_hash = NULL, new_email_token_expires_at = NULL
-            WHERE id = ?
-        ")->execute([time(), $userId]);
+            WHERE id = ? AND email_verified_at IS NULL AND new_email IS NULL
+              AND new_email_token_hash IS NOT NULL AND new_email_token_expires_at > ?
+        ");
+        $now = time();
+        $stmt->execute([$now, $userId, $now]);
+
+        return $stmt->rowCount() === 1;
     }
 
-    public function initiateEmailChange(int $userId, string $newEmail): string
+    public function initiateEmailChange(int $userId, string $newEmail): ?string
     {
+        if (!$this->claimEmailSend($userId, 'email_change')) {
+            return null;
+        }
+
         $token = bin2hex(random_bytes(32));
         $tokenHash = password_hash($token, PASSWORD_DEFAULT);
         $expiresAt = time() + 86400;
 
-        $this->pdo->prepare("
+        $stmt = $this->pdo->prepare("
             UPDATE users
             SET new_email = ?, new_email_token_hash = ?, new_email_token_expires_at = ?
-            WHERE id = ?
-        ")->execute([$newEmail, $tokenHash, $expiresAt, $userId]);
+            WHERE id = ? AND email_verified_at IS NOT NULL
+              AND NOT EXISTS (
+                  SELECT 1 FROM users other
+                  WHERE other.id != users.id
+                    AND (lower(other.email) = lower(?) OR lower(other.new_email) = lower(?))
+              )
+        ");
+        $stmt->execute([$newEmail, $tokenHash, $expiresAt, $userId, $newEmail, $newEmail]);
 
-        return $token;
+        return $stmt->rowCount() === 1 ? $token : null;
+    }
+
+    public function resendEmailChange(int $userId): ?string
+    {
+        if (!$this->claimEmailSend($userId, 'email_change')) {
+            return null;
+        }
+
+        $user = $this->findById($userId);
+        if (!is_array($user) || empty($user['new_email']) || empty($user['email_verified_at'])) {
+            return null;
+        }
+
+        $token = bin2hex(random_bytes(32));
+        $tokenHash = password_hash($token, PASSWORD_DEFAULT);
+        $expiresAt = time() + 86400;
+        $stmt = $this->pdo->prepare("
+            UPDATE users
+            SET new_email_token_hash = ?, new_email_token_expires_at = ?
+            WHERE id = ? AND new_email IS NOT NULL AND email_verified_at IS NOT NULL
+        ");
+        $stmt->execute([$tokenHash, $expiresAt, $userId]);
+
+        return $stmt->rowCount() === 1 ? $token : null;
     }
 
     public function validateEmailChangeToken(string $token): ?array
@@ -296,13 +357,22 @@ class UserModel
         return null;
     }
 
-    public function confirmEmailChange(int $userId): void
+    public function confirmEmailChange(int $userId): bool
     {
-        $this->pdo->prepare("
+        $stmt = $this->pdo->prepare("
             UPDATE users
             SET email = new_email, email_verified_at = ?, new_email = NULL, new_email_token_hash = NULL, new_email_token_expires_at = NULL
-            WHERE id = ?
-        ")->execute([time(), $userId]);
+            WHERE id = ? AND new_email IS NOT NULL AND new_email_token_hash IS NOT NULL
+              AND new_email_token_expires_at > ?
+              AND NOT EXISTS (
+                  SELECT 1 FROM users other
+                  WHERE other.id != users.id AND lower(other.email) = lower(users.new_email)
+              )
+        ");
+        $now = time();
+        $stmt->execute([$now, $userId, $now]);
+
+        return $stmt->rowCount() === 1;
     }
 
     public function cancelEmailChange(int $userId): void
@@ -314,9 +384,24 @@ class UserModel
         ")->execute([$userId]);
     }
 
-    public function resendEmailVerification(int $userId): string
+    public function resendEmailVerification(int $userId): ?string
     {
         return $this->createEmailVerificationToken($userId);
+    }
+
+    private function claimEmailSend(int $userId, string $purpose): bool
+    {
+        $now = time();
+        $stmt = $this->pdo->prepare("
+            INSERT INTO email_send_limits (user_id, purpose, last_sent_at)
+            VALUES (?, ?, ?)
+            ON CONFLICT(user_id, purpose) DO UPDATE
+            SET last_sent_at = excluded.last_sent_at
+            WHERE email_send_limits.last_sent_at <= excluded.last_sent_at - 60
+        ");
+        $stmt->execute([$userId, $purpose, $now]);
+
+        return $stmt->rowCount() === 1;
     }
 
     /** @return array<int, array<string, mixed>> */

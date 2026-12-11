@@ -62,6 +62,15 @@ $app->set('csp_nonce', $nonce);
  *           User Configuration               *
  **********************************************/
 return [
+	'app' => [
+		// Origin used to build absolute links in account emails (no trailing slash or path).
+		'base_url' => getenv('APP_BASE_URL') ?: 'http://localhost:8000',
+	],
+	'mail' => [
+		// Must be an address accepted by the configured local/production mail transport.
+		'from' => getenv('MAIL_FROM') ?: 'no-reply@localhost.localdomain',
+	],
+
 	/**************************************
 	 *         Database Settings          *
 	 **************************************/

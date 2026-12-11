@@ -3,9 +3,11 @@
 /** @var array $user */
 /** @var array $values */
 /** @var array $errors */
+/** @var string $csrfToken */
 
 $values = $values ?? ['email' => ''];
 $errors = $errors ?? ['email' => '', 'password' => '', '_global' => ''];
+$csrfToken = $csrfToken ?? '';
 $escape = static function ($value): string {
     return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 };
@@ -33,6 +35,7 @@ $pageTitle = 'Changer d\'email';
         <?php endif; ?>
 
         <form method="post" action="<?= $escape(rtrim(defined('BASE_URL') ? BASE_URL : '', '/') . '/') ?>profile/email">
+            <input type="hidden" name="csrf_token" value="<?= $escape($csrfToken) ?>">
             <div class="mb-3">
                 <label for="email" class="form-label">Nouvelle adresse email</label>
                 <input id="email" name="email" type="email" class="form-control <?= $invalidClass($errors, 'email') ?>" value="<?= $escape($values['email'] ?? '') ?>" autocomplete="email" required>
@@ -54,7 +57,14 @@ $pageTitle = 'Changer d\'email';
         <?php if (!empty($user['new_email'])): ?>
             <div class="alert alert-info mt-4">
                 <strong>Changement en attente :</strong> Un lien de confirmation a été envoyé à <strong><?= $escape($user['new_email']) ?></strong>.
-                <a class="btn btn-sm btn-outline-secondary ms-2" href="<?= $escape(rtrim(defined('BASE_URL') ? BASE_URL : '', '/') . '/') ?>profile/email/cancel">Annuler le changement</a>
+                <form method="post" action="<?= $escape(rtrim(defined('BASE_URL') ? BASE_URL : '', '/') . '/') ?>profile/email/resend" class="d-inline">
+                    <input type="hidden" name="csrf_token" value="<?= $escape($csrfToken) ?>">
+                    <button class="btn btn-sm btn-outline-primary ms-2" type="submit">Renvoyer le lien</button>
+                </form>
+                <form method="post" action="<?= $escape(rtrim(defined('BASE_URL') ? BASE_URL : '', '/') . '/') ?>profile/email/cancel" class="d-inline">
+                    <input type="hidden" name="csrf_token" value="<?= $escape($csrfToken) ?>">
+                    <button class="btn btn-sm btn-outline-secondary ms-2" type="submit">Annuler le changement</button>
+                </form>
             </div>
         <?php endif; ?>
     </main>

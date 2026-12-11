@@ -45,7 +45,8 @@ $router->group('', function (Router $router) use ($app) {
 	$router->get('/register', [$auth, 'showRegister']);
 	$router->post('/register', [$auth, 'postRegister']);
 	$router->get('/auth/verify-email', [$auth, 'verifyEmail']);
-	$router->get('/auth/verify-email/resend', [$auth, 'resendVerificationEmail']);
+	$router->post('/auth/verify-email/resend', [$auth, 'resendVerificationEmail']);
+	$router->get('/auth/verify-email-change', [$auth, 'verifyEmailChange']);
 	$router->post('/api/validate/register', [$auth, 'validateRegisterAjax']);
 	$router->post('/api/validate/login', [$auth, 'validateLoginAjax']);
 	$router->post('/reinitialize', [$auth, 'reinitialiser']);
@@ -60,7 +61,7 @@ $router->group('', function (Router $router) use ($app) {
 		$router->get('/profile/email', [$auth, 'changeEmail']);
 		$router->post('/profile/email', [$auth, 'changeEmail']);
 		$router->post('/profile/email/cancel', [$auth, 'cancelEmailChange']);
-		$router->get('/auth/verify-email-change', [$auth, 'verifyEmailChange']);
+		$router->post('/profile/email/resend', [$auth, 'resendEmailChange']);
 	}, [new RoleMiddleware(['client', 'gestionnaire', 'admin'])]);
 
 	$router->group('', function (Router $router) {

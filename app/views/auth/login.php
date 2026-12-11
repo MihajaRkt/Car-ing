@@ -14,6 +14,9 @@ $success = $success ?? false;
 $attemptsRemaining = $attemptsRemaining ?? null;
 $retryAfter = max(0, (int) ($retryAfter ?? 0));
 $authExpired = $authExpired ?? false;
+$verificationRequired = $verificationRequired ?? false;
+$verificationResent = $verificationResent ?? false;
+$emailChanged = $emailChanged ?? false;
 $csrfToken = $csrfToken ?? '';
 $baseUrl = $baseUrl ?? (defined('BASE_URL') ? BASE_URL . '/' : '/');
 $escape = static function ($value): string {
@@ -48,10 +51,20 @@ $invalidClass = static function (array $fieldErrors, string $field): string {
                         <?php if (!empty($errors['_global'])): ?>
                             <div class="alert alert-danger">
                                 <?= $escape($errors['_global']) ?>
-                                <?php if (!empty($resendLink)): ?>
-                                    <a class="alert-link ms-2" href="<?= $escape($resendLink) ?>">Renvoyer le lien</a>
-                                <?php endif; ?>
                             </div>
+                        <?php endif; ?>
+
+                        <?php if ($verificationRequired): ?>
+                            <div class="alert alert-warning">Vérifiez votre adresse e-mail avant de vous connecter. Vous pouvez demander un nouveau lien ci-dessous.</div>
+                        <?php endif; ?>
+                        <?php if ($verificationResent): ?>
+                            <div class="alert alert-info">Si cette adresse correspond à un compte non vérifié, un nouveau lien sera envoyé.</div>
+                        <?php endif; ?>
+                        <?php if (!empty($_GET['verified'])): ?>
+                            <div class="alert alert-success">Votre adresse e-mail est vérifiée. Vous pouvez maintenant vous connecter.</div>
+                        <?php endif; ?>
+                        <?php if ($emailChanged): ?>
+                            <div class="alert alert-success">Votre nouvelle adresse e-mail est confirmée. Connectez-vous avec celle-ci.</div>
                         <?php endif; ?>
 
                         <?php if ($retryAfter > 0): ?>
@@ -92,6 +105,15 @@ $invalidClass = static function (array $fieldErrors, string $field): string {
 
                             <button class="btn btn-primary w-100" type="submit">Se connecter</button>
                         </form>
+
+                        <?php if ($verificationRequired): ?>
+                            <form method="post" action="<?= $escape($appBaseUrl) ?>auth/verify-email/resend" class="mt-3">
+                                <input type="hidden" name="csrf_token" value="<?= $escape($csrfToken) ?>">
+                                <label for="resendEmail" class="form-label">Adresse e-mail</label>
+                                <input id="resendEmail" name="email" type="email" class="form-control mb-2" value="<?= $escape($values['email'] ?? '') ?>" autocomplete="email" required>
+                                <button class="btn btn-outline-primary w-100" type="submit">Renvoyer le lien de vérification</button>
+                            </form>
+                        <?php endif; ?>
 
                         <a href="/mdp-forgot">Mot de passe oubliee ?</a>
 

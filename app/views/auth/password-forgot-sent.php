@@ -1,8 +1,5 @@
 <?php
 
-/** @var string $email */
-
-$email = $email ?? '';
 $escape = static function ($value): string {
     return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 };
@@ -28,8 +25,8 @@ $pageTitle = 'Lien de réinitialisation envoyé';
                         <div class="mb-3">
                             <svg class="bi text-success" width="64" height="64"><use xlink:href="#check-circle-fill"/></svg>
                         </div>
-                        <p class="mb-3">Un email a été envoyé à <strong><?= $escape($email) ?></strong> avec les instructions pour réinitialiser votre mot de passe.</p>
-                        <p class="text-muted small mb-4">Le lien expire dans 1 heure. Si vous ne recevez rien, vérifiez vos spams ou réessayez.</p>
+                        <p class="mb-3">Si l'adresse correspond à un compte, nous tenterons d'envoyer un lien de réinitialisation.</p>
+                        <p class="text-muted small mb-4">Le lien expire dans 1 heure. Si vous ne recevez rien, vérifiez vos spams et la configuration du serveur mail.</p>
                         <a class="btn btn-primary" href="<?= $escape(rtrim(defined('BASE_URL') ? BASE_URL : '', '/') . '/') ?>login">Se connecter</a>
                     </div>
                 </div>

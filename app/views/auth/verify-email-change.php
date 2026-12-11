@@ -32,14 +32,14 @@ $pageTitle = 'Confirmation de changement d\'email';
                         <?php if (!empty($errors['token'])): ?>
                             <div class="alert alert-danger"><?= $escape($errors['token']) ?></div>
                             <p class="text-muted">Le lien de confirmation est invalide ou a expiré.</p>
-                            <a class="btn btn-primary" href="<?= $escape(rtrim(defined('BASE_URL') ? BASE_URL : '', '/') . '/') ?>profile">Retour au profil</a>
+                            <a class="btn btn-primary" href="<?= $escape(rtrim(defined('BASE_URL') ? BASE_URL : '', '/') . '/') ?>login">Retour à la connexion</a>
                         <?php else: ?>
                             <div class="mb-3">
                                 <svg class="bi text-success" width="64" height="64"><use xlink:href="#check-circle-fill"/></svg>
                             </div>
                             <h5 class="mb-3">Email modifié avec succès !</h5>
                             <p class="text-muted mb-4">Votre nouvelle adresse email a été confirmée.</p>
-                            <a class="btn btn-primary" href="<?= $escape(rtrim(defined('BASE_URL') ? BASE_URL : '', '/') . '/') ?>profile">Voir mon profil</a>
+                            <a class="btn btn-primary" href="<?= $escape(rtrim(defined('BASE_URL') ? BASE_URL : '', '/') . '/') ?>login">Se connecter</a>
                         <?php endif; ?>
                     </div>
                 </div>
