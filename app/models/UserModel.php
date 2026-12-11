@@ -218,6 +218,107 @@ class UserModel
         $this->pdo->prepare("DELETE FROM password_reset_tokens WHERE user_id = ?")->execute([$userId]);
     }
 
+    public function createEmailVerificationToken(int $userId): string
+    {
+        $token = bin2hex(random_bytes(32));
+        $tokenHash = password_hash($token, PASSWORD_DEFAULT);
+        $expiresAt = time() + 86400;
+
+        $st = $this->pdo->prepare("
+            UPDATE users
+            SET new_email_token_hash = ?, new_email_token_expires_at = ?
+            WHERE id = ?
+        ");
+        $st->execute([$tokenHash, $expiresAt, $userId]);
+
+        return $token;
+    }
+
+    public function validateEmailVerificationToken(string $token): ?array
+    {
+        $now = time();
+        $st = $this->pdo->prepare("
+            SELECT id, email_verified_at, new_email_token_hash, new_email_token_expires_at
+            FROM users
+            WHERE new_email_token_expires_at > ? AND new_email_token_hash IS NOT NULL
+        ");
+        $st->execute([$now]);
+        $users = $st->fetchAll(PDO::FETCH_ASSOC);
+
+        foreach ($users as $row) {
+            if (password_verify($token, $row['new_email_token_hash'])) {
+                return $row;
+            }
+        }
+        return null;
+    }
+
+    public function markEmailAsVerified(int $userId): void
+    {
+        $this->pdo->prepare("
+            UPDATE users
+            SET email_verified_at = ?, new_email_token_hash = NULL, new_email_token_expires_at = NULL
+            WHERE id = ?
+        ")->execute([time(), $userId]);
+    }
+
+    public function initiateEmailChange(int $userId, string $newEmail): string
+    {
+        $token = bin2hex(random_bytes(32));
+        $tokenHash = password_hash($token, PASSWORD_DEFAULT);
+        $expiresAt = time() + 86400;
+
+        $this->pdo->prepare("
+            UPDATE users
+            SET new_email = ?, new_email_token_hash = ?, new_email_token_expires_at = ?
+            WHERE id = ?
+        ")->execute([$newEmail, $tokenHash, $expiresAt, $userId]);
+
+        return $token;
+    }
+
+    public function validateEmailChangeToken(string $token): ?array
+    {
+        $now = time();
+        $st = $this->pdo->prepare("
+            SELECT id, new_email, new_email_token_hash, new_email_token_expires_at
+            FROM users
+            WHERE new_email_token_expires_at > ? AND new_email IS NOT NULL AND new_email_token_hash IS NOT NULL
+        ");
+        $st->execute([$now]);
+        $users = $st->fetchAll(PDO::FETCH_ASSOC);
+
+        foreach ($users as $row) {
+            if (password_verify($token, $row['new_email_token_hash'])) {
+                return $row;
+            }
+        }
+        return null;
+    }
+
+    public function confirmEmailChange(int $userId): void
+    {
+        $this->pdo->prepare("
+            UPDATE users
+            SET email = new_email, email_verified_at = ?, new_email = NULL, new_email_token_hash = NULL, new_email_token_expires_at = NULL
+            WHERE id = ?
+        ")->execute([time(), $userId]);
+    }
+
+    public function cancelEmailChange(int $userId): void
+    {
+        $this->pdo->prepare("
+            UPDATE users
+            SET new_email = NULL, new_email_token_hash = NULL, new_email_token_expires_at = NULL
+            WHERE id = ?
+        ")->execute([$userId]);
+    }
+
+    public function resendEmailVerification(int $userId): string
+    {
+        return $this->createEmailVerificationToken($userId);
+    }
+
     /** @return array<int, array<string, mixed>> */
     public function getAllWithRoles(): array
     {
