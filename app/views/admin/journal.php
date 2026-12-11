@@ -22,6 +22,9 @@ $actionLabels = [
     'ROLE_CHANGED' => 'Changement de rôle',
     'VEHICLE_DELETED' => 'Suppression véhicule (logique)',
     'TYPE_ENTRETIEN_DELETED' => 'Suppression type d\'entretien',
+    'TYPE_ENTRETIEN_TRASHED' => 'Type d\'entretien déplacé dans la corbeille',
+    'TYPE_ENTRETIEN_RESTORED' => 'Type d\'entretien restauré',
+    'TYPE_ENTRETIEN_PERMANENTLY_DELETED' => 'Type d\'entretien supprimé définitivement',
 ];
 ?>
 <!DOCTYPE html>
