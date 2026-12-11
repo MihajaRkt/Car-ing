@@ -1,5 +1,6 @@
 <?php
 $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+$historique = $historique ?? [];
 $statusStyle = static function ($status): string {
     $status = mb_strtolower((string) $status);
     if (strpos($status, 'termin') !== false) {
@@ -32,6 +33,20 @@ $statusStyle = static function ($status): string {
                     <p class="panel-empty__text">Elle a peut-être été supprimée ou l'adresse est incorrecte.</p>
                     <a class="btn btn-primary" href="<?= $escape($appBaseUrl) ?>entretiens">Voir la liste</a>
                 </div>
+            </section>
+
+            <section class="panel" aria-labelledby="status-history-title">
+                <div class="panel-heading"><h2 id="status-history-title" class="panel-title">Historique des statuts</h2></div>
+                <?php if ($historique === []): ?>
+                    <p class="mb-0 text-muted">Aucun changement de statut enregistré.</p>
+                <?php else: ?>
+                    <div class="table-responsive"><table class="table">
+                        <thead><tr><th>Date</th><th>Ancien statut</th><th>Nouveau statut</th><th>Utilisateur</th></tr></thead>
+                        <tbody><?php foreach ($historique as $ligne): ?>
+                            <tr><td><?= $escape($ligne['date_changement'] ?? '—') ?></td><td><?= $escape($ligne['ancien_statut'] ?? '—') ?></td><td><?= $escape($ligne['nouveau_statut'] ?? '—') ?></td><td><?= $escape(trim(($ligne['prenom'] ?? '') . ' ' . ($ligne['nom'] ?? '')) ?: '—') ?></td></tr>
+                        <?php endforeach; ?></tbody>
+                    </table></div>
+                <?php endif; ?>
             </section>
         <?php else: ?>
             <header class="detail-header">

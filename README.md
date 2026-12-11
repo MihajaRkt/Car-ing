@@ -24,11 +24,16 @@ dans `database.sqlite`. Elle est à exécuter depuis la racine du projet :
 sqlite3 -bail database.sqlite <<'SQL'
 PRAGMA foreign_keys = OFF;
 .read database/schema.sql
-PRAGMA foreign_keys = ON;
 .read database/seed.sql
+PRAGMA foreign_keys = ON;
 PRAGMA foreign_key_check;
 SQL
 ```
+
+Cette commande exécute d'abord `schema.sql`, qui supprime puis recrée toutes les
+tables, puis `seed.sql`, qui insère les données de démonstration et l'historique
+initial. Les changements de statut effectués depuis l'application sont ensuite
+insérés dans `entretienVehiculeHistorique` et `historiqueStatut`.
 
 `PRAGMA foreign_key_check` ne doit afficher aucune ligne. Les comptes de
 démonstration utilisent tous le mot de passe `test` :

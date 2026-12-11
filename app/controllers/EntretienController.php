@@ -125,6 +125,7 @@ class EntretienController
         Flight::render('entretien/manager-fiche', [
             'entretien' => $entretien,
             'statuts' => (new StatutEntretienModel($db))->getAll(),
+            'historique' => $entretien === null ? [] : (new EntretienModel($db))->getStatusHistory((int) $entretienId),
             'managerMessage' => $_SESSION['manager_status_message'] ?? null,
         ]);
         unset($_SESSION['manager_status_message']);
@@ -249,8 +250,10 @@ class EntretienController
 
         $e = new EntretienModel(Flight::db());
 
+        $entretien = $e->getEntretienId((int) $id, $userId);
         Flight::render('entretien/fiche', [
-            'entretien' => $e->getEntretienId((int) $id, $userId),
+            'entretien' => $entretien,
+            'historique' => $entretien === null ? [] : $e->getStatusHistory((int) $id),
         ]);
     }
 

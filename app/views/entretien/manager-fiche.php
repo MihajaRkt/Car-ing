@@ -3,6 +3,7 @@ $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUO
 $entretien = $entretien ?? null;
 $statuts = $statuts ?? [];
 $managerMessage = $managerMessage ?? null;
+$historique = $historique ?? [];
 $statusStyle = static function ($status): string {
     $status = mb_strtolower(trim((string) $status));
     if (strpos($status, 'termin') !== false) {
@@ -53,6 +54,18 @@ if (is_array($entretien)) {
                     <p class="panel-empty__text">Elle a peut-être été supprimée ou l'adresse est incorrecte.</p>
                     <a class="btn btn-primary" href="<?= $escape($appBaseUrl) ?>gestionnaire/entretiens">Voir les réservations</a>
                 </div>
+            </section>
+
+            <section class="panel" aria-labelledby="manager-status-history-title">
+                <div class="panel-heading"><h2 id="manager-status-history-title" class="panel-title">Historique des statuts</h2></div>
+                <?php if ($historique === []): ?>
+                    <p class="mb-0 text-muted">Aucun changement de statut enregistré.</p>
+                <?php else: ?>
+                    <div class="table-responsive"><table class="table">
+                        <thead><tr><th>Date</th><th>Ancien statut</th><th>Nouveau statut</th><th>Utilisateur</th></tr></thead>
+                        <tbody><?php foreach ($historique as $ligne): ?><tr><td><?= $escape($ligne['date_changement'] ?? '—') ?></td><td><?= $escape($ligne['ancien_statut'] ?? '—') ?></td><td><?= $escape($ligne['nouveau_statut'] ?? '—') ?></td><td><?= $escape(trim(($ligne['prenom'] ?? '') . ' ' . ($ligne['nom'] ?? '')) ?: '—') ?></td></tr><?php endforeach; ?></tbody>
+                    </table></div>
+                <?php endif; ?>
             </section>
         <?php else: ?>
             <header class="detail-header">

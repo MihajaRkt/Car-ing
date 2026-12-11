@@ -121,3 +121,15 @@ INSERT INTO entretienVehiculeHistorique (id, idvehicule, idstatutEntretien, date
     -- Entretien 10 (véhicule 3) : En attente -> Annulé
     (18, 3, 1, '2026-11-28 10:00:00', '2026-11-28 10:30:00'),
     (19, 3, 4, '2026-11-28 10:30:00', NULL);
+
+-- 11. Historique détaillé des transitions (utilisé par l'application)
+INSERT INTO historiqueStatut (identretien, idancienstatut, idnouveaustatut, idutilisateur, date) VALUES
+    (2, 1, 2, 5, '2026-12-02 11:00:00'),
+    (3, 1, 2, 6, '2026-12-03 08:15:00'),
+    (3, 2, 3, 6, '2026-12-03 12:00:00'),
+    (5, 1, 2, 5, '2026-12-05 10:00:00'),
+    (6, 1, 2, 6, '2026-11-25 08:30:00'),
+    (6, 2, 3, 6, '2026-11-25 11:00:00'),
+    (8, 1, 2, 5, '2026-11-10 09:30:00'),
+    (8, 2, 3, 5, '2026-11-10 13:00:00'),
+    (10, 1, 4, 6, '2026-11-28 10:30:00');

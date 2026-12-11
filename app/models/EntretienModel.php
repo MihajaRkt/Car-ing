@@ -16,6 +16,34 @@ class EntretienModel
         $this->db = $db;
         new TypeEntretienModel($db);
         $this->ensurePaymentTable();
+        $this->ensureHistoryTable();
+    }
+
+    private function ensureHistoryTable(): void
+    {
+        $this->db->exec(
+            'CREATE TABLE IF NOT EXISTS historiqueStatut (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                identretien INTEGER NOT NULL,
+                idancienstatut INTEGER,
+                idnouveaustatut INTEGER NOT NULL,
+                idutilisateur INTEGER NOT NULL,
+                date TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (identretien) REFERENCES entretienVehicule(id),
+                FOREIGN KEY (idancienstatut) REFERENCES statutEntretien(id),
+                FOREIGN KEY (idnouveaustatut) REFERENCES statutEntretien(id),
+                FOREIGN KEY (idutilisateur) REFERENCES users(id)
+            )'
+        );
+        $columns = $this->db->query('PRAGMA table_info(entretienVehiculeHistorique)')->fetchAll(PDO::FETCH_COLUMN, 1);
+        if ($columns === []) {
+            return;
+        }
+        foreach (['identretien', 'idancienstatut', 'idnouveaustatut', 'idutilisateur'] as $column) {
+            if (!in_array($column, $columns, true)) {
+                $this->db->exec('ALTER TABLE entretienVehiculeHistorique ADD COLUMN ' . $column . ' INTEGER');
+            }
+        }
     }
 
     private function ensurePaymentTable(): void
@@ -188,6 +216,25 @@ class EntretienModel
         return $row === false ? null : $row;
     }
 
+    public function getStatusHistory(int $entretienId): array
+    {
+        $stmt = $this->db->prepare(
+            'SELECT h.dateDebut AS date_changement,
+                    old_status.libelle AS ancien_statut,
+                    new_status.libelle AS nouveau_statut,
+                    u.nom, u.prenom
+             FROM entretienVehiculeHistorique h
+             LEFT JOIN statutEntretien old_status ON old_status.id = h.idancienstatut
+             LEFT JOIN statutEntretien new_status ON new_status.id = COALESCE(h.idnouveaustatut, h.idstatutEntretien)
+             LEFT JOIN users u ON u.id = h.idutilisateur
+             WHERE h.identretien = :entretien_id
+             ORDER BY h.dateDebut ASC, h.id ASC'
+        );
+        $stmt->execute([':entretien_id' => $entretienId]);
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
     public function getEntretienForManager(int $id): ?array
     {
         $stmt = $this->db->prepare(
@@ -286,6 +333,31 @@ class EntretienModel
             if ($update->rowCount() !== 1) {
                 throw new DomainException('Le statut a déjà été modifié. Rechargez la liste puis réessayez.');
             }
+
+            $history = $this->db->prepare(
+                'INSERT INTO entretienVehiculeHistorique
+                    (identretien, idvehicule, idancienstatut, idnouveaustatut, idutilisateur, dateDebut)
+                 VALUES (:entretien_id, :vehicule_id, :old_status_id, :new_status_id, :user_id, CURRENT_TIMESTAMP)'
+            );
+            $history->execute([
+                ':entretien_id' => $id,
+                ':vehicule_id' => $entretien['vehicule'],
+                ':old_status_id' => $entretien['statutEntretien'],
+                ':new_status_id' => $targetStatusId,
+                ':user_id' => $managerId,
+            ]);
+
+            $statusHistory = $this->db->prepare(
+                'INSERT INTO historiqueStatut
+                    (identretien, idancienstatut, idnouveaustatut, idutilisateur, date)
+                 VALUES (:entretien_id, :old_status_id, :new_status_id, :user_id, CURRENT_TIMESTAMP)'
+            );
+            $statusHistory->execute([
+                ':entretien_id' => $id,
+                ':old_status_id' => $entretien['statutEntretien'],
+                ':new_status_id' => $targetStatusId,
+                ':user_id' => $managerId,
+            ]);
 
             if ($targetStatus === 'terminé') {
                 $payment = $this->db->prepare(

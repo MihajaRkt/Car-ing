@@ -121,3 +121,16 @@ CREATE TABLE entretienVehiculeHistorique (
     FOREIGN KEY (idstatutEntretien) REFERENCES statutEntretien (id)
 );
 
+DROP TABLE IF EXISTS historiqueStatut;
+CREATE TABLE historiqueStatut(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    identretien INTEGER NOT NULL,
+    idancienstatut INTEGER,
+    idnouveaustatut INTEGER NOT NULL,
+    idutilisateur INTEGER NOT NULL,
+    date TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (identretien) REFERENCES entretienVehicule(id),
+    FOREIGN KEY (idancienstatut) REFERENCES statutEntretien(id),
+    FOREIGN KEY (idnouveaustatut) REFERENCES statutEntretien(id),
+    FOREIGN KEY (idutilisateur) REFERENCES users(id)
+);
