@@ -79,7 +79,7 @@ class EntretienModel
              LEFT JOIN paiement p ON p.id_entretien = ev.id
              WHERE ev.id_user = :user_id' . $searchClause . '
              ORDER BY ev.dateEntretien DESC, ev.id DESC'
-            . ' LIMIT :limit OFFSET :offset'
+                . ' LIMIT :limit OFFSET :offset'
         );
         $stmt->bindValue(':user_id', $userId, PDO::PARAM_INT);
         foreach ($params as $placeholder => $value) {
@@ -143,8 +143,8 @@ class EntretienModel
              LEFT JOIN statutEntretien s ON s.id = ev.statutEntretien
              LEFT JOIN typeEntretien t ON t.id = ev.typeEntretien
              LEFT JOIN paiement p ON p.id_entretien = ev.id'
-             . $where
-             . ' ORDER BY ev.dateEntretien DESC, ev.id DESC LIMIT :limit OFFSET :offset'
+                . $where
+                . ' ORDER BY ev.dateEntretien DESC, ev.id DESC LIMIT :limit OFFSET :offset'
         );
         foreach ($params as $placeholder => $value) {
             $stmt->bindValue(
@@ -171,7 +171,7 @@ class EntretienModel
             'SELECT COUNT(*)
              FROM entretienVehicule ev
              JOIN vehicule v ON v.id = ev.vehicule'
-             . $where
+                . $where
         );
         $stmt->execute($params);
 
@@ -240,6 +240,30 @@ class EntretienModel
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
         return $row === false ? null : $row;
     }
+
+    public function getEntretienIdWithoutCurrentUser(int $id)
+    {
+        $stmt = $this->db->prepare(
+            'SELECT ev.id, ev.dateEntretien, v.nom, c.libelle AS categorie,
+                    m.libelle AS marque, s.libelle AS statut, t.libelle AS type,
+                    t.prix, p.montant AS montant_paye, p.devise AS devise_paiement,
+                    p.statut AS statut_paiement
+             FROM entretienVehicule ev
+             JOIN vehicule v ON v.id = ev.vehicule
+             LEFT JOIN categorie c ON c.id = v.categorie
+             LEFT JOIN marque m ON m.id = v.marque
+             LEFT JOIN statutEntretien s ON s.id = ev.statutEntretien
+             LEFT JOIN typeEntretien t ON t.id = ev.typeEntretien
+             LEFT JOIN paiement p ON p.id_entretien = ev.id
+             WHERE ev.id = :id'
+        );
+        $stmt->execute([
+            ':id' => $id,
+        ]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        return $row === false ? null : $row;
+    }
+
 
     public function getStatusHistory(int $entretienId): array
     {

@@ -257,6 +257,17 @@ class EntretienController
         ]);
     }
 
+    public function findWithoutUser($id)
+    {
+        $e = new EntretienModel(Flight::db());
+
+        $entretien = $e->getEntretienIdWithoutCurrentUser((int) $id);
+        Flight::render('entretien/fiche', [
+            'entretien' => $entretien,
+            'historique' => $entretien === null ? [] : $e->getStatusHistory((int) $id),
+        ]);
+    }
+
     public function create()
     {
         $userId = $this->currentUserId();
@@ -370,8 +381,7 @@ class EntretienController
         array $errors = [],
         ?array $selectedVehicle = null,
         ?int $userId = null
-    ): void
-    {
+    ): void {
         $userId = $userId ?? $this->currentUserId();
         if ($userId === null) {
             Flight::redirect('/');

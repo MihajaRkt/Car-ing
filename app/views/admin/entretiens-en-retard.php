@@ -15,7 +15,8 @@ $pageUrl = static fn(int $page): string => '/admin/entretiens-en-retard?' . http
 <html lang="fr">
 
 <head>
-    <?php $pageTitle = 'Entretiens en retard'; include __DIR__ . '/../includes/head.php'; ?>
+    <?php $pageTitle = 'Entretiens en retard';
+    include __DIR__ . '/../includes/head.php'; ?>
 </head>
 
 <body>
@@ -55,6 +56,7 @@ $pageUrl = static fn(int $page): string => '/admin/entretiens-en-retard?' . http
                                 <th scope="col">Type</th>
                                 <th scope="col">Date prévue</th>
                                 <th scope="col">Statut</th>
+                                <th scope="col"><span class="visually-hidden">Action</span></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -66,6 +68,7 @@ $pageUrl = static fn(int $page): string => '/admin/entretiens-en-retard?' . http
                                     <td><?= $escape($entretien['type'] ?? 'Non défini') ?></td>
                                     <td><?= $escape($entretien['dateEntretien'] ?? 'Non définie') ?></td>
                                     <td><span class="status-pill <?= $statusStyle($entretien['statut']) ?>"><?= $escape($entretien['statut']) ?></span></td>
+                                    <td class="cell-actions"><a class="btn btn-sm btn-outline-primary" href="<?= $escape($appBaseUrl) ?>entretiensAdmin/<?= (int) $entretien['id'] ?>">Détail</a></td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>
