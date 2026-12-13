@@ -100,6 +100,7 @@ $router->group('', function (Router $router) use ($app) {
 		$admin = new AdminController();
 		$typeEntretien = new TypeEntretienController();
 		$router->get('/admin', [$admin, 'dashboard']);
+		$router->get('/admin/entretiens-en-retard', [$admin, 'overdueEntretiens']);
 		$router->get('/admin/users', [$admin, 'users']);
 		$router->post('/admin/users/@id/role', [$admin, 'updateUserRole']);
 		$router->get('/admin/types-entretien', [$typeEntretien, 'index']);
