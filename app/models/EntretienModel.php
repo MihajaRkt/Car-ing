@@ -178,6 +178,45 @@ class EntretienModel
         return (int) $stmt->fetchColumn();
     }
 
+    public function countOverdueForAdmin(): int
+    {
+        $stmt = $this->db->query(
+            "SELECT COUNT(*)
+             FROM entretienVehicule ev
+             JOIN statutEntretien s ON s.id = ev.statutEntretien
+             WHERE ev.dateEntretien < date('now')
+               AND lower(trim(s.libelle)) IN ('en attente', 'en cours')"
+        );
+
+        return (int) $stmt->fetchColumn();
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    public function getOverdueForAdmin(int $limit, int $offset): array
+    {
+        $stmt = $this->db->prepare(
+            "SELECT ev.id, ev.dateEntretien, v.nom,
+                    s.libelle AS statut, t.libelle AS type,
+                    client.nom AS client_nom, client.prenom AS client_prenom
+             FROM entretienVehicule ev
+             JOIN vehicule v ON v.id = ev.vehicule
+             JOIN statutEntretien s ON s.id = ev.statutEntretien
+             LEFT JOIN typeEntretien t ON t.id = ev.typeEntretien
+             LEFT JOIN users client ON client.id = ev.id_user
+             WHERE ev.dateEntretien < date('now')
+               AND lower(trim(s.libelle)) IN ('en attente', 'en cours')
+             ORDER BY ev.dateEntretien ASC, ev.id ASC
+             LIMIT :limit OFFSET :offset"
+        );
+        $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+        $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
+        $stmt->execute();
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
     public function getEntretienId(int $id, int $userId)
     {
         $stmt = $this->db->prepare(
