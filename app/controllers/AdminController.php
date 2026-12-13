@@ -61,6 +61,7 @@ class AdminController
         $completedEntretiens = (int) $stmt->fetchColumn();
 
         $statuts = (new StatutEntretienModel($db))->getAll();
+        $overdueEntretiens = (new EntretienModel($db))->countOverdueForAdmin();
 
         Flight::render('admin/dashboard', [
             'totalRevenue' => $totalRevenue,
@@ -68,7 +69,34 @@ class AdminController
             'totalVehicles' => $totalVehicles,
             'totalEntretiens' => $totalEntretiens,
             'completedEntretiens' => $completedEntretiens,
+            'overdueEntretiens' => $overdueEntretiens,
             'statuts' => $statuts,
+        ]);
+    }
+
+    public function overdueEntretiens(): void
+    {
+        if (!$this->requireAdmin()) {
+            return;
+        }
+
+        $request = Flight::request();
+        $rawPage = $request->query->page ?? 1;
+        $page = is_scalar($rawPage) ? filter_var($rawPage, FILTER_VALIDATE_INT) : false;
+        $page = $page === false || $page < 1 ? 1 : $page;
+
+        $db = Flight::db();
+        $entretiens = new EntretienModel($db);
+        $perPage = (new AppSettingModel($db))->getPaginationPageSize();
+        $totalResults = $entretiens->countOverdueForAdmin();
+        $totalPages = max(1, (int) ceil($totalResults / $perPage));
+        $page = min($page, $totalPages);
+
+        Flight::render('admin/entretiens-en-retard', [
+            'liste' => $entretiens->getOverdueForAdmin($perPage, ($page - 1) * $perPage),
+            'currentPage' => $page,
+            'totalPages' => $totalPages,
+            'totalResults' => $totalResults,
         ]);
     }
 
