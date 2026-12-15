@@ -74,7 +74,7 @@ class CommandeModel
     {
         // TODO : DELETE
         $pdo = Flight::db();
-        $st = $pdo->prepare("DELETE FROM commandes where id = ?");
+        $st = $pdo->prepare("DELETE FROM commande where id = ?");
         if ($st === false) {
             return false;
         }
