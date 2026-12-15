@@ -41,11 +41,9 @@ class CommandeControllerV1
             return;
         }
 
-        $rawBody = file_get_contents('php://input');
-        $data = json_decode($rawBody ?: '', true);
-
-        if (!is_array($data) || json_last_error() !== JSON_ERROR_NONE) {
-            Reponse::erreur("JSON invalide", 400);
+        $data = json_decode(Flight::request()->getBody(), true);
+        if (!is_array($data)) {
+            Reponse::erreur('Corps JSON invalide', 400);
             return;
         }
 
@@ -92,5 +90,3 @@ class CommandeControllerV1
         Flight::json($response, 201);
     }
 }
-
-
