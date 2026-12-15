@@ -1,0 +1,3 @@
+curl -i -X POST http://localhost:8000/api/v1/commandes \
+  -H "Content-Type: application/json" \
+  -d '{"client_id":1,"montant":15000,"statut":"en_attente","date_cmd":"2026-12-15","date_livraison_prevue":"2026-12-18","notes":"5"}'

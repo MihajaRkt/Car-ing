@@ -66,6 +66,32 @@ class CommandeControllerV1
 
         Reponse::ok("Commande supprimee", 204);
     }
+
+    public static function creer(): void
+    {
+        $data = Flight::request()->data->getData();
+
+        if (empty($data['client_id'])) {
+            Reponse::erreur("client_id est obligatoire", 400);
+            return;
+        }
+
+        $id = CommandeModel::creer($data);
+        if (!$id) {
+            Reponse::erreur("Commande non cree", 400);
+            return;
+        }
+
+        $commande = CommandeModel::trouver((int) $id);
+
+        $response = [
+            "success" => "Commande cree",
+            "commande" => $commande,
+        ];
+
+        Flight::response()->header('Location', '/api/v1/commandes/' . $id);
+        Flight::json($response, 201);
+    }
 }
 
 
