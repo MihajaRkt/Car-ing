@@ -25,8 +25,14 @@ class CommandeModel
       INSERT INTO commande(client_id, montant_total, statut, date_cmd, date_livraison_prevue, notes)
       VALUES(?,?,?,?,?,?)
     ");
-        $st->execute([$data['client_id'], $data['montant_total'], $data['statut'], $data['date_cmd'],
-        $data['date_livraison_prevue'], $data['notes']]);
+        $st->execute([
+            $data['client_id'],
+            $data['montant_total'],
+            $data['statut'],
+            $data['date_cmd'],
+            $data['date_livraison_prevue'],
+            $data['notes']
+        ]);
         return $pdo->lastInsertId();
     }
 
@@ -38,5 +44,11 @@ class CommandeModel
     public static function supprimer(int $id): bool
     {
         // TODO : DELETE
+        $pdo = Flight::db();
+        $st = $pdo->prepare("DELETE FROM commandes where id = ?");
+        $val = ($st != null) ? true : false;
+        $st->execute([(string) $id]);
+
+        return $val;
     }
 }
