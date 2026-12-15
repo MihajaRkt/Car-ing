@@ -1,6 +1,8 @@
 <?php
 
 namespace app\api\v1;
+
+use app\api\Reponse;
 use app\models\CommandeModel;
 use Flight;
 
@@ -14,7 +16,18 @@ class CommandeControllerV1
 
     public static function lire(int $id): void
     {
-        // TODO : trouver la commande, répondre 200 avec l'objet
-        //        ou 404 si elle n'existe pas (voir partie 3)
+        $commande = CommandeModel::trouver($id);
+
+        if ($commande === null) {
+            Reponse::erreur("Commande inexistante", 404);
+            return;
+        }
+
+        $response = [
+            "success" => "Commande trouvee",
+            "commande" => $commande,
+        ];
+
+        Flight::json($response, 200);
     }
 }
