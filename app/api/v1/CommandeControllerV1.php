@@ -12,6 +12,7 @@ class CommandeControllerV1
     public static function lister(): void
     {
         $liste = CommandeModel::lister();
+        $liste = array_map([CommandePresenterV1::class, 'presenter'], $liste);
         Flight::json($liste);
     }
 
