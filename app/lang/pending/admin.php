@@ -15,7 +15,6 @@ return [
     'liste_utilisateurs' => ['Liste des utilisateurs', 'User list'],
 
     // Journal des actions
-    'connexion_reussie' => ['Connexion réussie', 'Successful login'],
     'tracabilite_actions_critiques' => ['Traçabilité des actions critiques du système.', 'Traceability of critical system actions.'],
     'reinitialiser_filtres' => ['Réinitialiser les filtres', 'Reset filters'],
     'aucune_action_filtres' => ['Aucune action ne correspond aux filtres sélectionnés.', 'No actions match the selected filters.'],

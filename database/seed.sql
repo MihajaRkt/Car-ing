@@ -143,3 +143,72 @@ INSERT INTO historiqueStatut (identretien, idancienstatut, idnouveaustatut, idut
     (8, 1, 2, 5, '2026-11-10 09:30:00'),
     (8, 2, 3, 5, '2026-11-10 13:00:00'),
     (10, 1, 4, 6, '2026-11-28 10:30:00');
+
+-- 12. Catégories de pièces auto
+INSERT INTO categorie_piece (id, libelle) VALUES
+    (1, 'Filtres'),
+    (2, 'Freinage'),
+    (3, 'Suspension'),
+    (4, 'Moteur'),
+    (5, 'Électricité'),
+    (6, 'Carrosserie'),
+    (7, 'Pneumatiques'),
+    (8, 'Échappement');
+
+-- 13. Pièces auto (catalogue)
+INSERT INTO piece (id, reference, libelle, description, categorie_id, prix_unitaire, marque, compatible_vehicules) VALUES
+    (1, 'FIL-001', 'Filtre à huile', 'Filtre à huile standard pour moteurs essence/diesel', 1, 15000, 'Bosch', '["Toyota Corolla", "Honda Civic", "Renault Clio"]'),
+    (2, 'FIL-002', 'Filtre à air', 'Filtre à air haute performance', 1, 22000, 'Mann-Filter', '["Toyota Corolla", "Honda Civic", "Peugeot 208"]'),
+    (3, 'FIL-003', 'Filtre à carburant', 'Filtre à carburant diesel', 1, 18000, 'Bosch', '["Renault Clio", "Peugeot 208", "Dacia Sandero"]'),
+    (4, 'FRE-001', 'Plaquettes de frein avant', 'Plaquettes de frein avant céramique', 2, 45000, 'Brembo', '["Toyota Corolla", "Honda Civic"]'),
+    (5, 'FRE-002', 'Plaquettes de frein arrière', 'Plaquettes de frein arrière organique', 2, 38000, 'Brembo', '["Toyota Corolla", "Honda Civic"]'),
+    (6, 'FRE-003', 'Disque de frein avant', 'Disque de frein avant ventilé', 2, 85000, 'Bosch', '["Renault Clio", "Peugeot 208"]'),
+    (7, 'SUS-001', 'Amortisseur avant', 'Amortisseur avant à gaz', 3, 120000, 'Monroe', '["Toyota Corolla", "Honda Civic"]'),
+    (8, 'SUS-002', 'Rotule de direction', 'Rotule de direction renforcée', 3, 35000, 'Lemförder', '["Renault Clio", "Peugeot 208", "Dacia Sandero"]'),
+    (9, 'MOT-001', 'Bougie d''allumage', 'Bougie d''allumage iridium', 4, 12000, 'NGK', '["Toyota Corolla", "Honda Civic", "Renault Clio"]'),
+    (10, 'MOT-002', 'Courroie de distribution', 'Kit courroie de distribution avec galet', 4, 180000, 'Gates', '["Toyota Corolla", "Honda Civic"]'),
+    (11, 'ELE-001', 'Batterie 60Ah', 'Batterie plomb-acide 60Ah', 5, 180000, 'Varta', '["Toyota Corolla", "Honda Civic", "Renault Clio", "Peugeot 208"]'),
+    (12, 'ELE-002', 'Alternateur 90A', 'Alternateur 90 ampères', 5, 350000, 'Valeo', '["Toyota Corolla", "Honda Civic"]'),
+    (13, 'CAR-001', 'Rétroviseur gauche', 'Rétroviseur gauche électrique dégivrant', 6, 95000, 'Valeo', '["Renault Clio", "Peugeot 208"]'),
+    (14, 'CAR-002', 'Pare-chocs avant', 'Pare-chocs avant non peint', 6, 280000, 'Depo', '["Toyota Corolla"]'),
+    (15, 'PNE-001', 'Pneu 195/65 R15', 'Pneu toutes saisons 195/65 R15', 7, 85000, 'Michelin', '["Toyota Corolla", "Honda Civic", "Renault Clio"]'),
+    (16, 'ECH-001', 'Silencieux arrière', 'Silencieux arrière inox', 8, 150000, 'Walker', '["Peugeot 208", "Dacia Sandero"]');
+
+-- 14. Stock des pièces
+INSERT INTO stock (piece_id, quantite, seuil_alerte, emplacement) VALUES
+    (1, 50, 10, 'A1-01'),
+    (2, 30, 8, 'A1-02'),
+    (3, 25, 5, 'A1-03'),
+    (4, 20, 5, 'B2-01'),
+    (5, 15, 5, 'B2-02'),
+    (6, 10, 3, 'B2-03'),
+    (7, 8, 2, 'C3-01'),
+    (8, 12, 3, 'C3-02'),
+    (9, 100, 20, 'A1-04'),
+    (10, 5, 2, 'D4-01'),
+    (11, 30, 5, 'E5-01'),
+    (12, 3, 1, 'D4-02'),
+    (13, 7, 2, 'F6-01'),
+    (14, 2, 1, 'F6-02'),
+    (15, 40, 10, 'G7-01'),
+    (16, 6, 2, 'H8-01');
+
+-- 15. Commandes d'exemple
+INSERT INTO commande (id, client_id, montant_total, statut, date_cmd, date_livraison_prevue, notes) VALUES
+    (1, 2, 128000, 'livree', '2026-11-15', '2026-11-20', 'Livraison à domicile'),
+    (2, 3, 85000, 'expediee', '2026-11-28', '2026-12-05', ''),
+    (3, 4, 270000, 'en_preparation', '2026-12-01', '2026-12-10', 'Urgent'),
+    (4, 2, 180000, 'en_attente', '2026-12-05', NULL, ''),
+    (5, 5, 350000, 'confirmee', '2026-12-03', '2026-12-12', 'Paiement à la livraison');
+
+-- 16. Lignes de commande
+INSERT INTO ligne_commande (commande_id, piece_id, quantite, prix_unitaire) VALUES
+    (1, 1, 2, 15000),   -- 2x Filtre à huile
+    (1, 2, 1, 22000),   -- 1x Filtre à air
+    (1, 9, 4, 12000),   -- 4x Bougie d'allumage
+    (2, 15, 1, 85000),  -- 1x Pneu
+    (3, 4, 2, 45000),   -- 2x Plaquettes frein avant
+    (3, 5, 2, 38000),   -- 2x Plaquettes frein arrière
+    (3, 6, 1, 85000),   -- 1x Disque frein avant
+    (4, 11, 1, 180000), -- 1x Batterie (mais montant 45000? correction nécessaire)
+    (5, 12, 1, 350000); -- 1x Alternateur

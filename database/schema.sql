@@ -176,3 +176,63 @@ CREATE TABLE UserPreference (
     updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
 );
+
+-- Tables pour les pièces auto et commandes
+DROP TABLE IF EXISTS categorie_piece;
+
+CREATE TABLE categorie_piece (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    libelle TEXT NOT NULL
+);
+
+DROP TABLE IF EXISTS piece;
+
+CREATE TABLE piece (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    reference TEXT NOT NULL UNIQUE,
+    libelle TEXT NOT NULL,
+    description TEXT,
+    categorie_id INTEGER,
+    prix_unitaire INTEGER NOT NULL DEFAULT 0 CHECK (prix_unitaire >= 0), -- en Ariary
+    marque TEXT,
+    compatible_vehicules TEXT, -- JSON ou liste de modèles compatibles
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (categorie_id) REFERENCES categorie_piece (id)
+);
+
+DROP TABLE IF EXISTS stock;
+
+CREATE TABLE stock (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    piece_id INTEGER NOT NULL UNIQUE,
+    quantite INTEGER NOT NULL DEFAULT 0 CHECK (quantite >= 0),
+    seuil_alerte INTEGER NOT NULL DEFAULT 5,
+    emplacement TEXT,
+    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (piece_id) REFERENCES piece (id) ON DELETE CASCADE
+);
+
+DROP TABLE IF EXISTS commande;
+
+CREATE TABLE commande (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    client_id INTEGER NOT NULL,
+    montant_total INTEGER NOT NULL DEFAULT 0 CHECK (montant_total >= 0), -- en Ariary
+    statut TEXT NOT NULL DEFAULT 'en_attente' CHECK (statut IN ('en_attente', 'confirmee', 'en_preparation', 'expediee', 'livree', 'annulee')),
+    date_cmd TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    date_livraison_prevue TEXT,
+    notes TEXT,
+    FOREIGN KEY (client_id) REFERENCES users (id)
+);
+
+DROP TABLE IF EXISTS ligne_commande;
+
+CREATE TABLE ligne_commande (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    commande_id INTEGER NOT NULL,
+    piece_id INTEGER NOT NULL,
+    quantite INTEGER NOT NULL CHECK (quantite > 0),
+    prix_unitaire INTEGER NOT NULL CHECK (prix_unitaire >= 0), -- prix au moment de la commande
+    FOREIGN KEY (commande_id) REFERENCES commande (id) ON DELETE CASCADE,
+    FOREIGN KEY (piece_id) REFERENCES piece (id)
+);

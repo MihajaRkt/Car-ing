@@ -7,7 +7,7 @@ return [
     'confirmer_nouveau_mot_de_passe' => ['Confirmer le nouveau mot de passe', 'Confirm new password'],
     'confirmation' => ['Confirmation', 'Confirmation'],
     'connectez_vous' => ['Connectez-vous', 'Sign in'],
-    'connexion_reussie' => ['Connexion réussie ✅', 'Login successful ✅'],
+    'connexion_reussie' => ['Connexion réussie', 'Successful login'],
     'creer_mon_compte' => ['Créer mon compte', 'Create my account'],
     'definissez_nouveau_mot_de_passe' => ['Définissez votre nouveau mot de passe.', 'Set your new password.'],
     'email_envoye_a' => ['Un email a été envoyé à', 'An email has been sent to'],

@@ -30,8 +30,6 @@ return [
     'vehicule_non_disponible_compte' => ['Ce véhicule n\'est pas disponible pour votre compte.', 'This vehicle is not available for your account.'],
     'retour_mes_vehicules' => ['Retour à mes véhicules', 'Back to my vehicles'],
     'matricule_du_vehicule' => ['Matricule du véhicule', 'Vehicle registration'],
-    'choisir_une_marque' => ['Choisir une marque', 'Choose a brand'],
-    'choisir_une_categorie' => ['Choisir une catégorie', 'Choose a category'],
     'entretien' => ['Entretien', 'Maintenance'],
     'date_entretien' => ['Date d\'entretien', 'Maintenance date'],
     'type_entretien' => ['Type d\'entretien', 'Maintenance type'],
@@ -59,7 +57,6 @@ return [
     'lede_reservations' => ['Consultez les demandes et faites progresser les entretiens étape par étape.', 'Review the requests and move the maintenance forward step by step.'],
     'rechercher_un_vehicule' => ['Rechercher un véhicule', 'Search for a vehicle'],
     'aucune_reservation_filtres' => ['Aucune réservation ne correspond aux filtres sélectionnés.', 'No reservation matches the selected filters.'],
-    'fiche' => ['Fiche', 'Record'],
     'pagination_reservations' => ['Pagination des réservations', 'Reservation pagination'],
 
     // manager-fiche.php
