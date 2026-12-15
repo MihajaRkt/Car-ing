@@ -57,6 +57,7 @@ $router->group('', function (Router $router) use ($app) {
 		$router->get('/profile', [$auth, 'profile']);
 		$router->get('/profile/modifier', [$auth, 'editProfile']);
 		$router->post('/profile/modifier', [$auth, 'editProfile']);
+		$router->post('/profile/language', [$auth, 'changeLanguage']);
 		$router->get('/profile/password', [$auth, 'changePassword']);
 		$router->post('/profile/password', [$auth, 'changePassword']);
 		$router->get('/profile/email', [$auth, 'changeEmail']);
@@ -114,5 +115,8 @@ $router->group('', function (Router $router) use ($app) {
 		$router->get('/admin/types-entretien/@id/suppression-definitive', [$typeEntretien, 'permanentDeleteConfirm']);
 		$router->post('/admin/types-entretien/@id/suppression-definitive', [$typeEntretien, 'permanentDelete']);
 		$router->get('/admin/journal', [$admin, 'journal']);
+		$router->get('/admin/corbeille', [$admin, 'corbeille']);
+		$router->post('/admin/corbeille/@id/restaurer', [$admin, 'corbeilleRestaurer']);
+		$router->post('/admin/corbeille/@id/supprimer-definitif', [$admin, 'corbeilleSupprimerDefinitif']);
 	}, [new RoleMiddleware(['admin'])]);
 }, [SecurityHeadersMiddleware::class]);

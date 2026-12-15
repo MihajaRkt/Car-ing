@@ -5,6 +5,7 @@ namespace app\controllers;
 use app\models\AppSettingModel;
 use app\models\AuditLogModel;
 use app\models\TypeEntretienModel;
+use app\models\UserPreferenceModel;
 use app\services\UserService;
 use app\services\Validator;
 use app\models\UserModel;
@@ -718,6 +719,9 @@ class AuthController
             throw new RuntimeException('Utilisateur introuvable lors de la création de la session.');
         }
 
+        $prefModel = new UserPreferenceModel(Flight::db());
+        $prefs = $prefModel->getAll((int)$u['id']);
+
         $this->ensureSessionStarted();
         if (!session_regenerate_id(true)) {
             throw new RuntimeException("Impossible de renouveler l'identifiant de session.");
@@ -726,6 +730,8 @@ class AuthController
         unset($_SESSION['csrf_token']);
         $this->csrfToken();
         $_SESSION['user'] = $u;
+        $_SESSION['user']['language'] = $prefs['language'] ?? 'fr';
+        $_SESSION['user']['notifications'] = $prefs['notifications_enabled'] ?? true;
         $_SESSION['auth_token'] = bin2hex(random_bytes(32));
         $_SESSION['auth_expires_at'] = time()
             + (new AppSettingModel(Flight::db()))->getAuthExpiresDelay();
@@ -769,11 +775,17 @@ class AuthController
             return;
         }
 
-        $errors = ['nom' => '', 'prenom' => '', 'telephone' => '', '_global' => ''];
+        $prefModel = new UserPreferenceModel(Flight::db());
+        $prefs = $prefModel->getAll((int)$user['id']);
+
+        $errors = ['nom' => '', 'prenom' => '', 'telephone' => '', 'email' => '', '_global' => ''];
         $values = [
             'nom' => $user['nom'] ?? '',
             'prenom' => $user['prenom'] ?? '',
             'telephone' => $user['telephone'] ?? '',
+            'email' => $user['email'] ?? '',
+            'language' => $prefs['language'] ?? 'fr',
+            'notifications' => $prefs['notifications_enabled'] ?? true,
         ];
 
         $userModel = new UserModel(Flight::db());
@@ -785,15 +797,25 @@ class AuthController
             $values['nom'] = trim((string)($req->data->nom ?? ''));
             $values['prenom'] = trim((string)($req->data->prenom ?? ''));
             $values['telephone'] = preg_replace('/\s+/', '', trim((string)($req->data->telephone ?? '')));
+            $values['email'] = trim((string)($req->data->email ?? ''));
+            $values['language'] = (string)($req->data->language ?? 'fr');
+            $values['notifications'] = isset($req->data->notifications) ? (bool)$req->data->notifications : false;
 
             if (mb_strlen($values['nom']) < 2) {
-                $errors['nom'] = 'Le nom doit contenir au moins 2 caractères.';
+                $errors['nom'] = t('nom') . ' doit contenir au moins 2 caractères.';
             }
             if (mb_strlen($values['prenom']) < 2) {
-                $errors['prenom'] = 'Le prénom doit contenir au moins 2 caractères.';
+                $errors['prenom'] = t('prenom') . ' doit contenir au moins 2 caractères.';
+            }
+            if ($values['email'] === '') {
+                $errors['email'] = t('email') . ' est obligatoire.';
+            } elseif (!filter_var($values['email'], FILTER_VALIDATE_EMAIL)) {
+                $errors['email'] = t('email_invalide');
+            } elseif ($userModel->emailExistsExceptId($values['email'], (int)$user['id'])) {
+                $errors['email'] = 'Cet email est déjà utilisé.';
             }
             if (strlen($values['telephone']) < 8 || strlen($values['telephone']) > 15 || !preg_match('/^[0-9]+$/', $values['telephone'])) {
-                $errors['telephone'] = 'Le téléphone doit contenir entre 8 et 15 chiffres.';
+                $errors['telephone'] = t('telephone_invalide');
             }
 
             $ok = true;
@@ -805,7 +827,9 @@ class AuthController
             }
 
             if ($ok) {
-                $userModel->updateProfile((int)$user['id'], $values['nom'], $values['prenom'], $values['telephone']);
+                $userModel->updateProfile((int)$user['id'], $values['nom'], $values['prenom'], $values['telephone'], $values['email']);
+                $prefModel->setLanguage((int)$user['id'], $values['language']);
+                $prefModel->setNotificationsEnabled((int)$user['id'], $values['notifications']);
 
                 $_SESSION['user']['nom'] = $values['nom'];
                 $_SESSION['user']['prenom'] = $values['prenom'];
@@ -819,7 +843,7 @@ class AuthController
             'user' => $user,
             'values' => $values,
             'errors' => $errors,
-            'csrfToken' => $this->csrfToken(),
+            'current_lang' => $values['language'],
         ]);
     }
 
@@ -967,5 +991,29 @@ class AuthController
             default:
                 Flight::redirect('/');
         }
+    }
+
+    public function changeLanguage()
+    {
+        $this->ensureSessionStarted();
+        $user = $_SESSION['user'] ?? null;
+        if (!is_array($user)) {
+            Flight::redirect('/login');
+            return;
+        }
+
+        $language = (string) (Flight::request()->data->language ?? 'fr');
+        $allowedLanguages = ['fr', 'en'];
+        if (!in_array($language, $allowedLanguages, true)) {
+            $language = 'fr';
+        }
+
+        $prefModel = new UserPreferenceModel(Flight::db());
+        $prefModel->setLanguage((int)$user['id'], $language);
+
+        $_SESSION['user']['language'] = $language;
+
+        $referer = $_SERVER['HTTP_REFERER'] ?? '/';
+        Flight::redirect($referer);
     }
 }

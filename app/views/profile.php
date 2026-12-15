@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/lang/translations.php';
+
 $user = $user ?? [];
 $updated = isset($_GET['updated']) && $_GET['updated'] === '1';
 $passwordChanged = isset($_GET['passwordChanged']) && $_GET['passwordChanged'] === '1';
@@ -7,10 +9,10 @@ $alreadyVerified = isset($_GET['alreadyVerified']) && $_GET['alreadyVerified'] =
 $emailChangeSent = isset($_GET['emailChangeSent']) && $_GET['emailChangeSent'] === '1';
 $emailChangeCancelled = isset($_GET['emailChangeCancelled']) && $_GET['emailChangeCancelled'] === '1';
 $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-$pageTitle = 'Mon profil';
+$pageTitle = t('profil');
 ?>
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="<?= $GLOBALS['current_lang'] ?? 'fr' ?>">
 <head>
     <?php include __DIR__ . '/includes/head.php'; ?>
 </head>
@@ -19,10 +21,10 @@ $pageTitle = 'Mon profil';
 
     <main class="container py-4">
         <?php if ($updated): ?>
-            <div class="alert alert-success mb-4">Votre profil a été mis à jour avec succès.</div>
+            <div class="alert alert-success mb-4"><?= t('profil_mis_a_jour') ?></div>
         <?php endif; ?>
         <?php if ($passwordChanged): ?>
-            <div class="alert alert-success mb-4">Votre mot de passe a été modifié avec succès.</div>
+            <div class="alert alert-success mb-4"><?= t('mot_de_passe_change') ?></div>
         <?php endif; ?>
         <?php if ($verificationResent): ?>
             <div class="alert alert-success mb-4">Un nouveau lien de vérification a été envoyé à votre email.</div>
@@ -38,17 +40,17 @@ $pageTitle = 'Mon profil';
         <?php endif; ?>
 
         <header class="mb-4">
-            <h1 class="mb-1">Mon profil</h1>
+            <h1 class="mb-1"><?= t('profil') ?></h1>
             <p class="text-muted mb-0">Consultez et gérez vos informations personnelles.</p>
         </header>
 
         <section class="border rounded p-4 mb-4" aria-labelledby="profile-title">
             <h2 id="profile-title" class="h4 mb-3">Informations de votre compte</h2>
             <dl class="row">
-                <dt class="col-sm-3">Nom</dt>
+                <dt class="col-sm-3"><?= t('nom') ?></dt>
                 <dd class="col-sm-9"><?= $escape($user['nom'] ?? '-') ?></dd>
 
-                <dt class="col-sm-3">Prénom</dt>
+                <dt class="col-sm-3"><?= t('prenom') ?></dt>
                 <dd class="col-sm-9"><?= $escape($user['prenom'] ?? '-') ?></dd>
 
                 <dt class="col-sm-3">Email</dt>
@@ -63,8 +65,10 @@ $pageTitle = 'Mon profil';
                         <div class="text-muted small mt-1">En attente de confirmation : <?= $escape($user['new_email']) ?></div>
                     <?php endif; ?>
                 </dd>
+                <dt class="col-sm-3"><?= t('email') ?></dt>
+                <dd class="col-sm-9"><?= $escape($user['email'] ?? '-') ?></dd>
 
-                <dt class="col-sm-3">Téléphone</dt>
+                <dt class="col-sm-3"><?= t('telephone') ?></dt>
                 <dd class="col-sm-9"><?= $escape($user['telephone'] ?? '-') ?></dd>
 
                 <dt class="col-sm-3">Rôle</dt>
@@ -72,10 +76,27 @@ $pageTitle = 'Mon profil';
             </dl>
         </section>
 
+        <section class="border rounded p-4 mb-4" aria-labelledby="prefs-title">
+            <h2 id="prefs-title" class="h4 mb-3"><?= t('preferences') ?></h2>
+            <dl class="row">
+                <dt class="col-sm-3"><?= t('langue') ?></dt>
+                <dd class="col-sm-9"><?= $escape(($user['language'] ?? 'fr') === 'fr' ? t('francais') : t('anglais')) ?></dd>
+
+                <dt class="col-sm-3"><?= t('notifications') ?></dt>
+                <dd class="col-sm-9">
+                    <span class="status-pill status-pill--<?= !empty($user['notifications']) ? 'done' : 'cancelled' ?>">
+                        <?= !empty($user['notifications']) ? t('notifications_actives') : 'Désactivées' ?>
+                    </span>
+                </dd>
+            </dl>
+        </section>
+
         <section class="d-flex gap-2 flex-wrap mb-5">
             <a class="btn btn-primary" href="<?= $escape(rtrim(defined('BASE_URL') ? BASE_URL : '', '/') . '/') ?>profile/modifier">Modifier le profil</a>
             <a class="btn btn-outline-secondary" href="<?= $escape(rtrim(defined('BASE_URL') ? BASE_URL : '', '/') . '/') ?>profile/password">Changer de mot de passe</a>
             <a class="btn btn-outline-secondary" href="<?= $escape(rtrim(defined('BASE_URL') ? BASE_URL : '', '/') . '/') ?>profile/email">Changer d'email</a>
+            <a class="btn btn-primary" href="<?= $escape(rtrim(defined('BASE_URL') ? BASE_URL : '', '/') . '/') ?>profile/modifier"><?= t('modifier_profil') ?></a>
+            <a class="btn btn-outline-secondary" href="<?= $escape(rtrim(defined('BASE_URL') ? BASE_URL : '', '/') . '/') ?>profile/password"><?= t('changer_mot_de_passe') ?></a>
         </section>
     </main>
 </body>

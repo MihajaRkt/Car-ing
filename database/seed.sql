@@ -25,6 +25,16 @@ INSERT INTO app_settings (setting_key, setting_value) VALUES
     ('auth_expires_at', '900');
 
 
+-- 11. Préférences utilisateur (par défaut : français, notifications activées)
+INSERT INTO UserPreference (user_id, language, notifications_enabled) VALUES
+    (1, 'fr', 1),
+    (2, 'fr', 1),
+    (3, 'fr', 1),
+    (4, 'fr', 1),
+    (5, 'fr', 1),
+    (6, 'fr', 1);
+
+
 -- 4. Catégories de véhicules
 INSERT INTO categorie (id, libelle) VALUES
     (1, 'Berline'),
