@@ -47,6 +47,15 @@ class CommandeControllerV1
             return;
         }
 
+        $erreurs = CommandeModel::valider($data);
+        if (!empty($erreurs)) {
+            Flight::json([
+                'erreur' => 'Données invalides',
+                'details' => $erreurs
+            ], 400);
+            return;
+        }
+
         $nouveau = CommandeModel::modifier($id, $data);
 
         Reponse::ok($nouveau, 200);
@@ -70,6 +79,15 @@ class CommandeControllerV1
         $data = json_decode(Flight::request()->getBody(), true);
         if (!is_array($data)) {
             Reponse::erreur('Corps JSON invalide', 400);
+            return;
+        }
+
+        $erreurs = CommandeModel::valider($data);
+        if (!empty($erreurs)) {
+            Flight::json([
+                'erreur' => 'Données invalides',
+                'details' => $erreurs
+            ], 400);
             return;
         }
 

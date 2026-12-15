@@ -41,7 +41,7 @@ class CommandeModel
         return $pdo->lastInsertId();
     }
 
-    public static function modifier(int $id, array $data) 
+    public static function modifier(int $id, array $data)
     {
         // TODO : UPDATE, retourne false si aucune ligne modifiée
         $pdo = Flight::db();
@@ -82,5 +82,40 @@ class CommandeModel
         $st->execute([(string) $id]);
 
         return true;
+    }
+
+    public static function valider(array $data): array
+    {
+        $erreurs = [];
+        if (empty($data['client']))
+            $erreurs['client'] = 'obligatoire';
+        if (!isset($data['montant']) || $data['montant'] < 0)
+            $erreurs['montant'] = 'entier positif attendu';
+
+        $statutDispo = ['en_attente', 'confirmee', 'en_preparation', 'expediee', 'livree', 'annulee'];
+        if (!isset($data['statut']) || !in_array($data['statut'], $statutDispo, true)) {
+            $erreurs['statut'] = 'statut non autorisé';
+        }
+
+        if (empty($data['date_cmd'])) {
+            $erreurs['date_cmd'] = 'obligatoire';
+        } else {
+            $d = \DateTime::createFromFormat('Y-m-d', $data['date_cmd']);
+            if (!$d || $d->format('Y-m-d') !== $data['date_cmd']) {
+                $erreurs['date_cmd'] = 'format AAAA-MM-JJ attendu';
+            }
+        }
+
+        if (empty($data['date_livraison_prevue'])) {
+            $erreurs['date_livraison_prevue'] = 'obligatoire';
+        } else {
+            $d = \DateTime::createFromFormat('Y-m-d', $data['date_livraison_prevue']);
+            if (!$d || $d->format('Y-m-d') !== $data['date_livraison_prevue']) {
+                $erreurs['date_livraison_prevue'] = 'format AAAA-MM-JJ attendu';
+            }
+        }
+
+        // TODO : statut parmi une liste autorisée, date au format AAAA-MM-JJ
+        return $erreurs;
     }
 }
