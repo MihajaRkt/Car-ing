@@ -47,7 +47,7 @@ class CommandeModel
         $pdo = Flight::db();
         $sql = "UPDATE commande 
             SET client_id = ?, 
-                montant_total = ?, 
+                montant = ?, 
                 statut = ?, 
                 date_cmd = ?, 
                 date_livraison_prevue = ?, 
@@ -61,7 +61,7 @@ class CommandeModel
 
         return $st->execute([
             (int) $data['client_id'],
-            (int) ($data['montant_total'] ?? 0),
+            (int) ($data['montant'] ?? 0),
             $data['statut'] ?? 'en_attente',
             $data['date_cmd'] ?? date('Y-m-d H:i:s'),
             $data['date_livraison_prevue'] ?? null,
