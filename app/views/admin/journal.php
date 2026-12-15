@@ -31,7 +31,7 @@ $actionLabels = [
 <html lang="fr">
 
 <head>
-    <?php $pageTitle = 'Journal des actions'; include __DIR__ . '/../includes/head.php'; ?>
+    <?php $pageTitle = t('journal_actions'); include __DIR__ . '/../includes/head.php'; ?>
 </head>
 
 <body>
@@ -39,45 +39,45 @@ $actionLabels = [
     <main class="container">
         <header class="page-header">
             <div>
-                <p class="page-eyebrow">Administration</p>
-                <h1>Journal des actions sensibles</h1>
-                <p class="page-header__lede">Traçabilité des actions critiques du système.</p>
+                <p class="page-eyebrow"><?= t('administration') ?></p>
+                <h1><?= t('journal_actions') ?></h1>
+                <p class="page-header__lede"><?= t('tracabilite_actions_critiques') ?></p>
             </div>
         </header>
 
         <form class="panel mb-4" method="get" action="/admin/journal" role="search">
             <div class="row g-3 align-items-end">
                 <div class="col-12 col-md-3">
-                    <label class="form-label" for="action-filter">Action</label>
+                    <label class="form-label" for="action-filter"><?= t('action') ?></label>
                     <select class="form-select" id="action-filter" name="action">
-                        <option value="">Toutes les actions</option>
+                        <option value=""><?= t('toutes_actions') ?></option>
                         <?php foreach ($actions as $action): ?>
                             <option value="<?= $escape($action) ?>" <?= $filters['action'] === $action ? 'selected' : '' ?>><?= $escape($actionLabels[$action] ?? $action) ?></option>
                         <?php endforeach; ?>
                     </select>
                 </div>
                 <div class="col-12 col-md-3">
-                    <label class="form-label" for="user-filter">Utilisateur</label>
+                    <label class="form-label" for="user-filter"><?= t('utilisateur') ?></label>
                     <select class="form-select" id="user-filter" name="user_id">
-                        <option value="">Tous les utilisateurs</option>
+                        <option value=""><?= t('tous_utilisateurs') ?></option>
                         <?php foreach ($users as $user): ?>
                             <option value="<?= (int) $user['id'] ?>" <?= (string) $filters['user_id'] === (string) $user['id'] ? 'selected' : '' ?>><?= $escape($user['prenom'] . ' ' . $user['nom']) ?> (<?= $escape($user['email']) ?>)</option>
                         <?php endforeach; ?>
                     </select>
                 </div>
                 <div class="col-12 col-sm-6 col-md-2">
-                    <label class="form-label" for="date-start">Date début</label>
+                    <label class="form-label" for="date-start"><?= t('date_debut') ?></label>
                     <input class="form-control" id="date-start" type="date" name="date_debut" value="<?= $escape($filters['date_debut']) ?>">
                 </div>
                 <div class="col-12 col-sm-6 col-md-2">
-                    <label class="form-label" for="date-end">Date fin</label>
+                    <label class="form-label" for="date-end"><?= t('date_fin') ?></label>
                     <input class="form-control" id="date-end" type="date" name="date_fin" value="<?= $escape($filters['date_fin']) ?>">
                 </div>
                 <div class="col-12 col-md-2">
-                    <button class="btn btn-primary w-100" type="submit">Filtrer</button>
+                    <button class="btn btn-primary w-100" type="submit"><?= t('filtrer') ?></button>
                 </div>
                 <div class="col-12">
-                    <a class="btn btn-outline-secondary btn-sm" href="/admin/journal">Réinitialiser les filtres</a>
+                    <a class="btn btn-outline-secondary btn-sm" href="/admin/journal"><?= t('reinitialiser_filtres') ?></a>
                 </div>
             </div>
         </form>
@@ -85,25 +85,25 @@ $actionLabels = [
         <?php if ($liste === []): ?>
             <section class="panel">
                 <div class="panel-empty">
-                    <h2 class="panel-empty__title">Aucune entrée</h2>
-                    <p class="panel-empty__text">Aucune action ne correspond aux filtres sélectionnés.</p>
+                    <h2 class="panel-empty__title"><?= t('aucune_entree') ?></h2>
+                    <p class="panel-empty__text"><?= t('aucune_action_filtres') ?></p>
                 </div>
             </section>
         <?php else: ?>
             <section class="panel" aria-labelledby="journal-title">
                 <div class="panel-heading panel-heading--split">
-                    <h2 id="journal-title" class="panel-title">Journal d'audit</h2>
-                    <span class="panel-count"><?= (int) $totalResults ?> <?= $totalResults > 1 ? 'entrées' : 'entrée' ?></span>
+                    <h2 id="journal-title" class="panel-title"><?= t('journal_audit') ?></h2>
+                    <span class="panel-count"><?= (int) $totalResults ?> <?= $totalResults > 1 ? t('entrees') : t('entree') ?></span>
                 </div>
                 <div class="table-responsive">
                     <table class="table table-striped table-hover align-middle mb-0">
                         <thead>
                             <tr>
-                                <th scope="col">Date</th>
-                                <th scope="col">Action</th>
-                                <th scope="col">Utilisateur</th>
-                                <th scope="col">Entité</th>
-                                <th scope="col">Détails</th>
+                                <th scope="col"><?= t('date') ?></th>
+                                <th scope="col"><?= t('action') ?></th>
+                                <th scope="col"><?= t('utilisateur') ?></th>
+                                <th scope="col"><?= t('entite') ?></th>
+                                <th scope="col"><?= t('details') ?></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -113,10 +113,10 @@ $actionLabels = [
                                     <td><span class="status-pill status-pill--pending"><?= $escape($actionLabels[$entry['action']] ?? $entry['action']) ?></span></td>
                                     <td>
                                         <?php if (!empty($entry['email'])): ?>
-                                            <?= $escape(trim(($entry['prenom'] ?? '') . ' ' . ($entry['nom'] ?? '')) ?: 'Utilisateur #' . (int) $entry['user_id']) ?><br>
+                                            <?= $escape(trim(($entry['prenom'] ?? '') . ' ' . ($entry['nom'] ?? '')) ?: t('utilisateur') . ' #' . (int) $entry['user_id']) ?><br>
                                             <small class="text-muted"><?= $escape($entry['email']) ?></small>
                                         <?php else: ?>
-                                            <span class="text-muted">Système / Inconnu</span>
+                                            <span class="text-muted"><?= t('systeme_inconnu') ?></span>
                                         <?php endif; ?>
                                     </td>
                                     <td>
@@ -135,13 +135,13 @@ $actionLabels = [
             </section>
 
             <?php if ($totalPages > 1): ?>
-                <nav aria-label="Pagination du journal">
+                <nav aria-label="<?= t('pagination_journal') ?>">
                     <ul class="pagination justify-content-center">
                         <li class="page-item <?= $currentPage <= 1 ? 'disabled' : '' ?>">
                             <?php if ($currentPage > 1): ?>
-                                <a class="page-link" href="<?= $escape($pageUrl($currentPage - 1)) ?>" aria-label="Page précédente">Précédent</a>
+                                <a class="page-link" href="<?= $escape($pageUrl($currentPage - 1)) ?>" aria-label="<?= t('page_precedente') ?>"><?= t('precedent') ?></a>
                             <?php else: ?>
-                                <span class="page-link">Précédent</span>
+                                <span class="page-link"><?= t('precedent') ?></span>
                             <?php endif; ?>
                         </li>
                         <?php
@@ -171,9 +171,9 @@ $actionLabels = [
                         <?php endif; ?>
                         <li class="page-item <?= $currentPage >= $totalPages ? 'disabled' : '' ?>">
                             <?php if ($currentPage < $totalPages): ?>
-                                <a class="page-link" href="<?= $escape($pageUrl($currentPage + 1)) ?>" aria-label="Page suivante">Suivant</a>
+                                <a class="page-link" href="<?= $escape($pageUrl($currentPage + 1)) ?>" aria-label="<?= t('page_suivante') ?>"><?= t('suivant') ?></a>
                             <?php else: ?>
-                                <span class="page-link">Suivant</span>
+                                <span class="page-link"><?= t('suivant') ?></span>
                             <?php endif; ?>
                         </li>
                     </ul>

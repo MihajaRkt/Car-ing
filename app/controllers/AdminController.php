@@ -128,7 +128,7 @@ class AdminController
 
         $roleId = filter_var(Flight::request()->data->role_id ?? null, FILTER_VALIDATE_INT);
         if ($roleId === false || $roleId < 1) {
-            $_SESSION['admin_message'] = ['type' => 'danger', 'text' => 'Rôle invalide.'];
+            $_SESSION['admin_message'] = ['type' => 'danger', 'text' => t('role_invalide')];
             Flight::redirect('/admin/users');
             return;
         }
@@ -153,9 +153,9 @@ class AdminController
             $auditLog = new AuditLogModel($db);
             $auditLog->log($adminId, 'ROLE_CHANGED', 'user', $userId, "Rôle modifié de $oldRole vers $newRole");
 
-            $_SESSION['admin_message'] = ['type' => 'success', 'text' => 'Rôle mis à jour avec succès.'];
+            $_SESSION['admin_message'] = ['type' => 'success', 'text' => t('role_mis_a_jour')];
         } catch (PDOException $e) {
-            $_SESSION['admin_message'] = ['type' => 'danger', 'text' => 'Erreur lors de la mise à jour du rôle.'];
+            $_SESSION['admin_message'] = ['type' => 'danger', 'text' => t('erreur_maj_role')];
         }
 
         Flight::redirect('/admin/users');

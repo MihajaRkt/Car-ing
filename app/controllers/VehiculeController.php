@@ -81,7 +81,7 @@ class VehiculeController
             Flight::redirect('/vehicules/' . $id);
         } catch (PDOException $e) {
             $this->renderForm($values, [
-                '_global' => "L'enregistrement du véhicule a échoué. Veuillez réessayer.",
+                '_global' => t('enregistrement_vehicule_echoue'),
             ]);
         }
     }
@@ -153,7 +153,7 @@ class VehiculeController
             Flight::redirect('/vehicules/' . (int) $vehicule['id']);
         } catch (PDOException $e) {
             $this->renderForm($values, [
-                '_global' => "La modification du véhicule a échoué. Veuillez réessayer.",
+                '_global' => t('modification_vehicule_echouee'),
             ], (int) $vehicule['id']);
         }
     }
@@ -190,7 +190,7 @@ class VehiculeController
             $auditLog->log($userId, 'VEHICLE_DELETED', 'vehicule', (int) $vehicule['id'], 'Véhicule: ' . ($vehicule['nom'] ?? '') . ' (' . ($vehicule['matricule'] ?? '') . ')');
             Flight::redirect('/vehicules');
         } catch (PDOException $e) {
-            $this->renderDeleteConfirmation($vehicule, 'La suppression du véhicule a échoué. Veuillez réessayer.');
+            $this->renderDeleteConfirmation($vehicule, t('suppression_vehicule_echouee'));
         }
     }
 
@@ -274,22 +274,22 @@ class VehiculeController
 
         // Validate nom (vehicle name)
         if ($values['nom'] === '') {
-            $errors['nom'] = 'Le nom du véhicule est obligatoire.';
+            $errors['nom'] = t('nom_vehicule_obligatoire');
         }
 
         // Validate matricule (combined from matriculeNumber and matriculeLettres)
         if ($values['matricule'] === '') {
-            $errors['matricule'] = 'L\'immatriculation est obligatoire.';
+            $errors['matricule'] = t('immatriculation_obligatoire');
             if ($values['matriculeNumber'] === '') {
-                $errors['matriculeNumber'] = 'Le numéro (4 chiffres) est obligatoire.';
+                $errors['matriculeNumber'] = t('numero_immatriculation_obligatoire');
             }
             if ($values['matriculeLettres'] === '') {
-                $errors['matriculeLettres'] = 'La série (province) est obligatoire.';
+                $errors['matriculeLettres'] = t('serie_province_obligatoire');
             }
         } else {
             // Validate format: 4 digits + space + 2-3 letters
             if (!preg_match('/^\d{4} [A-Z]{2,3}$/', $values['matricule'])) {
-                $errors['matricule'] = 'Format d\'immatriculation invalide (ex: 1234 TAB).';
+                $errors['matricule'] = t('format_immatriculation_invalide');
             }
         }
 
@@ -298,7 +298,7 @@ class VehiculeController
             filter_var($values['categorie'], FILTER_VALIDATE_INT) === false
             || !in_array((int) $values['categorie'], array_map('intval', $categoryIds), true)
         ) {
-            $errors['categorie'] = 'Veuillez sélectionner une catégorie valide.';
+            $errors['categorie'] = t('selectionner_categorie_valide');
         }
 
         $brandIds = array_column((new MarqueModel(Flight::db()))->getAll(), 'id');
@@ -306,7 +306,7 @@ class VehiculeController
             filter_var($values['marque'], FILTER_VALIDATE_INT) === false
             || !in_array((int) $values['marque'], array_map('intval', $brandIds), true)
         ) {
-            $errors['marque'] = 'Veuillez sélectionner une marque valide.';
+            $errors['marque'] = t('selectionner_marque_valide');
         }
 
         return array_filter($errors, static fn(string $error): bool => $error !== '');

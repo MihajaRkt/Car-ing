@@ -3,7 +3,7 @@
 $escape = static function ($value): string {
     return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 };
-$pageTitle = 'Lien de réinitialisation envoyé';
+$pageTitle = t('lien_reinitialisation_envoye');
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -18,8 +18,8 @@ $pageTitle = 'Lien de réinitialisation envoyé';
             <div class="col-12 col-md-6">
                 <div class="card auth-card">
                     <div class="card-header text-center py-3">
-                        <h4>Vérifiez votre boîte mail</h4>
-                        <p class="mb-0">Si l'email existe, un lien de réinitialisation a été envoyé.</p>
+                        <h4><?= t('verifiez_boite_mail') ?></h4>
+                        <p class="mb-0"><?= t('email_envoye') ?></p>
                     </div>
                     <div class="card-body p-4 text-center">
                         <div class="mb-3">

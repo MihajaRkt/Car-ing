@@ -15,9 +15,9 @@ $current_lang = in_array($current_lang, ['fr', 'en'], true) ? $current_lang : 'f
 $GLOBALS['current_lang'] = $current_lang;
 $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 ?>
-<nav class="car-navbar" aria-label="Navigation principale">
+<nav class="car-navbar" aria-label="<?= t('navigation_principale') ?>">
     <div class="car-navbar__inner">
-        <a class="car-brand" href="<?= $escape($appBaseUrl) ?>" aria-label="Car-ing, accueil">
+        <a class="car-brand" href="<?= $escape($appBaseUrl) ?>" aria-label="<?= t('car_ing_accueil') ?>">
             <img class="car-brand__image" src="<?= $escape($appAssetBaseUrl) ?>images/car-ing.svg" alt="">
             <span>Car-ing</span>
         </a>

@@ -26,19 +26,19 @@ $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUO
 
             <dl class="data-list">
                 <div class="data-list__row">
-                    <dt class="data-list__label">Libellé</dt>
+                    <dt class="data-list__label"><?= t('libelle') ?></dt>
                     <dd class="data-list__value"><?= $escape($type['libelle']) ?></dd>
                 </div>
                 <div class="data-list__row">
-                    <dt class="data-list__label">Description</dt>
+                    <dt class="data-list__label"><?= t('description') ?></dt>
                     <dd class="data-list__value"><?= $escape($type['description']) ?></dd>
                 </div>
                 <div class="data-list__row">
-                    <dt class="data-list__label">Temps d'estimation</dt>
+                    <dt class="data-list__label"><?= t('temps_estimation') ?></dt>
                     <dd class="data-list__value"><?= $escape($type['temps_estimation']) ?></dd>
                 </div>
                 <div class="data-list__row">
-                    <dt class="data-list__label">Prix</dt>
+                    <dt class="data-list__label"><?= t('prix') ?></dt>
                     <dd class="data-list__value"><?= number_format((int) ($type['prix'] ?? 0), 0, ',', ' ') ?> MGA</dd>
                 </div>
             </dl>

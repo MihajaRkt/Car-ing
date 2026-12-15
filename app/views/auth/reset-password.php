@@ -11,7 +11,7 @@ $escape = static function ($value): string {
 $invalidClass = static function (array $fieldErrors, string $field): string {
     return ($fieldErrors[$field] ?? '') !== '' ? 'is-invalid' : '';
 };
-$pageTitle = 'Réinitialiser le mot de passe';
+$pageTitle = t('reinitialiser_mot_de_passe');
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -26,8 +26,8 @@ $pageTitle = 'Réinitialiser le mot de passe';
             <div class="col-12 col-md-6">
                 <div class="card auth-card">
                     <div class="card-header text-center py-3">
-                        <h4>Nouveau mot de passe</h4>
-                        <p class="mb-0">Définissez votre nouveau mot de passe.</p>
+                        <h4><?= t('nouveau_mot_de_passe') ?></h4>
+                        <p class="mb-0"><?= t('definissez_nouveau_mot_de_passe') ?></p>
                     </div>
                     <div class="card-body p-4">
 
@@ -44,20 +44,20 @@ $pageTitle = 'Réinitialiser le mot de passe';
                             <input type="hidden" name="csrf_token" value="<?= $escape($csrfToken ?? '') ?>">
 
                             <div class="mb-3">
-                                <label for="password" class="form-label">Nouveau mot de passe</label>
+                                <label for="password" class="form-label"><?= t('nouveau_mot_de_passe') ?></label>
                                 <input id="password" name="password" type="password" class="form-control <?= $invalidClass($errors, 'password') ?>" autocomplete="new-password" required>
                                 <div class="invalid-feedback" id="passwordError"><?= $escape($errors['password'] ?? '') ?></div>
                             </div>
 
                             <div class="mb-3">
-                                <label for="confirm_password" class="form-label">Confirmer le nouveau mot de passe</label>
+                                <label for="confirm_password" class="form-label"><?= t('confirmer_nouveau_mot_de_passe') ?></label>
                                 <input id="confirm_password" name="confirm_password" type="password" class="form-control <?= $invalidClass($errors, 'confirm_password') ?>" autocomplete="new-password" required>
                                 <div class="invalid-feedback" id="confirmPasswordError"><?= $escape($errors['confirm_password'] ?? '') ?></div>
                             </div>
 
                             <div class="form-actions mt-4">
-                                <button class="btn btn-primary w-100" type="submit">Réinitialiser le mot de passe</button>
-                                <a class="btn btn-outline-secondary w-100 mt-2" href="<?= $escape(rtrim(defined('BASE_URL') ? BASE_URL : '', '/') . '/') ?>login">Annuler</a>
+                                <button class="btn btn-primary w-100" type="submit"><?= t('reinitialiser_mot_de_passe') ?></button>
+                                <a class="btn btn-outline-secondary w-100 mt-2" href="<?= $escape(rtrim(defined('BASE_URL') ? BASE_URL : '', '/') . '/') ?>login"><?= t('annuler') ?></a>
                             </div>
                         </form>
                     </div>

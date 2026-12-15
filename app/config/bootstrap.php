@@ -15,6 +15,14 @@ if (session_status() !== PHP_SESSION_ACTIVE && !session_start()) {
 	throw new RuntimeException('Impossible de démarrer la session.');
 }
 
+/*
+ * Système de traduction : définit t(), current_language(), etc.
+ * Chargé ici (et non dans les vues) pour que t() soit disponible partout :
+ * vues, contrôleurs et middlewares.
+ */
+require(__DIR__ . $ds . '..' . $ds . 'lang' . $ds . 'translations.php');
+$GLOBALS['current_lang'] = current_language();
+
 // It is better practice to not use static methods for everything. It makes your
 // app much more difficult to unit test easily.
 // This is important as it connects any static calls to the same $app object

@@ -6,8 +6,8 @@
 /** @var string $baseUrl */
 /** @var string $nonce */
 $statusCode = $statusCode ?? 500;
-$title = $title ?? 'Une erreur est survenue';
-$message = $message ?? 'La requête ne peut pas aboutir.';
+$title = $title ?? t('erreur_survenue');
+$message = $message ?? t('requete_non_aboutie');
 $baseUrl = rtrim($baseUrl ?? (defined('BASE_URL') ? BASE_URL . '/' : '/'), '/') . '/';
 $nonce = $nonce ?? '';
 $escape = static function ($value): string {
@@ -28,7 +28,7 @@ $escape = static function ($value): string {
                 <h1 class="h3 mb-3"><?= $escape($title) ?></h1>
                 <p class="text-secondary mb-4"><?= $escape($message) ?></p>
                 <div class="d-flex flex-column flex-sm-row justify-content-center gap-2">
-                    <a class="btn btn-primary" href="<?= $escape($baseUrl) ?>" id="goBack">Retour</a>
+                    <a class="btn btn-primary" href="<?= $escape($baseUrl) ?>" id="goBack"><?= t('retour') ?></a>
                 </div>
             </div>
         </section>

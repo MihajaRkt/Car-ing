@@ -36,7 +36,7 @@ $carIcon = '<svg class="car-icon" viewBox="0 0 96 64" width="20" height="14" ari
 <html lang="fr">
 
 <head>
-    <?php $pageTitle = 'Réservations'; include __DIR__ . '/../includes/head.php'; ?>
+    <?php $pageTitle = t('reservations'); include __DIR__ . '/../includes/head.php'; ?>
 </head>
 
 <body>
@@ -45,9 +45,9 @@ $carIcon = '<svg class="car-icon" viewBox="0 0 96 64" width="20" height="14" ari
     <main class="container">
         <header class="page-header">
             <div>
-                <p class="page-eyebrow">Espace gestionnaire</p>
-                <h1>Liste des réservations</h1>
-                <p class="page-header__lede">Consultez les demandes et faites progresser les entretiens étape par étape.</p>
+                <p class="page-eyebrow"><?= t('espace_gestionnaire') ?></p>
+                <h1><?= t('liste_reservations') ?></h1>
+                <p class="page-header__lede"><?= t('lede_reservations') ?></p>
             </div>
         </header>
 
@@ -58,23 +58,23 @@ $carIcon = '<svg class="car-icon" viewBox="0 0 96 64" width="20" height="14" ari
         <form class="panel mb-4" method="get" action="/gestionnaire/entretiens" role="search">
             <div class="row g-3 align-items-end">
                 <div class="col-12 col-md-6">
-                    <label class="form-label" for="vehicle-search">Nom du véhicule</label>
-                    <input class="form-control" id="vehicle-search" type="search" name="q" value="<?= $escape($filters['q']) ?>" placeholder="Rechercher un véhicule">
+                    <label class="form-label" for="vehicle-search"><?= t('nom_vehicule_search') ?></label>
+                    <input class="form-control" id="vehicle-search" type="search" name="q" value="<?= $escape($filters['q']) ?>" placeholder="<?= t('rechercher_un_vehicule') ?>">
                 </div>
                 <div class="col-12 col-sm-6 col-md-2">
-                    <label class="form-label" for="date-start">Date début</label>
+                    <label class="form-label" for="date-start"><?= t('date_debut') ?></label>
                     <input class="form-control <?= isset($errors['date_debut']) ? 'is-invalid' : '' ?>" id="date-start" type="date" name="date_debut" value="<?= $escape($filters['date_debut']) ?>">
                     <?php if (isset($errors['date_debut'])): ?><div class="invalid-feedback"><?= $escape($errors['date_debut']) ?></div><?php endif; ?>
                 </div>
                 <div class="col-12 col-sm-6 col-md-2">
-                    <label class="form-label" for="date-end">Date fin</label>
+                    <label class="form-label" for="date-end"><?= t('date_fin') ?></label>
                     <input class="form-control <?= isset($errors['date_fin']) ? 'is-invalid' : '' ?>" id="date-end" type="date" name="date_fin" value="<?= $escape($filters['date_fin']) ?>">
                     <?php if (isset($errors['date_fin'])): ?><div class="invalid-feedback"><?= $escape($errors['date_fin']) ?></div><?php endif; ?>
                 </div>
                 <div class="col-12 col-md-2">
-                    <label class="form-label" for="status-filter">Statut</label>
+                    <label class="form-label" for="status-filter"><?= t('statut') ?></label>
                     <select class="form-select <?= isset($errors['statut']) ? 'is-invalid' : '' ?>" id="status-filter" name="statut">
-                        <option value="">Tous les statuts</option>
+                        <option value=""><?= t('tous_statuts') ?></option>
                         <?php foreach ($statuts as $statut): ?>
                             <option value="<?= (int) $statut['id'] ?>" <?= $filters['statut'] === (string) $statut['id'] ? 'selected' : '' ?>><?= $escape($statut['libelle']) ?></option>
                         <?php endforeach; ?>
@@ -82,8 +82,8 @@ $carIcon = '<svg class="car-icon" viewBox="0 0 96 64" width="20" height="14" ari
                     <?php if (isset($errors['statut'])): ?><div class="invalid-feedback"><?= $escape($errors['statut']) ?></div><?php endif; ?>
                 </div>
                 <div class="col-12 d-flex gap-2">
-                    <button class="btn btn-primary" type="submit">Filtrer</button>
-                    <a class="btn btn-outline-secondary" href="/gestionnaire/entretiens">Réinitialiser</a>
+                    <button class="btn btn-primary" type="submit"><?= t('filtrer') ?></button>
+                    <a class="btn btn-outline-secondary" href="/gestionnaire/entretiens"><?= t('reinitialiser') ?></a>
                 </div>
             </div>
         </form>
@@ -91,30 +91,30 @@ $carIcon = '<svg class="car-icon" viewBox="0 0 96 64" width="20" height="14" ari
         <?php if ($liste === []): ?>
             <section class="panel">
                 <div class="panel-empty">
-                    <h2 class="panel-empty__title">Aucune réservation trouvée</h2>
-                    <p class="panel-empty__text">Aucune réservation ne correspond aux filtres sélectionnés.</p>
+                    <h2 class="panel-empty__title"><?= t('aucune_reservation') ?></h2>
+                    <p class="panel-empty__text"><?= t('aucune_reservation_filtres') ?></p>
                 </div>
             </section>
         <?php else: ?>
             <section class="panel" aria-labelledby="manager-list-title">
                 <div class="panel-heading panel-heading--split">
-                    <h2 id="manager-list-title" class="panel-title">Réservations</h2>
-                    <span class="panel-count"><?= (int) $totalResults ?> <?= $totalResults > 1 ? 'résultats' : 'résultat' ?></span>
+                    <h2 id="manager-list-title" class="panel-title"><?= t('reservations') ?></h2>
+                    <span class="panel-count"><?= (int) $totalResults ?> <?= $totalResults > 1 ? t('resultats') : t('resultat') ?></span>
                 </div>
                 <div class="table-responsive">
                     <table class="table table-striped table-hover align-middle manager-table mb-0">
                         <thead>
                             <tr>
-                                <th scope="col">Référence</th>
-                                <th scope="col">Véhicule</th>
-                                <th scope="col">Client</th>
-                                <th scope="col">Type</th>
-                                <th scope="col">Prix</th>
-                                <th scope="col">Statut</th>
-                                <th scope="col">Date</th>
-                                <th scope="col">Gestionnaire</th>
-                                <th scope="col">Paiement</th>
-                                <th scope="col"><span class="visually-hidden">Fiche</span></th>
+                                <th scope="col"><?= t('reference') ?></th>
+                                <th scope="col"><?= t('vehicule') ?></th>
+                                <th scope="col"><?= t('client') ?></th>
+                                <th scope="col"><?= t('type') ?></th>
+                                <th scope="col"><?= t('prix') ?></th>
+                                <th scope="col"><?= t('statut') ?></th>
+                                <th scope="col"><?= t('date') ?></th>
+                                <th scope="col"><?= t('gestionnaire') ?></th>
+                                <th scope="col"><?= t('paiement') ?></th>
+                                <th scope="col"><span class="visually-hidden"><?= t('fiche') ?></span></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -122,23 +122,23 @@ $carIcon = '<svg class="car-icon" viewBox="0 0 96 64" width="20" height="14" ari
                             <tr>
                                 <td>#<?= (int) $entretien['id'] ?></td>
                                 <td class="fw-semibold"><?= $escape($entretien['nom']) ?></td>
-                                <td><?= $escape(trim(($entretien['client_prenom'] ?? '') . ' ' . ($entretien['client_nom'] ?? '')) ?: 'Non défini') ?></td>
-                                <td><?= $escape($entretien['type'] ?? 'Non défini') ?></td>
-                                <td class="price-cell"><?= (int) ($entretien['prix'] ?? 0) > 0 ? number_format((int) $entretien['prix'], 0, ',', ' ') . ' MGA' : 'Tarif non défini' ?></td>
-                                <td><span class="status-pill <?= $statusStyle($entretien['statut'] ?? '') ?>"><?= $escape($entretien['statut'] ?? 'Non défini') ?></span></td>
-                                <td><?= $escape($entretien['dateEntretien'] ?? 'Non définie') ?></td>
-                                <td><?= $escape(trim(($entretien['gestionnaire_prenom'] ?? '') . ' ' . ($entretien['gestionnaire_nom'] ?? '')) ?: 'Non assigné') ?></td>
+                                <td><?= $escape(trim(($entretien['client_prenom'] ?? '') . ' ' . ($entretien['client_nom'] ?? '')) ?: t('non_defini')) ?></td>
+                                <td><?= $escape($entretien['type'] ?? t('non_defini')) ?></td>
+                                <td class="price-cell"><?= (int) ($entretien['prix'] ?? 0) > 0 ? number_format((int) $entretien['prix'], 0, ',', ' ') . ' MGA' : t('tarif_non_defini') ?></td>
+                                <td><span class="status-pill <?= $statusStyle($entretien['statut'] ?? '') ?>"><?= $escape($entretien['statut'] ?? t('non_defini')) ?></span></td>
+                                <td><?= $escape($entretien['dateEntretien'] ?? t('non_definie')) ?></td>
+                                <td><?= $escape(trim(($entretien['gestionnaire_prenom'] ?? '') . ' ' . ($entretien['gestionnaire_nom'] ?? '')) ?: t('non_assigne')) ?></td>
                                 <td>
                                     <?php if (($entretien['statut_paiement'] ?? '') === 'paye'): ?>
-                                        <span class="status-pill status-pill--done">Payé</span>
+                                        <span class="status-pill status-pill--done"><?= t('paye') ?></span>
                                     <?php elseif (mb_strtolower(trim((string) ($entretien['statut'] ?? ''))) === 'terminé'): ?>
-                                        <span class="text-danger">Paiement manquant</span>
+                                        <span class="text-danger"><?= t('paiement_manquant') ?></span>
                                     <?php else: ?>
-                                        <span class="text-muted">Après clôture</span>
+                                        <span class="text-muted"><?= t('apres_cloture') ?></span>
                                     <?php endif; ?>
                                 </td>
                                 <td class="cell-actions">
-                                    <a class="btn btn-sm btn-outline-primary" href="/gestionnaire/entretiens/<?= (int) $entretien['id'] ?>">Ouvrir la fiche</a>
+                                    <a class="btn btn-sm btn-outline-primary" href="/gestionnaire/entretiens/<?= (int) $entretien['id'] ?>"><?= t('ouvrir_fiche') ?></a>
                                 </td>
                             </tr>
                             <?php endforeach; ?>
@@ -152,13 +152,13 @@ $carIcon = '<svg class="car-icon" viewBox="0 0 96 64" width="20" height="14" ari
                 $firstVisiblePage = max(1, $currentPage - 2);
                 $lastVisiblePage = min($totalPages, $currentPage + 2);
                 ?>
-                <nav aria-label="Pagination des réservations">
+                <nav aria-label="<?= t('pagination_reservations') ?>">
                     <ul class="pagination justify-content-center">
                         <li class="page-item <?= $currentPage <= 1 ? 'disabled' : '' ?>">
                             <?php if ($currentPage > 1): ?>
-                                <a class="page-link" href="<?= $escape($pageUrl($currentPage - 1)) ?>" aria-label="Page précédente">Précédent</a>
+                                <a class="page-link" href="<?= $escape($pageUrl($currentPage - 1)) ?>" aria-label="<?= t('page_precedente') ?>"><?= t('precedent') ?></a>
                             <?php else: ?>
-                                <span class="page-link">Précédent</span>
+                                <span class="page-link"><?= t('precedent') ?></span>
                             <?php endif; ?>
                         </li>
                         <?php if ($firstVisiblePage > 1): ?>
@@ -184,9 +184,9 @@ $carIcon = '<svg class="car-icon" viewBox="0 0 96 64" width="20" height="14" ari
                         <?php endif; ?>
                         <li class="page-item <?= $currentPage >= $totalPages ? 'disabled' : '' ?>">
                             <?php if ($currentPage < $totalPages): ?>
-                                <a class="page-link" href="<?= $escape($pageUrl($currentPage + 1)) ?>" aria-label="Page suivante">Suivant</a>
+                                <a class="page-link" href="<?= $escape($pageUrl($currentPage + 1)) ?>" aria-label="<?= t('page_suivante') ?>"><?= t('suivant') ?></a>
                             <?php else: ?>
-                                <span class="page-link">Suivant</span>
+                                <span class="page-link"><?= t('suivant') ?></span>
                             <?php endif; ?>
                         </li>
                     </ul>

@@ -6,30 +6,30 @@ $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUO
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <?php $pageTitle = 'Accueil'; include __DIR__ . '/includes/head.php'; ?>
+    <?php $pageTitle = t('accueil'); include __DIR__ . '/includes/head.php'; ?>
 </head>
 <body>
     <?php include __DIR__ . '/includes/navbar.php'; ?>
 
     <header class="home-hero">
-        <h1>L'entretien de votre voiture, en toute simplicité</h1>
-        <p>Découvrez nos prestations et gardez votre véhicule en bon état avec Car-ing.</p>
+        <h1><?= t('hero_titre') ?></h1>
+        <p><?= t('hero_texte') ?></p>
     </header>
 
     <main>
-        <h2 class="visually-hidden">Nos types d'entretien</h2>
+        <h2 class="visually-hidden"><?= t('nos_types_entretien') ?></h2>
         <?php if ($list === []): ?>
-            <p class="text-center text-muted py-5">Aucun type d'entretien disponible pour le moment.</p>
+            <p class="text-center text-muted py-5"><?= t('aucun_type_entretien') ?></p>
         <?php else: ?>
             <div class="service-grid">
                 <?php foreach ($list as $type): ?>
                     <article class="service-card">
                         <h3 class="service-card__title"><?= $escape($type['libelle']) ?></h3>
-                        <span class="service-card__time">Durée estimée : <?= $escape($type['temps_estimation']) ?></span>
+                        <span class="service-card__time"><?= t('duree_estimee') ?> <?= $escape($type['temps_estimation']) ?></span>
                         <p class="service-card__price"><?= number_format((int) ($type['prix'] ?? 0), 0, ',', ' ') ?> MGA</p>
                         <div class="service-card__detail">
                             <p><?= nl2br($escape($type['description'])) ?></p>
-                            <a href="<?= $escape($appBaseUrl) ?>login">Se connecter pour réserver</a>
+                            <a href="<?= $escape($appBaseUrl) ?>login"><?= t('se_connecter_pour_reserver') ?></a>
                         </div>
                     </article>
                 <?php endforeach; ?>

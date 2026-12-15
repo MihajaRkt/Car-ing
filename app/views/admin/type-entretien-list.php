@@ -8,7 +8,7 @@ $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUO
 <html lang="fr">
 
 <head>
-    <?php $pageTitle = 'Types d\'entretien'; include __DIR__ . '/../includes/head.php'; ?>
+    <?php $pageTitle = t('types_entretien'); include __DIR__ . '/../includes/head.php'; ?>
 </head>
 
 <body>
@@ -16,9 +16,9 @@ $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUO
     <main class="container">
         <header class="page-header">
             <div>
-                <p class="page-eyebrow">Administration</p>
-                <h1>Types d'entretien</h1>
-                <p class="page-header__lede">Gérer les types d'entretien disponibles.</p>
+                <p class="page-eyebrow"><?= t('administration') ?></p>
+                <h1><?= t('types_entretien') ?></h1>
+                <p class="page-header__lede"><?= t('gerer_types_disponibles') ?></p>
             </div>
             <a class="btn btn-primary" href="/admin/types-entretien/nouveau">Ajouter un type</a>
             <a class="btn btn-outline-secondary" href="/admin/types-entretien/corbeille">Corbeille <span class="badge text-bg-secondary"><?= $trashCount ?></span></a>
@@ -31,27 +31,27 @@ $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUO
         <?php if ($types === []): ?>
             <section class="panel">
                 <div class="panel-empty">
-                    <h2 class="panel-empty__title">Aucun type d'entretien</h2>
-                    <p class="panel-empty__text">Aucun type d'entretien n'est défini.</p>
-                    <a class="btn btn-primary" href="/admin/types-entretien/nouveau">Créer le premier type</a>
+                    <h2 class="panel-empty__title"><?= t('aucun_type_entretien') ?></h2>
+                    <p class="panel-empty__text"><?= t('aucun_type_defini') ?></p>
+                    <a class="btn btn-primary" href="/admin/types-entretien/nouveau"><?= t('creer_premier_type') ?></a>
                 </div>
             </section>
         <?php else: ?>
             <section class="panel" aria-labelledby="types-title">
                 <div class="panel-heading panel-heading--split">
-                    <h2 id="types-title" class="panel-title">Liste des types d'entretien</h2>
-                    <span class="panel-count"><?= count($types) ?> type<?= count($types) > 1 ? 's' : '' ?></span>
+                    <h2 id="types-title" class="panel-title"><?= t('liste_types_entretien') ?></h2>
+                    <span class="panel-count"><?= count($types) ?> <?= count($types) > 1 ? t('types') : t('type') ?></span>
                 </div>
                 <div class="table-responsive">
                     <table class="table table-striped table-hover align-middle mb-0">
                         <thead>
                             <tr>
                                 <th scope="col">ID</th>
-                                <th scope="col">Libellé</th>
-                                <th scope="col">Description</th>
-                                <th scope="col">Temps estimation</th>
-                                <th scope="col">Prix (MGA)</th>
-                                <th scope="col"><span class="visually-hidden">Actions</span></th>
+                                <th scope="col"><?= t('libelle') ?></th>
+                                <th scope="col"><?= t('description') ?></th>
+                                <th scope="col"><?= t('temps_estimation') ?></th>
+                                <th scope="col"><?= t('prix_mga') ?></th>
+                                <th scope="col"><span class="visually-hidden"><?= t('actions') ?></span></th>
                             </tr>
                         </thead>
                         <tbody>
