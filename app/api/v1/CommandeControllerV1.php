@@ -18,7 +18,7 @@ class CommandeControllerV1
     {
         $commande = CommandeModel::trouver($id);
 
-        if ($commande === null) {
+        if ($commande === null || !$commande) {
             Reponse::erreur("Commande inexistante", 404);
             return;
         }
