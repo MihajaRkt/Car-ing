@@ -212,4 +212,101 @@ class VehiculeModel
 
         return $stmt->rowCount() > 0;
     }
+
+    public function restore(int $id, int $proprietaireId): bool
+    {
+        $stmt = $this->db->prepare(
+            "UPDATE vehicule
+             SET etat = 'actif'
+             WHERE id = :id
+               AND id_proprietaire = :proprietaire_id
+               AND etat = 'supprime'"
+        );
+        $stmt->execute([
+            ':id' => $id,
+            ':proprietaire_id' => $proprietaireId,
+        ]);
+
+        return $stmt->rowCount() > 0;
+    }
+
+    public function permanentDelete(int $id, int $proprietaireId): bool
+    {
+        $stmt = $this->db->prepare(
+            "DELETE FROM vehicule
+             WHERE id = :id
+               AND id_proprietaire = :proprietaire_id
+               AND etat = 'supprime'"
+        );
+        $stmt->execute([
+            ':id' => $id,
+            ':proprietaire_id' => $proprietaireId,
+        ]);
+
+        return $stmt->rowCount() > 0;
+    }
+
+    /** @return array<int, array<string, mixed>> */
+    public function getDeletedVehicules(int $proprietaireId, string $search, int $limit, int $offset): array
+    {
+        $stmt = $this->db->prepare(
+            'SELECT v.id, v.nom, v.matricule, c.libelle AS categorie, m.libelle AS marque
+             FROM vehicule v
+             LEFT JOIN categorie c ON c.id = v.categorie
+             LEFT JOIN marque m ON m.id = v.marque
+             WHERE v.id_proprietaire = :proprietaire_id
+               AND v.etat = :etat
+               AND (
+                    :search = \'\'
+                    OR v.nom LIKE :search_nom
+                    OR v.matricule LIKE :search_matricule
+                    OR c.libelle LIKE :search_categorie
+                    OR m.libelle LIKE :search_marque
+               )
+             ORDER BY v.id DESC
+             LIMIT :limit OFFSET :offset'
+        );
+        $pattern = '%' . $search . '%';
+        $stmt->bindValue(':proprietaire_id', $proprietaireId, PDO::PARAM_INT);
+        $stmt->bindValue(':etat', 'supprime', PDO::PARAM_STR);
+        $stmt->bindValue(':search', $search, PDO::PARAM_STR);
+        $stmt->bindValue(':search_nom', $pattern, PDO::PARAM_STR);
+        $stmt->bindValue(':search_matricule', $pattern, PDO::PARAM_STR);
+        $stmt->bindValue(':search_categorie', $pattern, PDO::PARAM_STR);
+        $stmt->bindValue(':search_marque', $pattern, PDO::PARAM_STR);
+        $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+        $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
+        $stmt->execute();
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function countDeletedVehicules(int $proprietaireId, string $search): int
+    {
+        $stmt = $this->db->prepare(
+            'SELECT COUNT(*)
+             FROM vehicule v
+             LEFT JOIN categorie c ON c.id = v.categorie
+             LEFT JOIN marque m ON m.id = v.marque
+             WHERE v.id_proprietaire = :proprietaire_id
+               AND v.etat = :etat
+               AND (
+                    :search = \'\'
+                    OR v.nom LIKE :search_nom
+                    OR c.libelle LIKE :search_categorie
+                    OR m.libelle LIKE :search_marque
+               )'
+        );
+        $pattern = '%' . $search . '%';
+        $stmt->execute([
+            ':proprietaire_id' => $proprietaireId,
+            ':etat' => 'supprime',
+            ':search' => $search,
+            ':search_nom' => $pattern,
+            ':search_categorie' => $pattern,
+            ':search_marque' => $pattern,
+        ]);
+
+        return (int) $stmt->fetchColumn();
+    }
 }

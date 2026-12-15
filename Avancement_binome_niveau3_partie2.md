@@ -36,9 +36,9 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Corbeille et restauration | À faire | … |
+| 1 | Corbeille et restauration | ... | ... |
 | 2 | Alertes du tableau de bord | À faire | … |
-| 3 | Préférences de l'utilisateur | À faire | … |
+| 3 | Préférences de l'utilisateur | Terminé | 15/12/2026 |
 | 4 | Gestion de la perte de connexion | À faire | … |
 | 5 | Contrôle qualité final | À faire | … |
 | 6 | Jalon final du niveau 3 et démonstration | À faire | … |
@@ -49,19 +49,17 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Écran de la corbeille (éléments dont `deleted_at` est rempli) | [ ] | … | … |
-| Restauration d'un élément | [ ] | … | … |
-| Suppression définitive depuis la corbeille, réservée à l'administrateur | [ ] | … | … |
-| Restauration et suppression définitive écrites dans le journal | [ ] | … | … |
-| Règle appliquée aux données liées lors d'une restauration | [ ] | … | … |
+| Écran de la corbeille (éléments dont `deleted_at` est rempli) | [] | ... | ... |
+| Restauration d'un élément | [] | ... | ... |
+| Suppression définitive depuis la corbeille, réservée à l'administrateur | [] | ... | ... |
+| Restauration et suppression définitive écrites dans le journal | [] | ... | ... |
+| Règle appliquée aux données liées lors d'une restauration | [] | ... | ... |
 
 **Règle retenue pour les données liées (exemple : restaurer un client restaure-t-il ses commandes ?) et justification :**
 
-…
 
 **Question à trancher et réponse du binôme : faut-il vider la corbeille automatiquement après un certain délai ? Pourquoi ?**
 
-…
 
 ---
 
@@ -92,15 +90,23 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table des préférences (par exemple `UserPreference`) ajoutée au schéma | [ ] | … | … |
-| Choix de la langue (au moins deux langues pour les libellés principaux) | [ ] | … | … |
-| Activation et désactivation des notifications | [ ] | … | … |
-| Préférences enregistrées côté serveur | [ ] | … | … |
-| Préférences retrouvées après déconnexion puis connexion depuis un autre navigateur | [ ] | … | … |
+| Table des préférences (par exemple `UserPreference`) ajoutée au schéma | [x] | 15/12/2026 | ETU 2 |
+| Choix de la langue (au moins deux langues pour les libellés principaux) | [x] | 15/12/2026 | ETU 2 |
+| Activation et désactivation des notifications | [x] | 15/12/2026 | ETU 2 |
+| Préférences enregistrées côté serveur | [x] | 15/12/2026 | ETU 2 |
+| Préférences retrouvées après déconnexion puis connexion depuis un autre navigateur | [x] | 15/12/2026 | ETU 2 |
 
 **Organisation retenue pour les textes traduits (fichiers de langue, tableau, autre) et justification :**
 
-…
+Les textes traduits sont organisés dans un fichier PHP unique `app/lang/translations.php` utilisant des tableaux associatifs où chaque clé correspond à un identifiant de traduction et la valeur est un tableau à deux éléments : `[français, anglais]` (ex: `'mes_vehicules' => ['Mes véhicules', 'My vehicles']`).
+
+Une fonction globale `t(string $key)` est définie dans ce fichier pour récupérer la traduction selon la langue courante stockée dans `$GLOBALS['current_lang']` (définie dans `head.php` depuis la session utilisateur).
+
+Justification :
+- Simplicité : pas de dépendance externe, code natif PHP
+- Performance : fichier inclus une seule fois, accès direct aux tableaux
+- Maintenance facile : toutes les traductions centralisées dans un seul fichier
+- Extensible : ajouter une langue = ajouter un élément dans chaque tableau
 
 ---
 

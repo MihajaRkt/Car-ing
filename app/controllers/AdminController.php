@@ -333,6 +333,172 @@ class AdminController
         ]);
     }
 
+    public function corbeille(): void
+    {
+        if (!$this->requireAdmin()) {
+            return;
+        }
+
+        $db = Flight::db();
+        $request = Flight::request();
+        $search = is_string($request->query->search ?? '') ? $request->query->search : '';
+        $rawPage = $request->query->page ?? 1;
+        $page = is_scalar($rawPage) ? filter_var($rawPage, FILTER_VALIDATE_INT) : false;
+        $page = $page === false || $page < 1 ? 1 : $page;
+
+        $vehiculeModel = new \app\models\VehiculeModel($db);
+        $appSettingModel = new \app\models\AppSettingModel($db);
+        $perPage = $appSettingModel->getPaginationPageSize();
+
+        // Get all deleted vehicles across all users (admin sees all)
+        $stmt = $db->prepare(
+            'SELECT v.id, v.nom, v.matricule, c.libelle AS categorie, m.libelle AS marque, u.prenom, u.nom AS user_nom, u.email
+             FROM vehicule v
+             LEFT JOIN categorie c ON c.id = v.categorie
+             LEFT JOIN marque m ON m.id = v.marque
+             LEFT JOIN users u ON u.id = v.id_proprietaire
+             WHERE v.etat = :etat
+               AND (
+                    :search = \'\'
+                    OR v.nom LIKE :search_nom
+                    OR v.matricule LIKE :search_matricule
+                    OR c.libelle LIKE :search_categorie
+                    OR m.libelle LIKE :search_marque
+                    OR u.prenom LIKE :search_user
+                    OR u.nom LIKE :search_user
+                    OR u.email LIKE :search_user
+               )
+             ORDER BY v.id DESC
+             LIMIT :limit OFFSET :offset'
+        );
+        $pattern = '%' . $search . '%';
+        $stmt->bindValue(':etat', 'supprime', PDO::PARAM_STR);
+        $stmt->bindValue(':search', $search, PDO::PARAM_STR);
+        $stmt->bindValue(':search_nom', $pattern, PDO::PARAM_STR);
+        $stmt->bindValue(':search_matricule', $pattern, PDO::PARAM_STR);
+        $stmt->bindValue(':search_categorie', $pattern, PDO::PARAM_STR);
+        $stmt->bindValue(':search_marque', $pattern, PDO::PARAM_STR);
+        $stmt->bindValue(':search_user', $pattern, PDO::PARAM_STR);
+        $stmt->bindValue(':limit', $perPage, PDO::PARAM_INT);
+        $stmt->bindValue(':offset', ($page - 1) * $perPage, PDO::PARAM_INT);
+        $stmt->execute();
+        $liste = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        // Count total
+        $stmt = $db->prepare(
+            'SELECT COUNT(*)
+             FROM vehicule v
+             LEFT JOIN categorie c ON c.id = v.categorie
+             LEFT JOIN marque m ON m.id = v.marque
+             LEFT JOIN users u ON u.id = v.id_proprietaire
+             WHERE v.etat = :etat
+               AND (
+                    :search = \'\'
+                    OR v.nom LIKE :search_nom
+                    OR v.matricule LIKE :search_matricule
+                    OR c.libelle LIKE :search_categorie
+                    OR m.libelle LIKE :search_marque
+                    OR u.prenom LIKE :search_user
+                    OR u.nom LIKE :search_user
+                    OR u.email LIKE :search_user
+               )'
+        );
+        $stmt->bindValue(':etat', 'supprime', PDO::PARAM_STR);
+        $stmt->bindValue(':search', $search, PDO::PARAM_STR);
+        $stmt->bindValue(':search_nom', $pattern, PDO::PARAM_STR);
+        $stmt->bindValue(':search_matricule', $pattern, PDO::PARAM_STR);
+        $stmt->bindValue(':search_categorie', $pattern, PDO::PARAM_STR);
+        $stmt->bindValue(':search_marque', $pattern, PDO::PARAM_STR);
+        $stmt->bindValue(':search_user', $pattern, PDO::PARAM_STR);
+        $stmt->execute();
+        $totalResults = (int) $stmt->fetchColumn();
+
+        $totalPages = max(1, (int) ceil($totalResults / $perPage));
+        $page = min($page, $totalPages);
+
+        Flight::render('admin/corbeille', [
+            'liste' => $liste,
+            'search' => $search,
+            'currentPage' => $page,
+            'totalPages' => $totalPages,
+            'totalResults' => $totalResults,
+        ]);
+    }
+
+    public function corbeilleRestaurer(int $id): void
+    {
+        if (!$this->requireAdmin()) {
+            return;
+        }
+
+        $db = Flight::db();
+        $user = $_SESSION['user'] ?? null;
+        $adminId = is_array($user) ? (int) $user['id'] : 0;
+
+        // Get vehicle info before restore for audit log
+        $stmt = $db->prepare(
+            'SELECT v.*, u.prenom, u.nom AS user_nom FROM vehicule v
+             LEFT JOIN users u ON u.id = v.id_proprietaire
+             WHERE v.id = :id AND v.etat = \'supprime\''
+        );
+        $stmt->execute([':id' => $id]);
+        $vehicule = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if ($vehicule === false) {
+            Flight::redirect('/admin/corbeille?error=not_found');
+            return;
+        }
+
+        $vehiculeModel = new \app\models\VehiculeModel($db);
+        $success = $vehiculeModel->restore($id, (int) $vehicule['id_proprietaire']);
+
+        if ($success) {
+            // Log restoration
+            $auditLog = new AuditLogModel($db);
+            $auditLog->log($adminId, 'VEHICLE_RESTORED', 'vehicule', $id, 'Véhicule restauré: ' . ($vehicule['nom'] ?? '') . ' (' . ($vehicule['matricule'] ?? '') . ') par ' . ($vehicule['prenom'] ?? '') . ' ' . ($vehicule['user_nom'] ?? ''));
+            Flight::redirect('/admin/corbeille?restored=1');
+        } else {
+            Flight::redirect('/admin/corbeille?error=restore_failed');
+        }
+    }
+
+    public function corbeilleSupprimerDefinitif(int $id): void
+    {
+        if (!$this->requireAdmin()) {
+            return;
+        }
+
+        $db = Flight::db();
+        $user = $_SESSION['user'] ?? null;
+        $adminId = is_array($user) ? (int) $user['id'] : 0;
+
+        // Get vehicle info before permanent delete for audit log
+        $stmt = $db->prepare(
+            'SELECT v.*, u.prenom, u.nom AS user_nom FROM vehicule v
+             LEFT JOIN users u ON u.id = v.id_proprietaire
+             WHERE v.id = :id AND v.etat = \'supprime\''
+        );
+        $stmt->execute([':id' => $id]);
+        $vehicule = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if ($vehicule === false) {
+            Flight::redirect('/admin/corbeille?error=not_found');
+            return;
+        }
+
+        $vehiculeModel = new \app\models\VehiculeModel($db);
+        $success = $vehiculeModel->permanentDelete($id, (int) $vehicule['id_proprietaire']);
+
+        if ($success) {
+            // Log permanent deletion
+            $auditLog = new AuditLogModel($db);
+            $auditLog->log($adminId, 'VEHICLE_PERMANENTLY_DELETED', 'vehicule', $id, 'Véhicule supprimé définitivement: ' . ($vehicule['nom'] ?? '') . ' (' . ($vehicule['matricule'] ?? '') . ') par ' . ($vehicule['prenom'] ?? '') . ' ' . ($vehicule['user_nom'] ?? ''));
+            Flight::redirect('/admin/corbeille?deleted=1');
+        } else {
+            Flight::redirect('/admin/corbeille?error=delete_failed');
+        }
+    }
+
     private function validateTypeEntretien(array $values): array
     {
         $errors = [];
