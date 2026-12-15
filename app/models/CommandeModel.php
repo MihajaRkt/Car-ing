@@ -1,4 +1,9 @@
 <?php
+namespace app\models;
+
+use Flight;
+use PDO;
+
 class CommandeModel
 {
     public static function lister(): array
@@ -8,7 +13,7 @@ class CommandeModel
             ->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public static function trouver(int $id): ?array
+    public static function trouver(int $id)
     {
         // TODO : requête préparée, retourne null si absent
         $pdo = Flight::db();
@@ -17,7 +22,7 @@ class CommandeModel
         return $st->fetch(PDO::FETCH_ASSOC);
     }
 
-    public static function creer(array $data): int
+    public static function creer(array $data)
     {
         // TODO : INSERT, retourne l'id créé
         $pdo = Flight::db();
@@ -36,7 +41,7 @@ class CommandeModel
         return $pdo->lastInsertId();
     }
 
-    public static function modifier(int $id, array $data): bool
+    public static function modifier(int $id, array $data) 
     {
         // TODO : UPDATE, retourne false si aucune ligne modifiée
         $pdo = Flight::db();
@@ -65,7 +70,7 @@ class CommandeModel
         ]);
     }
 
-    public static function supprimer(int $id): bool
+    public static function supprimer(int $id)
     {
         // TODO : DELETE
         $pdo = Flight::db();
