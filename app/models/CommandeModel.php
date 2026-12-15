@@ -4,7 +4,7 @@ class CommandeModel
     public static function lister(): array
     {
         $pdo = Flight::db();
-        return $pdo->query('SELECT * FROM commandes ORDER BY id')
+        return $pdo->query('SELECT * FROM commande ORDER BY id')
             ->fetchAll(PDO::FETCH_ASSOC);
     }
 
@@ -12,7 +12,7 @@ class CommandeModel
     {
         // TODO : requête préparée, retourne null si absent
         $pdo = Flight::db();
-        $st = $pdo->prepare("SELECT * FROM commandes where id = ?");
+        $st = $pdo->prepare("SELECT * FROM commande where id = ?");
         $st->execute([(string) $id]);
         return $st->fetch(PDO::FETCH_ASSOC);
     }
@@ -69,7 +69,7 @@ class CommandeModel
     {
         // TODO : DELETE
         $pdo = Flight::db();
-        $st = $pdo->prepare("DELETE FROM commandes where id = ?");
+        $st = $pdo->prepare("DELETE FROM commande where id = ?");
         if ($st === false) {
             return false;
         }
