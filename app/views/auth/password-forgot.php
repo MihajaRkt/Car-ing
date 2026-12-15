@@ -36,6 +36,7 @@ $pageTitle = t('titre_mot_de_passe_oublie');
                         <?php endif; ?>
 
                         <form method="post" action="<?= $escape(rtrim(defined('BASE_URL') ? BASE_URL : '', '/') . '/') ?>password-reset/request">
+                            <input type="hidden" name="csrf_token" value="<?= $escape($csrfToken ?? '') ?>">
                             <div class="mb-3">
                                 <label for="email" class="form-label"><?= t('email') ?></label>
                                 <input id="email" name="email" type="email" class="form-control <?= $invalidClass($errors, 'email') ?>" value="<?= $escape($values['email'] ?? '') ?>" autocomplete="email" required>

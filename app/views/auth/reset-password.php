@@ -41,6 +41,7 @@ $pageTitle = t('reinitialiser_mot_de_passe');
 
                         <form method="post" action="<?= $escape(rtrim(defined('BASE_URL') ? BASE_URL : '', '/') . '/') ?>auth/reset-password">
                             <input type="hidden" name="token" value="<?= $escape($token) ?>">
+                            <input type="hidden" name="csrf_token" value="<?= $escape($csrfToken ?? '') ?>">
 
                             <div class="mb-3">
                                 <label for="password" class="form-label"><?= t('nouveau_mot_de_passe') ?></label>

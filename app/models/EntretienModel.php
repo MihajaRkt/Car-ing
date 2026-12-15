@@ -79,7 +79,7 @@ class EntretienModel
              LEFT JOIN paiement p ON p.id_entretien = ev.id
              WHERE ev.id_user = :user_id' . $searchClause . '
              ORDER BY ev.dateEntretien DESC, ev.id DESC'
-            . ' LIMIT :limit OFFSET :offset'
+                . ' LIMIT :limit OFFSET :offset'
         );
         $stmt->bindValue(':user_id', $userId, PDO::PARAM_INT);
         foreach ($params as $placeholder => $value) {
@@ -143,8 +143,8 @@ class EntretienModel
              LEFT JOIN statutEntretien s ON s.id = ev.statutEntretien
              LEFT JOIN typeEntretien t ON t.id = ev.typeEntretien
              LEFT JOIN paiement p ON p.id_entretien = ev.id'
-             . $where
-             . ' ORDER BY ev.dateEntretien DESC, ev.id DESC LIMIT :limit OFFSET :offset'
+                . $where
+                . ' ORDER BY ev.dateEntretien DESC, ev.id DESC LIMIT :limit OFFSET :offset'
         );
         foreach ($params as $placeholder => $value) {
             $stmt->bindValue(
@@ -171,11 +171,50 @@ class EntretienModel
             'SELECT COUNT(*)
              FROM entretienVehicule ev
              JOIN vehicule v ON v.id = ev.vehicule'
-             . $where
+                . $where
         );
         $stmt->execute($params);
 
         return (int) $stmt->fetchColumn();
+    }
+
+    public function countOverdueForAdmin(): int
+    {
+        $stmt = $this->db->query(
+            "SELECT COUNT(*)
+             FROM entretienVehicule ev
+             JOIN statutEntretien s ON s.id = ev.statutEntretien
+             WHERE ev.dateEntretien < date('now')
+               AND lower(trim(s.libelle)) IN ('en attente', 'en cours')"
+        );
+
+        return (int) $stmt->fetchColumn();
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
+     */
+    public function getOverdueForAdmin(int $limit, int $offset): array
+    {
+        $stmt = $this->db->prepare(
+            "SELECT ev.id, ev.dateEntretien, v.nom,
+                    s.libelle AS statut, t.libelle AS type,
+                    client.nom AS client_nom, client.prenom AS client_prenom
+             FROM entretienVehicule ev
+             JOIN vehicule v ON v.id = ev.vehicule
+             JOIN statutEntretien s ON s.id = ev.statutEntretien
+             LEFT JOIN typeEntretien t ON t.id = ev.typeEntretien
+             LEFT JOIN users client ON client.id = ev.id_user
+             WHERE ev.dateEntretien < date('now')
+               AND lower(trim(s.libelle)) IN ('en attente', 'en cours')
+             ORDER BY ev.dateEntretien ASC, ev.id ASC
+             LIMIT :limit OFFSET :offset"
+        );
+        $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+        $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
+        $stmt->execute();
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
     public function getEntretienId(int $id, int $userId)
@@ -201,6 +240,30 @@ class EntretienModel
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
         return $row === false ? null : $row;
     }
+
+    public function getEntretienIdWithoutCurrentUser(int $id)
+    {
+        $stmt = $this->db->prepare(
+            'SELECT ev.id, ev.dateEntretien, v.nom, c.libelle AS categorie,
+                    m.libelle AS marque, s.libelle AS statut, t.libelle AS type,
+                    t.prix, p.montant AS montant_paye, p.devise AS devise_paiement,
+                    p.statut AS statut_paiement
+             FROM entretienVehicule ev
+             JOIN vehicule v ON v.id = ev.vehicule
+             LEFT JOIN categorie c ON c.id = v.categorie
+             LEFT JOIN marque m ON m.id = v.marque
+             LEFT JOIN statutEntretien s ON s.id = ev.statutEntretien
+             LEFT JOIN typeEntretien t ON t.id = ev.typeEntretien
+             LEFT JOIN paiement p ON p.id_entretien = ev.id
+             WHERE ev.id = :id'
+        );
+        $stmt->execute([
+            ':id' => $id,
+        ]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        return $row === false ? null : $row;
+    }
+
 
     public function getStatusHistory(int $entretienId): array
     {
@@ -250,6 +313,14 @@ class EntretienModel
 
     public function create(int $vehicule, string $dateEntretien, int $typeEntretien, int $userId, int $statutEntretien = 1): int
     {
+        $typeStmt = $this->db->prepare(
+            'SELECT 1 FROM typeEntretien WHERE id = ? AND deleted_at IS NULL'
+        );
+        $typeStmt->execute([$typeEntretien]);
+        if ($typeStmt->fetchColumn() === false) {
+            throw new DomainException("Ce type d'entretien n'est plus disponible.");
+        }
+
         $stmt = $this->db->prepare(
             'INSERT INTO entretienVehicule (vehicule, dateEntretien, typeEntretien, statutEntretien, id_user)
              VALUES (:vehicule, :dateEntretien, :typeEntretien, :statutEntretien, :id_user)'

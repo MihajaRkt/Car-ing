@@ -5,6 +5,7 @@ use app\controllers\ApiExampleController;
 use app\controllers\AuthController;
 use app\controllers\EntretienController;
 use app\controllers\InterfaceController;
+use app\controllers\TypeEntretienController;
 use app\controllers\VehiculeController;
 use app\middlewares\RoleMiddleware;
 use app\middlewares\SecurityHeadersMiddleware;
@@ -36,6 +37,7 @@ $router->group('', function (Router $router) use ($app) {
 	$auth = new AuthController();
 	$router->get('/', [$auth, 'home']);
 	$router->get('/login', [$auth, 'showLogin']);
+	$router->post('/login', [$auth, 'postLogin']);
 	$router->get('/mdp-forgot', [$auth, 'formOubliPassword']);
 	$router->get('/password-reset/request', [$auth, 'requestPasswordReset']);
 	$router->post('/password-reset/request', [$auth, 'requestPasswordReset']);
@@ -43,7 +45,9 @@ $router->group('', function (Router $router) use ($app) {
 	$router->post('/auth/reset-password', [$auth, 'processResetPassword']);
 	$router->get('/register', [$auth, 'showRegister']);
 	$router->post('/register', [$auth, 'postRegister']);
-	$router->post('/login', [$auth, 'postLogin']);
+	$router->get('/auth/verify-email', [$auth, 'verifyEmail']);
+	$router->post('/auth/verify-email/resend', [$auth, 'resendVerificationEmail']);
+	$router->get('/auth/verify-email-change', [$auth, 'verifyEmailChange']);
 	$router->post('/api/validate/register', [$auth, 'validateRegisterAjax']);
 	$router->post('/api/validate/login', [$auth, 'validateLoginAjax']);
 	$router->post('/reinitialize', [$auth, 'reinitialiser']);
@@ -59,6 +63,10 @@ $router->group('', function (Router $router) use ($app) {
 		$router->post('/profile/modifier', [$auth, 'editProfile']);
 		$router->get('/profile/password', [$auth, 'changePassword']);
 		$router->post('/profile/password', [$auth, 'changePassword']);
+		$router->get('/profile/email', [$auth, 'changeEmail']);
+		$router->post('/profile/email', [$auth, 'changeEmail']);
+		$router->post('/profile/email/cancel', [$auth, 'cancelEmailChange']);
+		$router->post('/profile/email/resend', [$auth, 'resendEmailChange']);
 	}, [new RoleMiddleware(['client', 'gestionnaire', 'admin'])]);
 
 	$router->group('', function (Router $router) {
@@ -83,6 +91,7 @@ $router->group('', function (Router $router) use ($app) {
 		$entretien = new EntretienController();
 		$router->get('/entretiens', [$entretien, 'getAll']);
 		$router->get('/entretiens/@id', [$entretien, 'find']);
+		$router->get('/entretiensAdmin/@id', [$entretien, 'findWithoutUser']);
 		$router->get('/services', [$entretien, 'services']);
 	}, [new RoleMiddleware(['client', 'gestionnaire', 'admin'])]);
 
@@ -95,14 +104,20 @@ $router->group('', function (Router $router) use ($app) {
 
 	$router->group('', function (Router $router) {
 		$admin = new AdminController();
+		$typeEntretien = new TypeEntretienController();
 		$router->get('/admin', [$admin, 'dashboard']);
+		$router->get('/admin/entretiens-en-retard', [$admin, 'overdueEntretiens']);
 		$router->get('/admin/users', [$admin, 'users']);
 		$router->post('/admin/users/@id/role', [$admin, 'updateUserRole']);
-		$router->get('/admin/types-entretien', [$admin, 'typeEntretienList']);
-		$router->get('/admin/types-entretien/nouveau', [$admin, 'typeEntretienForm']);
-		$router->post('/admin/types-entretien/creer', [$admin, 'typeEntretienCreate']);
-		$router->get('/admin/types-entretien/@id/supprimer', [$admin, 'typeEntretienDeleteConfirm']);
-		$router->post('/admin/types-entretien/@id/supprimer', [$admin, 'typeEntretienDelete']);
+		$router->get('/admin/types-entretien', [$typeEntretien, 'index']);
+		$router->get('/admin/types-entretien/corbeille', [$typeEntretien, 'trash']);
+		$router->get('/admin/types-entretien/nouveau', [$typeEntretien, 'createForm']);
+		$router->post('/admin/types-entretien/creer', [$typeEntretien, 'create']);
+		$router->get('/admin/types-entretien/@id/supprimer', [$typeEntretien, 'deleteConfirm']);
+		$router->post('/admin/types-entretien/@id/supprimer', [$typeEntretien, 'moveToTrash']);
+		$router->post('/admin/types-entretien/@id/restaurer', [$typeEntretien, 'restore']);
+		$router->get('/admin/types-entretien/@id/suppression-definitive', [$typeEntretien, 'permanentDeleteConfirm']);
+		$router->post('/admin/types-entretien/@id/suppression-definitive', [$typeEntretien, 'permanentDelete']);
 		$router->get('/admin/journal', [$admin, 'journal']);
 		$router->get('/admin/corbeille', [$admin, 'corbeille']);
 		$router->post('/admin/corbeille/@id/restaurer', [$admin, 'corbeilleRestaurer']);

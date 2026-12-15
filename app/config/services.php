@@ -88,6 +88,17 @@ if (Debugger::$showBar === true && php_sapi_name() !== 'cli') {
 // SQLite Example:
 $dsn = 'sqlite:' . $config['database']['file_path'];
 
+$appBaseUrl = $config['app']['base_url'] ?? getenv('APP_BASE_URL');
+if (!is_string($appBaseUrl) || trim($appBaseUrl) === '') {
+	$appBaseUrl = 'http://localhost:8000';
+}
+$mailFrom = $config['mail']['from'] ?? getenv('MAIL_FROM');
+if (!is_string($mailFrom) || trim($mailFrom) === '') {
+	$mailFrom = 'no-reply@localhost.localdomain';
+}
+$app->set('app.base_url', rtrim($appBaseUrl, '/'));
+$app->set('mail.from', $mailFrom);
+
 // Register Flight::db() service
 // In development, use PdoQueryCapture to log queries; in production, use PdoWrapper for performance.
 $pdoClass = Debugger::$showBar === true ? PdoQueryCapture::class : PdoWrapper::class;

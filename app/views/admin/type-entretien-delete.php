@@ -1,12 +1,13 @@
 <?php
 $type = $type ?? [];
+$csrfToken = $csrfToken ?? '';
 $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 ?>
 <!DOCTYPE html>
 <html lang="fr">
 
 <head>
-    <?php $pageTitle = t('supprimer_type'); include __DIR__ . '/../includes/head.php'; ?>
+    <?php $pageTitle = 'Mettre un type à la corbeille'; include __DIR__ . '/../includes/head.php'; ?>
 </head>
 
 <body>
@@ -14,14 +15,13 @@ $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUO
     <main class="container">
         <section class="form-panel confirmation-panel">
             <header class="form-heading">
-                <p class="form-eyebrow"><?= t('administration') ?></p>
-                <h1><?= t('supprimer_type') ?></h1>
+                <p class="form-eyebrow">Administration</p>
+                <h1>Mettre un type à la corbeille</h1>
             </header>
 
             <div class="confirmation-note">
-                <p><strong><?= t('attention_irreversible') ?></strong></p>
-                <p><?= t('le_type_entretien') ?> <strong><?= $escape($type['libelle']) ?></strong> <?= t('sera_supprime_definitivement') ?></p>
-                <p><?= t('entretiens_associes_conserveront') ?></p>
+                <p>Le type d'entretien <strong><?= $escape($type['libelle']) ?></strong> sera masqué des nouveaux formulaires et pourra être restauré depuis la corbeille.</p>
+                <p>Les entretiens déjà associés et leur historique ne seront ni supprimés ni modifiés.</p>
             </div>
 
             <dl class="data-list">
@@ -44,10 +44,11 @@ $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUO
             </dl>
 
             <form method="post" action="/admin/types-entretien/<?= (int) $type['id'] ?>/supprimer">
+                <input type="hidden" name="csrf_token" value="<?= $escape($csrfToken) ?>">
                 <input type="hidden" name="confirm_delete" value="1">
                 <div class="form-actions mt-4">
-                    <button type="submit" class="btn btn-danger"><?= t('confirmer_suppression_type') ?></button>
-                    <a href="/admin/types-entretien" class="btn btn-outline-secondary"><?= t('annuler') ?></a>
+                    <button type="submit" class="btn btn-warning">Confirmer la mise à la corbeille</button>
+                    <a href="/admin/types-entretien" class="btn btn-outline-secondary">Annuler</a>
                 </div>
             </form>
         </section>

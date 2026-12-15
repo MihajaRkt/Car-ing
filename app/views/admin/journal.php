@@ -17,11 +17,14 @@ $pageUrl = static fn(int $page): string => '/admin/journal?' . http_build_query(
 ]);
 
 $actionLabels = [
-    'LOGIN_FAILED' => t('connexion_echouee'),
-    'LOGIN_SUCCESS' => t('connexion_reussie'),
-    'ROLE_CHANGED' => t('changement_role'),
-    'VEHICLE_DELETED' => t('suppression_vehicule'),
-    'TYPE_ENTRETIEN_DELETED' => t('suppression_type_entretien'),
+    'LOGIN_FAILED' => 'Connexion échouée',
+    'LOGIN_SUCCESS' => 'Connexion réussie',
+    'ROLE_CHANGED' => 'Changement de rôle',
+    'VEHICLE_DELETED' => 'Suppression véhicule (logique)',
+    'TYPE_ENTRETIEN_DELETED' => 'Suppression type d\'entretien',
+    'TYPE_ENTRETIEN_TRASHED' => 'Type d\'entretien déplacé dans la corbeille',
+    'TYPE_ENTRETIEN_RESTORED' => 'Type d\'entretien restauré',
+    'TYPE_ENTRETIEN_PERMANENTLY_DELETED' => 'Type d\'entretien supprimé définitivement',
 ];
 ?>
 <!DOCTYPE html>

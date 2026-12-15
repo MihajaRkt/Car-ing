@@ -6,6 +6,7 @@ namespace app\middlewares;
 
 use Flight;
 use app\models\AppSettingModel;
+use app\models\UserModel;
 use RuntimeException;
 
 final class RoleMiddleware
@@ -44,7 +45,22 @@ final class RoleMiddleware
             return false;
         }
 
-        $role = strtolower((string) ($user['role'] ?? ''));
+        $freshUser = (new UserModel(Flight::db()))->findById((int) ($user['id'] ?? 0));
+        if (!is_array($freshUser)) {
+            unset($_SESSION['user'], $_SESSION['auth_token'], $_SESSION['auth_expires_at']);
+            Flight::redirect('/login');
+            return false;
+        }
+        if (empty($freshUser['email_verified_at'])) {
+            unset($_SESSION['user'], $_SESSION['auth_token'], $_SESSION['auth_expires_at']);
+            $_SESSION['verification_required'] = true;
+            Flight::redirect('/login?verificationRequired=1');
+            return false;
+        }
+
+        unset($freshUser['password_hash']);
+        $_SESSION['user'] = $freshUser;
+        $role = strtolower((string) ($freshUser['role'] ?? ''));
         if (!\in_array($role, $this->allowedRoles, true)) {
             \ob_start();
             Flight::render('errors/error', [

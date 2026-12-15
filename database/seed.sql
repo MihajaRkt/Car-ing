@@ -7,13 +7,13 @@ INSERT INTO role (id, nom) VALUES
 
 -- 2. Utilisateurs (mot de passe : "password123")
 -- Hash généré avec password_hash('password123', PASSWORD_DEFAULT)
-INSERT INTO users (id, nom, prenom, email, password_hash, idrole, telephone) VALUES
-    (1, 'Rakoto',  'Jean',    'admin@test.mg',        '$2y$10$c1aGL7.KZs.VX5EfI44yAemUpQ7TxbD9wV.4wm19y2P6/FLbk8Dl2', 1, '0341234567'),
-    (2, 'Rabe',    'Marie',   'marie@test.mg',        '$2y$10$c1aGL7.KZs.VX5EfI44yAemUpQ7TxbD9wV.4wm19y2P6/FLbk8Dl2', 2, '0332345678'),
-    (3, 'Randria', 'Paul',    'paul@test.mg',         '$2y$10$c1aGL7.KZs.VX5EfI44yAemUpQ7TxbD9wV.4wm19y2P6/FLbk8Dl2', 2, '0323456789'),
-    (4, 'Rasoa',   'Julie',   'julie@test.mg',        '$2y$10$c1aGL7.KZs.VX5EfI44yAemUpQ7TxbD9wV.4wm19y2P6/FLbk8Dl2', 2, '0344567890'),
-    (5, 'Andria',  'Marc',    'marc@test.mg',         '$2y$10$c1aGL7.KZs.VX5EfI44yAemUpQ7TxbD9wV.4wm19y2P6/FLbk8Dl2', 3, '0335678901'),
-    (6, 'Ravelo',  'Sophie',  'sophie@test.mg',       '$2y$10$c1aGL7.KZs.VX5EfI44yAemUpQ7TxbD9wV.4wm19y2P6/FLbk8Dl2', 3, '0346789012');
+INSERT INTO users (id, nom, prenom, email, email_verified_at, new_email, new_email_token_hash, new_email_token_expires_at, password_hash, idrole, telephone) VALUES
+    (1, 'Rakoto',  'Jean',    'admin@test.mg',        strftime('%s','now'), NULL, NULL, NULL, '$2y$10$c1aGL7.KZs.VX5EfI44yAemUpQ7TxbD9wV.4wm19y2P6/FLbk8Dl2', 1, '0341234567'),
+    (2, 'Rabe',    'Marie',   'marie@test.mg',        strftime('%s','now'), NULL, NULL, NULL, '$2y$10$c1aGL7.KZs.VX5EfI44yAemUpQ7TxbD9wV.4wm19y2P6/FLbk8Dl2', 2, '0332345678'),
+    (3, 'Randria', 'Paul',    'paul@test.mg',         strftime('%s','now'), NULL, NULL, NULL, '$2y$10$c1aGL7.KZs.VX5EfI44yAemUpQ7TxbD9wV.4wm19y2P6/FLbk8Dl2', 2, '0323456789'),
+    (4, 'Rasoa',   'Julie',   'julie@test.mg',        strftime('%s','now'), NULL, NULL, NULL, '$2y$10$c1aGL7.KZs.VX5EfI44yAemUpQ7TxbD9wV.4wm19y2P6/FLbk8Dl2', 2, '0344567890'),
+    (5, 'Andria',  'Marc',    'marc@test.mg',         strftime('%s','now'), NULL, NULL, NULL, '$2y$10$c1aGL7.KZs.VX5EfI44yAemUpQ7TxbD9wV.4wm19y2P6/FLbk8Dl2', 3, '0335678901'),
+    (6, 'Ravelo',  'Sophie',  'sophie@test.mg',       strftime('%s','now'), NULL, NULL, NULL, '$2y$10$c1aGL7.KZs.VX5EfI44yAemUpQ7TxbD9wV.4wm19y2P6/FLbk8Dl2', 3, '0346789012');
 
 -- 3. Tentatives de connexion
 INSERT INTO login_attempts (email, failed_attempts, locked_until) VALUES

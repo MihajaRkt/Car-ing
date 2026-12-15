@@ -12,6 +12,10 @@ CREATE TABLE IF NOT EXISTS users (
     nom TEXT NOT NULL,
     prenom TEXT NOT NULL,
     email TEXT NOT NULL UNIQUE,
+    email_verified_at INTEGER,
+    new_email TEXT,
+    new_email_token_hash TEXT,
+    new_email_token_expires_at INTEGER,
     password_hash TEXT NOT NULL,
     idrole INTEGER NOT NULL,
     telephone TEXT NOT NULL,
@@ -74,7 +78,8 @@ CREATE TABLE typeEntretien (
     libelle TEXT NOT NULL,
     description TEXT NOT NULL,
     temps_estimation TEXT NOT NULL,
-    prix INTEGER NOT NULL DEFAULT 0 CHECK (prix >= 0)
+    prix INTEGER NOT NULL DEFAULT 0 CHECK (prix >= 0),
+    deleted_at INTEGER
 );
 
 DROP TABLE IF EXISTS vehicule;

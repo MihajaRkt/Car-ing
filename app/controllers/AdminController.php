@@ -8,7 +8,6 @@ use app\models\AppSettingModel;
 use app\models\AuditLogModel;
 use app\models\EntretienModel;
 use app\models\StatutEntretienModel;
-use app\models\TypeEntretienModel;
 use app\models\UserModel;
 use Flight;
 use PDOException;
@@ -62,6 +61,7 @@ class AdminController
         $completedEntretiens = (int) $stmt->fetchColumn();
 
         $statuts = (new StatutEntretienModel($db))->getAll();
+        $overdueEntretiens = (new EntretienModel($db))->countOverdueForAdmin();
 
         Flight::render('admin/dashboard', [
             'totalRevenue' => $totalRevenue,
@@ -69,7 +69,34 @@ class AdminController
             'totalVehicles' => $totalVehicles,
             'totalEntretiens' => $totalEntretiens,
             'completedEntretiens' => $completedEntretiens,
+            'overdueEntretiens' => $overdueEntretiens,
             'statuts' => $statuts,
+        ]);
+    }
+
+    public function overdueEntretiens(): void
+    {
+        if (!$this->requireAdmin()) {
+            return;
+        }
+
+        $request = Flight::request();
+        $rawPage = $request->query->page ?? 1;
+        $page = is_scalar($rawPage) ? filter_var($rawPage, FILTER_VALIDATE_INT) : false;
+        $page = $page === false || $page < 1 ? 1 : $page;
+
+        $db = Flight::db();
+        $entretiens = new EntretienModel($db);
+        $perPage = (new AppSettingModel($db))->getPaginationPageSize();
+        $totalResults = $entretiens->countOverdueForAdmin();
+        $totalPages = max(1, (int) ceil($totalResults / $perPage));
+        $page = min($page, $totalPages);
+
+        Flight::render('admin/entretiens-en-retard', [
+            'liste' => $entretiens->getOverdueForAdmin($perPage, ($page - 1) * $perPage),
+            'currentPage' => $page,
+            'totalPages' => $totalPages,
+            'totalResults' => $totalResults,
         ]);
     }
 
@@ -134,152 +161,6 @@ class AdminController
         Flight::redirect('/admin/users');
     }
 
-    public function typeEntretienList(): void
-    {
-        if (!$this->requireAdmin()) {
-            return;
-        }
-
-        $types = (new TypeEntretienModel(Flight::db()))->getAll();
-
-        Flight::render('admin/type-entretien-list', [
-            'types' => $types,
-            'message' => $_SESSION['admin_message'] ?? null,
-        ]);
-        unset($_SESSION['admin_message']);
-    }
-
-    public function typeEntretienForm(): void
-    {
-        if (!$this->requireAdmin()) {
-            return;
-        }
-
-        Flight::render('admin/type-entretien-form', [
-            'values' => ['libelle' => '', 'description' => '', 'temps_estimation' => '', 'prix' => ''],
-            'errors' => [],
-        ]);
-    }
-
-    public function typeEntretienCreate(): void
-    {
-        if (!$this->requireAdmin()) {
-            return;
-        }
-
-        $data = Flight::request()->data;
-
-        $values = [
-            'libelle' => trim((string) ($data->libelle ?? '')),
-            'description' => trim((string) ($data->description ?? '')),
-            'temps_estimation' => trim((string) ($data->temps_estimation ?? '')),
-            'prix' => (string) ($data->prix ?? ''),
-        ];
-
-        $errors = $this->validateTypeEntretien($values);
-
-        if ($errors !== []) {
-            Flight::render('admin/type-entretien-form', [
-                'values' => $values,
-                'errors' => $errors,
-            ]);
-            return;
-        }
-
-        $db = Flight::db();
-
-        try {
-            $stmt = $db->prepare(
-                'INSERT INTO typeEntretien (libelle, description, temps_estimation, prix)
-                 VALUES (:libelle, :description, :temps_estimation, :prix)'
-            );
-            $stmt->execute([
-                ':libelle' => $values['libelle'],
-                ':description' => $values['description'],
-                ':temps_estimation' => $values['temps_estimation'],
-                ':prix' => (int) $values['prix'],
-            ]);
-
-            $_SESSION['admin_message'] = ['type' => 'success', 'text' => t('type_entretien_cree')];
-            Flight::redirect('/admin/types-entretien');
-        } catch (PDOException $e) {
-            Flight::render('admin/type-entretien-form', [
-                'values' => $values,
-                'errors' => ['_global' => t('erreur_lors_de_la_creation')],
-            ]);
-        }
-    }
-
-    public function typeEntretienDeleteConfirm($id): void
-    {
-        if (!$this->requireAdmin()) {
-            return;
-        }
-
-        $typeId = filter_var($id, FILTER_VALIDATE_INT);
-        if ($typeId === false || $typeId < 1) {
-            Flight::redirect('/admin/types-entretien');
-            return;
-        }
-
-        $type = (new TypeEntretienModel(Flight::db()))->getById($typeId);
-        if ($type === null) {
-            Flight::redirect('/admin/types-entretien');
-            return;
-        }
-
-        Flight::render('admin/type-entretien-delete', [
-            'type' => $type,
-        ]);
-    }
-
-    public function typeEntretienDelete($id): void
-    {
-        if (!$this->requireAdmin()) {
-            return;
-        }
-
-        $typeId = filter_var($id, FILTER_VALIDATE_INT);
-        if ($typeId === false || $typeId < 1) {
-            Flight::redirect('/admin/types-entretien');
-            return;
-        }
-
-        $confirm = Flight::request()->data->confirm_delete ?? '';
-        if ($confirm !== '1') {
-            Flight::redirect('/admin/types-entretien/' . $typeId . '/supprimer');
-            return;
-        }
-
-        $db = Flight::db();
-
-        try {
-            // Get type info before deletion
-            $stmt = $db->prepare('SELECT libelle FROM typeEntretien WHERE id = :id');
-            $stmt->execute([':id' => $typeId]);
-            $typeLibelle = $stmt->fetchColumn();
-
-            $stmt = $db->prepare('DELETE FROM typeEntretien WHERE id = :id');
-            $stmt->execute([':id' => $typeId]);
-
-            if ($stmt->rowCount() > 0) {
-                // Log deletion
-                $adminId = (int) ($_SESSION['user']['id'] ?? 0);
-                $adminId = $adminId > 0 ? $adminId : null;
-                $auditLog = new AuditLogModel($db);
-                $auditLog->log($adminId, 'TYPE_ENTRETIEN_DELETED', 'typeEntretien', $typeId, 'Type supprimé: ' . ($typeLibelle ?: ''));
-
-                $_SESSION['admin_message'] = ['type' => 'success', 'text' => t('type_supprime')];
-            } else {
-                $_SESSION['admin_message'] = ['type' => 'danger', 'text' => t('type_entretien_introuvable')];
-            }
-        } catch (PDOException $e) {
-            $_SESSION['admin_message'] = ['type' => 'danger', 'text' => t('erreur_lors_de_la_suppression')];
-        }
-
-        Flight::redirect('/admin/types-entretien');
-    }
-
     public function journal(): void
     {
         if (!$this->requireAdmin()) {
@@ -331,190 +212,6 @@ class AdminController
             'totalPages' => $totalPages,
             'totalResults' => $totalResults,
         ]);
-    }
-
-    public function corbeille(): void
-    {
-        if (!$this->requireAdmin()) {
-            return;
-        }
-
-        $db = Flight::db();
-        $request = Flight::request();
-        $search = is_string($request->query->search ?? '') ? $request->query->search : '';
-        $rawPage = $request->query->page ?? 1;
-        $page = is_scalar($rawPage) ? filter_var($rawPage, FILTER_VALIDATE_INT) : false;
-        $page = $page === false || $page < 1 ? 1 : $page;
-
-        $vehiculeModel = new \app\models\VehiculeModel($db);
-        $appSettingModel = new \app\models\AppSettingModel($db);
-        $perPage = $appSettingModel->getPaginationPageSize();
-
-        // Get all deleted vehicles across all users (admin sees all)
-        $stmt = $db->prepare(
-            'SELECT v.id, v.nom, v.matricule, c.libelle AS categorie, m.libelle AS marque, u.prenom, u.nom AS user_nom, u.email
-             FROM vehicule v
-             LEFT JOIN categorie c ON c.id = v.categorie
-             LEFT JOIN marque m ON m.id = v.marque
-             LEFT JOIN users u ON u.id = v.id_proprietaire
-             WHERE v.etat = :etat
-               AND (
-                    :search = \'\'
-                    OR v.nom LIKE :search_nom
-                    OR v.matricule LIKE :search_matricule
-                    OR c.libelle LIKE :search_categorie
-                    OR m.libelle LIKE :search_marque
-                    OR u.prenom LIKE :search_user
-                    OR u.nom LIKE :search_user
-                    OR u.email LIKE :search_user
-               )
-             ORDER BY v.id DESC
-             LIMIT :limit OFFSET :offset'
-        );
-        $pattern = '%' . $search . '%';
-        $stmt->bindValue(':etat', 'supprime', PDO::PARAM_STR);
-        $stmt->bindValue(':search', $search, PDO::PARAM_STR);
-        $stmt->bindValue(':search_nom', $pattern, PDO::PARAM_STR);
-        $stmt->bindValue(':search_matricule', $pattern, PDO::PARAM_STR);
-        $stmt->bindValue(':search_categorie', $pattern, PDO::PARAM_STR);
-        $stmt->bindValue(':search_marque', $pattern, PDO::PARAM_STR);
-        $stmt->bindValue(':search_user', $pattern, PDO::PARAM_STR);
-        $stmt->bindValue(':limit', $perPage, PDO::PARAM_INT);
-        $stmt->bindValue(':offset', ($page - 1) * $perPage, PDO::PARAM_INT);
-        $stmt->execute();
-        $liste = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
-        // Count total
-        $stmt = $db->prepare(
-            'SELECT COUNT(*)
-             FROM vehicule v
-             LEFT JOIN categorie c ON c.id = v.categorie
-             LEFT JOIN marque m ON m.id = v.marque
-             LEFT JOIN users u ON u.id = v.id_proprietaire
-             WHERE v.etat = :etat
-               AND (
-                    :search = \'\'
-                    OR v.nom LIKE :search_nom
-                    OR v.matricule LIKE :search_matricule
-                    OR c.libelle LIKE :search_categorie
-                    OR m.libelle LIKE :search_marque
-                    OR u.prenom LIKE :search_user
-                    OR u.nom LIKE :search_user
-                    OR u.email LIKE :search_user
-               )'
-        );
-        $stmt->bindValue(':etat', 'supprime', PDO::PARAM_STR);
-        $stmt->bindValue(':search', $search, PDO::PARAM_STR);
-        $stmt->bindValue(':search_nom', $pattern, PDO::PARAM_STR);
-        $stmt->bindValue(':search_matricule', $pattern, PDO::PARAM_STR);
-        $stmt->bindValue(':search_categorie', $pattern, PDO::PARAM_STR);
-        $stmt->bindValue(':search_marque', $pattern, PDO::PARAM_STR);
-        $stmt->bindValue(':search_user', $pattern, PDO::PARAM_STR);
-        $stmt->execute();
-        $totalResults = (int) $stmt->fetchColumn();
-
-        $totalPages = max(1, (int) ceil($totalResults / $perPage));
-        $page = min($page, $totalPages);
-
-        Flight::render('admin/corbeille', [
-            'liste' => $liste,
-            'search' => $search,
-            'currentPage' => $page,
-            'totalPages' => $totalPages,
-            'totalResults' => $totalResults,
-        ]);
-    }
-
-    public function corbeilleRestaurer(int $id): void
-    {
-        if (!$this->requireAdmin()) {
-            return;
-        }
-
-        $db = Flight::db();
-        $user = $_SESSION['user'] ?? null;
-        $adminId = is_array($user) ? (int) $user['id'] : 0;
-
-        // Get vehicle info before restore for audit log
-        $stmt = $db->prepare(
-            'SELECT v.*, u.prenom, u.nom AS user_nom FROM vehicule v
-             LEFT JOIN users u ON u.id = v.id_proprietaire
-             WHERE v.id = :id AND v.etat = \'supprime\''
-        );
-        $stmt->execute([':id' => $id]);
-        $vehicule = $stmt->fetch(PDO::FETCH_ASSOC);
-
-        if ($vehicule === false) {
-            Flight::redirect('/admin/corbeille?error=not_found');
-            return;
-        }
-
-        $vehiculeModel = new \app\models\VehiculeModel($db);
-        $success = $vehiculeModel->restore($id, (int) $vehicule['id_proprietaire']);
-
-        if ($success) {
-            // Log restoration
-            $auditLog = new AuditLogModel($db);
-            $auditLog->log($adminId, 'VEHICLE_RESTORED', 'vehicule', $id, 'Véhicule restauré: ' . ($vehicule['nom'] ?? '') . ' (' . ($vehicule['matricule'] ?? '') . ') par ' . ($vehicule['prenom'] ?? '') . ' ' . ($vehicule['user_nom'] ?? ''));
-            Flight::redirect('/admin/corbeille?restored=1');
-        } else {
-            Flight::redirect('/admin/corbeille?error=restore_failed');
-        }
-    }
-
-    public function corbeilleSupprimerDefinitif(int $id): void
-    {
-        if (!$this->requireAdmin()) {
-            return;
-        }
-
-        $db = Flight::db();
-        $user = $_SESSION['user'] ?? null;
-        $adminId = is_array($user) ? (int) $user['id'] : 0;
-
-        // Get vehicle info before permanent delete for audit log
-        $stmt = $db->prepare(
-            'SELECT v.*, u.prenom, u.nom AS user_nom FROM vehicule v
-             LEFT JOIN users u ON u.id = v.id_proprietaire
-             WHERE v.id = :id AND v.etat = \'supprime\''
-        );
-        $stmt->execute([':id' => $id]);
-        $vehicule = $stmt->fetch(PDO::FETCH_ASSOC);
-
-        if ($vehicule === false) {
-            Flight::redirect('/admin/corbeille?error=not_found');
-            return;
-        }
-
-        $vehiculeModel = new \app\models\VehiculeModel($db);
-        $success = $vehiculeModel->permanentDelete($id, (int) $vehicule['id_proprietaire']);
-
-        if ($success) {
-            // Log permanent deletion
-            $auditLog = new AuditLogModel($db);
-            $auditLog->log($adminId, 'VEHICLE_PERMANENTLY_DELETED', 'vehicule', $id, 'Véhicule supprimé définitivement: ' . ($vehicule['nom'] ?? '') . ' (' . ($vehicule['matricule'] ?? '') . ') par ' . ($vehicule['prenom'] ?? '') . ' ' . ($vehicule['user_nom'] ?? ''));
-            Flight::redirect('/admin/corbeille?deleted=1');
-        } else {
-            Flight::redirect('/admin/corbeille?error=delete_failed');
-        }
-    }
-
-    private function validateTypeEntretien(array $values): array
-    {
-        $errors = [];
-        if ($values['libelle'] === '') {
-            $errors['libelle'] = t('libelle_obligatoire');
-        }
-        if ($values['description'] === '') {
-            $errors['description'] = t('description_obligatoire');
-        }
-        if ($values['temps_estimation'] === '') {
-            $errors['temps_estimation'] = t('temps_estimation_obligatoire');
-        }
-        if ($values['prix'] === '' || filter_var($values['prix'], FILTER_VALIDATE_INT) === false || (int) $values['prix'] < 0) {
-            $errors['prix'] = t('prix_doit_etre_positif');
-        }
-        return $errors;
     }
 
     private function validDate($value): ?string

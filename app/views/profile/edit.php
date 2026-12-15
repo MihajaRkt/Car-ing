@@ -40,6 +40,7 @@ $invalidClass = static function (array $fieldErrors, string $field): string {
         <?php endif; ?>
 
         <form method="post" action="<?= $escape(rtrim(defined('BASE_URL') ? BASE_URL : '', '/') . '/') ?>profile/modifier">
+            <input type="hidden" name="csrf_token" value="<?= $escape($csrfToken) ?>">
             <div class="row g-3">
                 <div class="col-md-6">
                     <label for="nom" class="form-label"><?= t('nom') ?></label>

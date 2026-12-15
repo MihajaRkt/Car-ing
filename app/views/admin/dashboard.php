@@ -4,6 +4,7 @@ $totalUsers = $totalUsers ?? 0;
 $totalVehicles = $totalVehicles ?? 0;
 $totalEntretiens = $totalEntretiens ?? 0;
 $completedEntretiens = $completedEntretiens ?? 0;
+$overdueEntretiens = $overdueEntretiens ?? 0;
 $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 ?>
 <!DOCTYPE html>
@@ -64,6 +65,31 @@ $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUO
                         <div class="stat-card__label"><?= t('entretiens_termines') ?></div>
                     </div>
                 </div>
+            </div>
+        </section>
+
+        <section class="panel" aria-labelledby="alerts-title">
+            <div class="panel-heading panel-heading--split">
+                <h2 id="alerts-title" class="panel-title">Alertes</h2>
+            </div>
+            <div class="alert <?= $overdueEntretiens > 0 ? 'alert-warning' : 'alert-success' ?> d-flex flex-wrap align-items-center gap-3 mb-0" role="status">
+                <svg aria-hidden="true" focusable="false" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <?php if ($overdueEntretiens > 0): ?>
+                        <circle cx="12" cy="12" r="9"></circle>
+                        <path d="M12 7v5l3 2"></path>
+                    <?php else: ?>
+                        <circle cx="12" cy="12" r="9"></circle>
+                        <path d="m8 12 2.5 2.5L16 9"></path>
+                    <?php endif; ?>
+                </svg>
+                <div class="flex-grow-1">
+                    <strong>
+                        <?= $overdueEntretiens > 0
+                            ? 'Attention : ' . (int) $overdueEntretiens . ' entretien(s) en retard.'
+                            : 'Aucun entretien en retard.' ?>
+                    </strong>
+                </div>
+                <a class="btn btn-sm btn-outline-dark" href="/admin/entretiens-en-retard">Voir la liste filtrée</a>
             </div>
         </section>
 

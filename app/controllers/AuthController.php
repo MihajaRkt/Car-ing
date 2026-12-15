@@ -25,17 +25,33 @@ class AuthController
         ]);
     }
 
-    public function formOubliPassword() {
-        Flight::render('auth/password-forgot');
+    public function formOubliPassword()
+    {
+        $this->ensureSessionStarted();
+        Flight::render('auth/password-forgot', [
+            'values' => ['email' => ''],
+            'errors' => ['email' => '', '_global' => ''],
+            'csrfToken' => $this->csrfToken(),
+        ]);
     }
 
     public function requestPasswordReset()
     {
+        $this->ensureSessionStarted();
+        $csrfToken = $this->csrfToken();
         $errors = ['email' => '', '_global' => ''];
         $values = ['email' => ''];
 
         $req = Flight::request();
         if ($req->getMethod() === 'POST') {
+            if (!$this->hasValidCsrfToken($req->data->csrf_token ?? null)) {
+                Flight::render('auth/password-forgot', [
+                    'values' => $values,
+                    'errors' => ['email' => '', '_global' => 'La session du formulaire a expiré. Veuillez réessayer.'],
+                    'csrfToken' => $csrfToken,
+                ]);
+                return;
+            }
             $email = trim((string)($req->data->email ?? ''));
             $values['email'] = $email;
 
@@ -48,32 +64,35 @@ class AuthController
                 $user = $userModel->findByEmail($email);
                 if (is_array($user)) {
                     $token = $userModel->createPasswordResetToken((int)$user['id']);
-                    $resetLink = (defined('BASE_URL') ? BASE_URL : '') . "/auth/reset-password?token=" . urlencode($token);
-
+                    $resetLink = $this->applicationUrl() . "/auth/reset-password?token=" . urlencode($token);
                     $this->sendPasswordResetEmail($email, $resetLink);
-
-                    error_log("[PASSWORD RESET] Pour: $email | Lien: $resetLink");
                 }
             }
 
-            Flight::render('auth/password-forgot-sent', [
-                'email' => $email,
-            ]);
+            Flight::render('auth/password-forgot-sent');
             return;
         }
 
         Flight::render('auth/password-forgot', [
             'values' => $values,
             'errors' => $errors,
+            'csrfToken' => $csrfToken,
         ]);
     }
 
-    private function sendPasswordResetEmail(string $email, string $resetLink): void
+    private function sendPasswordResetEmail(string $email, string $resetLink): bool
     {
+        return $this->sendAccountEmail(
+            $email,
+            'Réinitialisez votre mot de passe',
+            "Pour choisir un nouveau mot de passe, ouvrez ce lien :\n\n"
+                . $resetLink . "\n\nCe lien expire dans une heure."
+        );
     }
 
     public function showResetPasswordForm()
     {
+        $this->ensureSessionStarted();
         $token = (string)($_GET['token'] ?? '');
         $errors = ['token' => '', 'password' => '', 'confirm_password' => '', '_global' => ''];
 
@@ -90,11 +109,17 @@ class AuthController
         Flight::render('auth/reset-password', [
             'token' => $token,
             'errors' => $errors,
+            'csrfToken' => $this->csrfToken(),
         ]);
     }
 
     public function processResetPassword()
     {
+        $this->ensureSessionStarted();
+        if (!$this->hasValidCsrfToken($_POST['csrf_token'] ?? null)) {
+            Flight::halt(403, 'Requête invalide.');
+            return;
+        }
         $token = (string)($_POST['token'] ?? '');
         $errors = ['token' => '', 'password' => '', 'confirm_password' => '', '_global' => ''];
         $values = ['token' => $token];
@@ -145,6 +170,7 @@ class AuthController
         Flight::render('auth/reset-password', [
             'token' => $token,
             'errors' => $errors,
+            'csrfToken' => $this->csrfToken(),
         ]);
     }
 
@@ -214,6 +240,175 @@ class AuthController
         ]);
     }
 
+    public function changeEmail()
+    {
+        $this->ensureSessionStarted();
+        $user = $_SESSION['user'] ?? null;
+        if (!is_array($user)) {
+            Flight::redirect('/login');
+            return;
+        }
+
+        $errors = ['email' => '', 'password' => '', '_global' => ''];
+        $values = ['email' => ''];
+
+        $req = Flight::request();
+        if (isset($_GET['emailChangeMailError'])) {
+            $errors['_global'] = "L'envoi du courriel a échoué. Vérifiez la configuration du serveur mail et réessayez dans une minute.";
+        } elseif (isset($_GET['emailChangeRateLimited'])) {
+            $errors['_global'] = 'Un lien vient déjà d’être envoyé. Réessayez dans une minute.';
+        }
+        if ($req->getMethod() === 'POST') {
+            if (!$this->hasValidCsrfToken($req->data->csrf_token ?? null)) {
+                $errors['_global'] = 'La session du formulaire a expiré. Veuillez réessayer.';
+            }
+            $newEmail = strtolower(trim((string)($req->data->email ?? '')));
+            $password = (string)($req->data->password ?? '');
+            $values['email'] = $newEmail;
+
+            $userModel = new UserModel(Flight::db());
+            $dbUser = $userModel->findById((int)$user['id']);
+
+            if (!is_array($dbUser) || !password_verify($password, $dbUser['password_hash'] ?? '')) {
+                $errors['password'] = 'Mot de passe actuel incorrect.';
+            }
+            if ($newEmail === '') {
+                $errors['email'] = "L'email est obligatoire.";
+            } elseif (!filter_var($newEmail, FILTER_VALIDATE_EMAIL)) {
+                $errors['email'] = "L'email n'est pas valide.";
+            } elseif (strtolower($newEmail) === strtolower((string) $user['email'])) {
+                $errors['email'] = "C'est déjà votre email actuel.";
+            } elseif ($userModel->emailExists($newEmail)) {
+                $errors['email'] = "Cet email est déjà utilisé.";
+            }
+
+            $ok = true;
+            foreach ($errors as $m) {
+                if ($m !== '') {
+                    $ok = false;
+                    break;
+                }
+            }
+
+            if ($ok) {
+                $token = $userModel->initiateEmailChange((int)$user['id'], $newEmail);
+                if ($token === null) {
+                    $errors['_global'] = 'Un lien vient déjà d’être envoyé. Réessayez dans une minute.';
+                } else {
+                    $user['new_email'] = $newEmail;
+                    $_SESSION['user']['new_email'] = $newEmail;
+                    $verifyLink = $this->applicationUrl() . "/auth/verify-email-change?token=" . urlencode($token);
+                    if (!$this->sendEmailChangeConfirmationEmail($newEmail, $verifyLink)) {
+                        $errors['_global'] = "La demande est enregistrée, mais l'envoi du courriel a échoué. Vous pourrez renvoyer le lien dans une minute.";
+                    } else {
+                        Flight::redirect('/profile?emailChangeSent=1');
+                        return;
+                    }
+                }
+            }
+        }
+
+        Flight::render('profile/email', [
+            'user' => $user,
+            'values' => $values,
+            'errors' => $errors,
+            'csrfToken' => $this->csrfToken(),
+        ]);
+    }
+
+    private function sendEmailChangeConfirmationEmail(string $newEmail, string $verifyLink): bool
+    {
+        return $this->sendAccountEmail(
+            $newEmail,
+            'Confirmez votre nouvelle adresse e-mail',
+            "Pour confirmer le changement d'adresse e-mail, ouvrez ce lien :\n\n"
+                . $verifyLink . "\n\nCe lien expire dans 24 heures."
+        );
+    }
+
+    public function verifyEmailChange()
+    {
+        $token = (string)($_GET['token'] ?? '');
+        $errors = ['token' => '', '_global' => ''];
+
+        if ($token === '') {
+            $errors['token'] = 'Jeton manquant.';
+        } else {
+            $userModel = new UserModel(Flight::db());
+            $userData = $userModel->validateEmailChangeToken($token);
+            if (!$userData) {
+                $errors['token'] = 'Jeton invalide ou expiré.';
+            } else {
+                if ($userModel->confirmEmailChange((int)$userData['id'])) {
+                    Flight::redirect('/login?emailChanged=1');
+                    return;
+                }
+                $errors['token'] = 'Cette adresse ne peut plus être confirmée. Demandez un nouveau lien.';
+            }
+        }
+
+        Flight::render('auth/verify-email-change', [
+            'errors' => $errors,
+        ]);
+    }
+
+    public function cancelEmailChange()
+    {
+        $this->ensureSessionStarted();
+        $user = $_SESSION['user'] ?? null;
+        if (!is_array($user)) {
+            Flight::redirect('/login');
+            return;
+        }
+
+        $request = Flight::request();
+        if ($request->getMethod() !== 'POST' || !$this->hasValidCsrfToken($request->data->csrf_token ?? null)) {
+            Flight::halt(403, 'Requête invalide.');
+            return;
+        }
+
+        $userModel = new UserModel(Flight::db());
+        $userModel->cancelEmailChange((int)$user['id']);
+
+        Flight::redirect('/profile?emailChangeCancelled=1');
+    }
+
+    public function resendEmailChange()
+    {
+        $this->ensureSessionStarted();
+        $user = $_SESSION['user'] ?? null;
+        $request = Flight::request();
+        if (!is_array($user)) {
+            Flight::redirect('/login');
+            return;
+        }
+        if ($request->getMethod() !== 'POST' || !$this->hasValidCsrfToken($request->data->csrf_token ?? null)) {
+            Flight::halt(403, 'Requête invalide.');
+            return;
+        }
+
+        $userModel = new UserModel(Flight::db());
+        $token = $userModel->resendEmailChange((int) $user['id']);
+        if ($token !== null) {
+            $dbUser = $userModel->findById((int) $user['id']);
+            if (is_array($dbUser) && !empty($dbUser['new_email'])) {
+                $verifyLink = $this->applicationUrl() . "/auth/verify-email-change?token=" . urlencode($token);
+                if (!$this->sendEmailChangeConfirmationEmail((string) $dbUser['new_email'], $verifyLink)) {
+                    Flight::redirect('/profile/email?emailChangeMailError=1');
+                    return;
+                }
+            } else {
+                Flight::redirect('/profile/email?emailChangeRateLimited=1');
+                return;
+            }
+        } else {
+            Flight::redirect('/profile/email?emailChangeRateLimited=1');
+            return;
+        }
+
+        Flight::redirect('/profile?emailChangeSent=1');
+    }
+
     public function showLogin()
     {
         $this->ensureSessionStarted();
@@ -223,16 +418,21 @@ class AuthController
         Flight::render('auth/login', [
             'values' => ['email' => '', 'password' => ''],
             'errors' => ['email' => '', 'password' => ''],
+            'csrfToken' => $this->csrfToken(),
             'attemptsRemaining' => null,
             'authExpired' => $expired,
+            'verificationResent' => isset($_GET['verificationResent']),
+            'verificationRequired' => isset($_GET['verificationRequired']),
+            'emailChanged' => isset($_GET['emailChanged']),
             'success' => false
         ]);
     }
-    public static function showRegister()
+    public function showRegister()
     {
         Flight::render('auth/register', [
             'values' => ['nom' => '', 'prenom' => '', 'email' => '', 'telephone' => ''],
             'errors' => ['nom' => '', 'prenom' => '', 'email' => '', 'password' => '', 'confirm_password' => '', 'telephone' => ''],
+            'csrfToken' => $this->csrfToken(),
             'success' => false
         ]);
     }
@@ -302,11 +502,22 @@ class AuthController
 
     public function postRegister()
     {
+        $this->ensureSessionStarted();
+        $csrfToken = $this->csrfToken();
         $pdo  = Flight::db();
         $repo = new UserModel($pdo);
         $svc  = new UserService($pdo);
 
         $req = Flight::request();
+        if (!$this->hasValidCsrfToken($req->data->csrf_token ?? null)) {
+            Flight::render('auth/register', [
+                'values' => ['nom' => '', 'prenom' => '', 'email' => '', 'telephone' => ''],
+                'errors' => ['_global' => 'La session du formulaire a expiré. Veuillez réessayer.'],
+                'csrfToken' => $csrfToken,
+                'success' => false,
+            ]);
+            return;
+        }
 
         $input = [
             'nom' => $req->data->nom,
@@ -320,23 +531,111 @@ class AuthController
         $res = Validator::validateRegister($input, $repo);
 
         if ($res['ok']) {
-            $svc->register($res['values'], (string)$input['password']);
+            $userId = $svc->register($res['values'], (string)$input['password']);
 
-            $this->startSession($res['values']['email']);
-            $this->redirectionByRole($_SESSION['user']);
+            $token = $repo->createEmailVerificationToken((int)$userId);
+            $verificationSent = false;
+            if ($token !== null) {
+                $verifyLink = $this->applicationUrl() . "/auth/verify-email?token=" . urlencode($token);
+                $verificationSent = $this->sendVerificationEmail($res['values']['email'], $verifyLink);
+            }
+
+            Flight::render('auth/register', [
+                'values' => $res['values'],
+                'errors' => $res['errors'],
+                'csrfToken' => $csrfToken,
+                'success' => true,
+                'verificationSent' => $verificationSent,
+            ]);
             return;
         }
 
         Flight::render('auth/register', [
             'values' => $res['values'],
             'errors' => $res['errors'],
+            'csrfToken' => $csrfToken,
             'success' => false
         ]);
     }
 
+    private function sendVerificationEmail(string $email, string $verifyLink): bool
+    {
+        return $this->sendAccountEmail(
+            $email,
+            'Vérifiez votre adresse e-mail',
+            "Bienvenue sur Car-ing.\n\nPour vérifier votre adresse e-mail, ouvrez ce lien :\n\n"
+                . $verifyLink . "\n\nCe lien expire dans 24 heures."
+        );
+    }
+
+    public function verifyEmail()
+    {
+        $token = (string)($_GET['token'] ?? '');
+        $errors = ['token' => '', '_global' => ''];
+
+        if ($token === '') {
+            $errors['token'] = 'Jeton manquant.';
+        } else {
+            $userModel = new UserModel(Flight::db());
+            $userData = $userModel->validateEmailVerificationToken($token);
+            if (!$userData) {
+                $errors['token'] = 'Jeton invalide ou expiré.';
+            } else {
+                if ($userModel->markEmailAsVerified((int)$userData['id'])) {
+                    Flight::redirect('/login?verified=1');
+                    return;
+                }
+                $errors['token'] = 'Ce lien a déjà été utilisé ou a expiré.';
+            }
+        }
+
+        Flight::render('auth/verify-email', [
+            'errors' => $errors,
+        ]);
+    }
+
+    public function resendVerificationEmail()
+    {
+        $this->ensureSessionStarted();
+        $request = Flight::request();
+        if ($request->getMethod() !== 'POST' || !$this->hasValidCsrfToken($request->data->csrf_token ?? null)) {
+            Flight::halt(403, 'Requête invalide.');
+            return;
+        }
+
+        $email = strtolower(trim((string) ($request->data->email ?? '')));
+        $userModel = new UserModel(Flight::db());
+        if (filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $user = $userModel->findByEmail($email);
+            if (is_array($user) && empty($user['email_verified_at'])) {
+                $token = $userModel->resendEmailVerification((int) $user['id']);
+                if ($token !== null) {
+                    $verifyLink = $this->applicationUrl() . "/auth/verify-email?token=" . urlencode($token);
+                    $this->sendVerificationEmail($email, $verifyLink);
+                }
+            }
+        }
+
+        Flight::redirect('/login?verificationResent=1');
+    }
+
     public function postLogin()
     {
+        $this->ensureSessionStarted();
+        $csrfToken = $this->csrfToken();
         $req = Flight::request();
+        if (!$this->hasValidCsrfToken($req->data->csrf_token ?? null)) {
+            Flight::render('auth/login', [
+                'values' => ['email' => '', 'password' => ''],
+                'errors' => ['email' => '', 'password' => '', '_global' => 'La session du formulaire a expiré. Veuillez réessayer.'],
+                'csrfToken' => $csrfToken,
+                'attemptsRemaining' => null,
+                'retryAfter' => 0,
+                'authExpired' => false,
+                'success' => false,
+            ]);
+            return;
+        }
         $input = [
             'email' => $req->data->email ?? '',
             'password' => $req->data->password ?? '',
@@ -347,6 +646,10 @@ class AuthController
             Flight::render('auth/login', [
                 'values' => $res['values'],
                 'errors' => $res['errors'] + ['_global' => ''],
+                'csrfToken' => $csrfToken,
+                'attemptsRemaining' => null,
+                'retryAfter' => 0,
+                'authExpired' => false,
                 'success' => false
             ]);
             return;
@@ -365,6 +668,7 @@ class AuthController
 
             Flight::render('auth/login', [
                 'values' => $res['values'],
+                'csrfToken' => $csrfToken,
                 'errors' => [
                     'email' => '',
                     'password' => '',
@@ -377,6 +681,26 @@ class AuthController
                     : null,
                 'retryAfter' => $login['locked'] ? $login['retry_after'] : 0,
                 'authExpired' => false,
+                'success' => false
+            ]);
+            return;
+        }
+
+        $userModel = new UserModel(Flight::db());
+        $dbUser = $userModel->findByEmail($res['values']['email']);
+        if (is_array($dbUser) && empty($dbUser['email_verified_at'])) {
+            Flight::render('auth/login', [
+                'values' => $res['values'],
+                'errors' => [
+                    'email' => '',
+                    'password' => '',
+                    '_global' => 'Veuillez vérifier votre adresse email avant de vous connecter.',
+                ],
+                'csrfToken' => $csrfToken,
+                'attemptsRemaining' => null,
+                'retryAfter' => 0,
+                'authExpired' => false,
+                'verificationRequired' => true,
                 'success' => false
             ]);
             return;
@@ -403,6 +727,8 @@ class AuthController
             throw new RuntimeException("Impossible de renouveler l'identifiant de session.");
         }
 
+        unset($_SESSION['csrf_token']);
+        $this->csrfToken();
         $_SESSION['user'] = $u;
         $_SESSION['user']['language'] = $prefs['language'] ?? 'fr';
         $_SESSION['user']['notifications'] = $prefs['notifications_enabled'] ?? true;
@@ -414,7 +740,7 @@ class AuthController
     public function logout()
     {
         $this->ensureSessionStarted();
-        unset($_SESSION['user'], $_SESSION['auth_token'], $_SESSION['auth_expires_at']);
+        unset($_SESSION['user'], $_SESSION['auth_token'], $_SESSION['auth_expires_at'], $_SESSION['csrf_token']);
         if (!session_regenerate_id(true)) {
             throw new RuntimeException("Impossible de renouveler l'identifiant de session.");
         }
@@ -429,8 +755,14 @@ class AuthController
             Flight::redirect('/login');
             return;
         }
+        $freshUser = (new UserModel(Flight::db()))->findById((int) $user['id']);
+        if (is_array($freshUser)) {
+            unset($freshUser['password_hash']);
+            $_SESSION['user'] = $user = $freshUser;
+        }
         Flight::render('profile', [
             'user' => $user,
+            'csrfToken' => $this->csrfToken(),
         ]);
     }
 
@@ -459,6 +791,9 @@ class AuthController
         $userModel = new UserModel(Flight::db());
         $req = Flight::request();
         if ($req->getMethod() === 'POST') {
+            if (!$this->hasValidCsrfToken($req->data->csrf_token ?? null)) {
+                $errors['_global'] = 'La session du formulaire a expiré. Veuillez réessayer.';
+            }
             $values['nom'] = trim((string)($req->data->nom ?? ''));
             $values['prenom'] = trim((string)($req->data->prenom ?? ''));
             $values['telephone'] = preg_replace('/\s+/', '', trim((string)($req->data->telephone ?? '')));
@@ -591,6 +926,58 @@ class AuthController
         if (session_status() !== PHP_SESSION_ACTIVE && !session_start()) {
             throw new RuntimeException('Impossible de démarrer la session.');
         }
+    }
+
+    private function csrfToken(): string
+    {
+        $this->ensureSessionStarted();
+        if (!isset($_SESSION['csrf_token']) || !is_string($_SESSION['csrf_token'])) {
+            $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+        }
+
+        return $_SESSION['csrf_token'];
+    }
+
+    private function hasValidCsrfToken($token): bool
+    {
+        $expected = $_SESSION['csrf_token'] ?? null;
+
+        return is_string($token)
+            && is_string($expected)
+            && $expected !== ''
+            && hash_equals($expected, $token);
+    }
+
+    private function applicationUrl(): string
+    {
+        $origin = rtrim((string) Flight::get('app.base_url'), '/');
+        if ($origin === '') {
+            $origin = 'http://localhost:8000';
+        }
+        $basePath = trim(defined('BASE_URL') ? (string) BASE_URL : '', '/');
+
+        return $origin . ($basePath === '' ? '' : '/' . $basePath);
+    }
+
+    private function sendAccountEmail(string $email, string $subject, string $message): bool
+    {
+        $from = (string) Flight::get('mail.from');
+        if (!function_exists('mail') || filter_var($email, FILTER_VALIDATE_EMAIL) === false
+            || filter_var($from, FILTER_VALIDATE_EMAIL) === false) {
+            error_log('Account email could not be sent: mail configuration is invalid or unavailable.');
+            return false;
+        }
+
+        $headers = "From: Car-ing <{$from}>\r\n"
+            . "Content-Type: text/plain; charset=UTF-8\r\n"
+            . "X-Mailer: PHP/" . PHP_VERSION;
+        $encodedSubject = '=?UTF-8?B?' . base64_encode($subject) . '?=';
+        if (!mail($email, $encodedSubject, $message, $headers)) {
+            error_log('Account email could not be queued by the configured mail transport.');
+            return false;
+        }
+
+        return true;
     }
 
     private function redirectionByRole(array $user): void
