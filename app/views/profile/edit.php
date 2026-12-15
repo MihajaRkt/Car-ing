@@ -15,13 +15,15 @@ $escape = static function ($value): string {
 $invalidClass = static function (array $fieldErrors, string $field): string {
     return ($fieldErrors[$field] ?? '') !== '' ? 'is-invalid' : '';
 };
-$pageTitle = t('modifier_profil');
 ?>
 <!DOCTYPE html>
 <html lang="<?= $current_lang === 'fr' ? 'fr' : 'en' ?>">
 
 <head>
-    <?php include __DIR__ . '/../includes/head.php'; ?>
+    <?php 
+    $pageTitle = t('modifier_profil');
+    include __DIR__ . '/../includes/head.php'; 
+    ?>
 </head>
 
 <body>

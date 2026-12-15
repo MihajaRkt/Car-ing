@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/lang/translations.php';
+require_once __DIR__ . '/../lang/translations.php';
 
 $user = $user ?? [];
 $updated = isset($_GET['updated']) && $_GET['updated'] === '1';
@@ -9,12 +9,14 @@ $alreadyVerified = isset($_GET['alreadyVerified']) && $_GET['alreadyVerified'] =
 $emailChangeSent = isset($_GET['emailChangeSent']) && $_GET['emailChangeSent'] === '1';
 $emailChangeCancelled = isset($_GET['emailChangeCancelled']) && $_GET['emailChangeCancelled'] === '1';
 $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-$pageTitle = t('profil');
 ?>
 <!DOCTYPE html>
 <html lang="<?= $GLOBALS['current_lang'] ?? 'fr' ?>">
 <head>
-    <?php include __DIR__ . '/includes/head.php'; ?>
+    <?php 
+    $pageTitle = t('profil');
+    include __DIR__ . '/includes/head.php'; 
+    ?>
 </head>
 <body>
     <?php include __DIR__ . '/includes/navbar.php'; ?>
@@ -41,11 +43,11 @@ $pageTitle = t('profil');
 
         <header class="mb-4">
             <h1 class="mb-1"><?= t('profil') ?></h1>
-            <p class="text-muted mb-0">Consultez et gérez vos informations personnelles.</p>
+            <p class="text-muted mb-0"><?= t('informations_personnelles') ?></p>
         </header>
 
         <section class="border rounded p-4 mb-4" aria-labelledby="profile-title">
-            <h2 id="profile-title" class="h4 mb-3">Informations de votre compte</h2>
+            <h2 id="profile-title" class="h4 mb-3"><?= t('informations_compte') ?></h2>
             <dl class="row">
                 <dt class="col-sm-3"><?= t('nom') ?></dt>
                 <dd class="col-sm-9"><?= $escape($user['nom'] ?? '-') ?></dd>
@@ -71,7 +73,7 @@ $pageTitle = t('profil');
                 <dt class="col-sm-3"><?= t('telephone') ?></dt>
                 <dd class="col-sm-9"><?= $escape($user['telephone'] ?? '-') ?></dd>
 
-                <dt class="col-sm-3">Rôle</dt>
+                <dt class="col-sm-3"><?= t('role') ?></dt>
                 <dd class="col-sm-9"><?= ucfirst($escape($user['role'] ?? '-')) ?></dd>
             </dl>
         </section>
@@ -85,7 +87,7 @@ $pageTitle = t('profil');
                 <dt class="col-sm-3"><?= t('notifications') ?></dt>
                 <dd class="col-sm-9">
                     <span class="status-pill status-pill--<?= !empty($user['notifications']) ? 'done' : 'cancelled' ?>">
-                        <?= !empty($user['notifications']) ? t('notifications_actives') : 'Désactivées' ?>
+                        <?= !empty($user['notifications']) ? t('notifications_actives') : t('notifications_desactivees') ?>
                     </span>
                 </dd>
             </dl>

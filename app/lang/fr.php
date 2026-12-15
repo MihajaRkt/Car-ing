@@ -11,6 +11,8 @@ return [
     'utilisateurs' => 'Utilisateurs',
     'types_entretien' => 'Types d\'entretien',
     'journal' => 'Journal',
+    'services_disponibles' => 'Services disponibles',
+    'confirmer_deconnexion' => 'Voulez-vous vraiment vous déconnecter ?',
     
     // Pages
     'mon_garage' => 'Mon garage',
@@ -79,6 +81,10 @@ return [
     'langue' => 'Langue',
     'notifications' => 'Notifications',
     'notifications_actives' => 'Activer les notifications',
+    'notifications_desactivees' => 'Notifications désactivées',
+    'informations_personnelles' => 'Consultez et gérez vos informations personnelles.',
+    'informations_compte' => 'Informations de votre compte',
+    'role' => 'Rôle',
     'francais' => 'Français',
     'anglais' => 'Anglais',
     'enregistrer' => 'Enregistrer',

@@ -89,6 +89,7 @@ $router->group('', function (Router $router) use ($app) {
 		$router->get('/entretiens', [$entretien, 'getAll']);
 		$router->get('/entretiens/@id', [$entretien, 'find']);
 		$router->get('/entretiensAdmin/@id', [$entretien, 'findWithoutUser']);
+		$router->get('/services', [$entretien, 'services']);
 	}, [new RoleMiddleware(['client', 'gestionnaire', 'admin'])]);
 
 	$router->group('', function (Router $router) {
