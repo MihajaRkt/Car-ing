@@ -11,11 +11,11 @@ class CommandePresenterV2
     public static function presenter(array $c): array
     {
         return [
-            'id'            => (int) $c['id'],
-            'client'        => $c['client'],
-            'montant'       => ['valeur' => (int) $c['montant'], 'devise' => 'MGA'],
-            'statut'        => $c['statut'],
-            'date_commande' => $c['date_cmd'],
+            'id'            => (int) ($c['id'] ?? 0),
+            'client'        => isset($c['client_id']) ? (int) $c['client_id'] : null,
+            'montant'       => ['valeur' => (int) ($c['montant'] ?? 0), 'devise' => 'MGA'],
+            'statut'        => $c['statut'] ?? null,
+            'date_commande' => $c['date_cmd'] ?? null,
         ];
     }
 }

@@ -196,7 +196,7 @@ INSERT INTO stock (piece_id, quantite, seuil_alerte, emplacement) VALUES
 -- 15. Commandes d'exemple
 INSERT INTO commande (id, client_id, montant, statut, date_cmd, date_livraison_prevue, notes) VALUES
     (1, 2, 128000, 'livree', '2026-11-15', '2026-11-20', 'Livraison à domicile'),
-    (2, 3, 85000, 'expediee', '2026-11-28', '2026-12-05', ''),
+    (2, 3, 85000, 'payee', '2026-11-28', '2026-12-05', ''),
     (3, 4, 270000, 'en_preparation', '2026-12-01', '2026-12-10', 'Urgent'),
     (4, 2, 180000, 'en_attente', '2026-12-05', NULL, ''),
     (5, 5, 350000, 'confirmee', '2026-12-03', '2026-12-12', 'Paiement à la livraison');

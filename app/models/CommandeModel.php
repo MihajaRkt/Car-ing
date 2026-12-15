@@ -9,15 +9,15 @@ class CommandeModel
     public static function lister(?string $statut = null, ?int $limite = null, int $decalage = 0): array
     {
         $pdo = Flight::db();
-        $sql = 'SELECT * FROM commande';
+        $sql = "SELECT * FROM commande";
         $params = [];
         if ($statut !== null) {
-            $sql .= ' WHERE statut = ?';
+            $sql .= " WHERE statut = ?";
             $params[] = $statut;
         }
-        $sql .= ' ORDER BY id';
+        $sql .= " ORDER BY id";
         if ($limite !== null) {
-            $sql .= ' LIMIT ? OFFSET ?';
+            $sql .= " LIMIT ? OFFSET ?";
             $params[] = (int) $limite;
             $params[] = (int) $decalage;
         }
