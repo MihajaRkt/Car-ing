@@ -6,10 +6,13 @@ if (session_status() !== PHP_SESSION_ACTIVE && !session_start()) {
 }
 
 $appBaseUrl = rtrim(defined('BASE_URL') ? BASE_URL : '', '/') . '/';
+$appAssetBaseUrl = $appAssetBaseUrl ?? $appBaseUrl;
 $user = $_SESSION['user'] ?? null;
 $role = is_array($user) ? strtolower((string) ($user['role'] ?? '')) : '';
 $isAuthenticated = is_array($user);
-$current_lang = $GLOBALS['current_lang'] ?? 'fr';
+$current_lang = $_SESSION['user']['language'] ?? ($GLOBALS['current_lang'] ?? 'fr');
+$current_lang = in_array($current_lang, ['fr', 'en'], true) ? $current_lang : 'fr';
+$GLOBALS['current_lang'] = $current_lang;
 $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 ?>
 <nav class="car-navbar" aria-label="Navigation principale">
@@ -25,22 +28,42 @@ $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUO
                 <?php endif; ?>
                 <?php if (in_array($role, ['client', 'gestionnaire', 'admin'], true)): ?>
                     <a href="<?= $escape($appBaseUrl) ?>entretiens"><?= t('entretiens') ?></a>
+                    <a href="<?= $escape($appBaseUrl) ?>services"><?= t('services_disponibles') ?></a>
                 <?php endif; ?>
                 <a href="<?= $escape($appBaseUrl) ?>profile"><?= t('profil') ?></a>
-                <a class="car-navbar__action" href="<?= $escape($appBaseUrl) ?>logout" onclick="return confirm('<?= t('mot_de_passe_oublie') ?>');">Déconnexion</a>
+            <a class="car-navbar__action" href="<?= $escape($appBaseUrl) ?>logout" onclick="return confirm('<?= $escape(t('confirmer_deconnexion')) ?>');"><?= t('deconnexion') ?></a>
             <?php else: ?>
                 <a href="<?= $escape($appBaseUrl) ?>login"><?= t('connexion') ?></a>
                 <a class="car-navbar__action" href="<?= $escape($appBaseUrl) ?>register"><?= t('creer_compte') ?></a>
             <?php endif; ?>
             <!-- Language switcher -->
             <div class="ms-3 d-flex align-items-center gap-2">
-                <form method="post" action="<?= $escape($appBaseUrl) ?>profile/language" class="d-inline">
-                    <select name="language" class="form-select form-select-sm" onchange="this.form.submit()" style="width: auto;">
-                        <option value="fr" <?= $current_lang === 'fr' ? 'selected' : '' ?>><?= t('francais') ?></option>
-                        <option value="en" <?= $current_lang === 'en' ? 'selected' : '' ?>><?= t('anglais') ?></option>
-                    </select>
-                </form>
+                <select id="language-switcher" class="form-select form-select-sm" style="width: auto;">
+                    <option value="fr" <?= $current_lang === 'fr' ? 'selected' : '' ?>><?= t('francais') ?></option>
+                    <option value="en" <?= $current_lang === 'en' ? 'selected' : '' ?>><?= t('anglais') ?></option>
+                </select>
             </div>
         </div>
     </div>
 </nav>
+
+<script nonce="<?= $escape($appCspNonce ?? (string) \Flight::get('csp_nonce')) ?>">
+document.getElementById('language-switcher').addEventListener('change', function() {
+    const lang = this.value;
+    fetch('<?= $escape($appBaseUrl) ?>profile/language', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: 'language=' + encodeURIComponent(lang)
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error('Language update failed');
+        }
+        window.location.reload();
+    })
+    .catch(err => console.error('Language switch failed:', err));
+});
+</script>

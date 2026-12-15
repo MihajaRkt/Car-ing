@@ -628,7 +628,7 @@ class AuthController
 
         $_SESSION['user']['language'] = $language;
 
-        $referer = $_SERVER['HTTP_REFERER'] ?? '/';
-        Flight::redirect($referer);
+        // Le sélecteur recharge ensuite la page courante avec la nouvelle langue.
+        Flight::json(['success' => true, 'language' => $language]);
     }
 }

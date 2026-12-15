@@ -18,6 +18,7 @@ $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUO
         </a>
         <div class="car-navbar__links">
             <a href="/gestionnaire/entretiens">Réservations</a>
+            <a href="/services">Services disponibles</a>
             <a class="car-navbar__action" href="/logout">Déconnexion</a>
         </div>
     </div>

@@ -61,6 +61,12 @@ $translations = [
     'non_assigne' => ['Non assigné', 'Unassigned'],
     'non_defini' => ['Non défini', 'Not defined'],
     
+    // Services
+    'services_disponibles' => ['Services disponibles', 'Available services'],
+    'services_description' => ['Découvrez nos services d\'entretien et réservez votre rendez-vous', 'Discover our maintenance services and book your appointment'],
+    'reserver_entretien' => ['Réserver un entretien', 'Book maintenance'],
+    'aucun_service' => ['Aucun service disponible', 'No services available'],
+    
     // Auth
     'email' => ['Email', 'Email'],
     'mot_de_passe' => ['Mot de passe', 'Password'],
@@ -170,7 +176,23 @@ $translations = [
 // Fonction d'aide pour traduire
 function t(string $key): string
 {
-    global $translations, $current_lang;
-    $langIndex = ($current_lang ?? 'fr') === 'fr' ? 0 : 1;
-    return $translations[$key][$langIndex] ?? $key;
+    global $translations;
+    // La session est prioritaire : elle contient la langue choisie par l'utilisateur.
+    $current_lang = $_SESSION['user']['language'] ?? ($GLOBALS['current_lang'] ?? 'fr');
+    $current_lang = in_array($current_lang, ['fr', 'en'], true) ? $current_lang : 'fr';
+
+    // Les fichiers fr.php/en.php sont la source principale des traductions.
+    static $catalogues = [];
+    if (!isset($catalogues[$current_lang])) {
+        $file = __DIR__ . '/' . $current_lang . '.php';
+        $catalogues[$current_lang] = is_file($file) ? (array) require $file : [];
+    }
+
+    if (array_key_exists($key, $catalogues[$current_lang])) {
+        return (string) $catalogues[$current_lang][$key];
+    }
+
+    // Compatibilité avec les anciennes clés encore présentes dans ce fichier.
+    $langIndex = $current_lang === 'fr' ? 0 : 1;
+    return isset($translations[$key][$langIndex]) ? (string) $translations[$key][$langIndex] : $key;
 }

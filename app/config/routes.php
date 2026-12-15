@@ -80,6 +80,7 @@ $router->group('', function (Router $router) use ($app) {
 		$entretien = new EntretienController();
 		$router->get('/entretiens', [$entretien, 'getAll']);
 		$router->get('/entretiens/@id', [$entretien, 'find']);
+		$router->get('/services', [$entretien, 'services']);
 	}, [new RoleMiddleware(['client', 'gestionnaire', 'admin'])]);
 
 	$router->group('', function (Router $router) {

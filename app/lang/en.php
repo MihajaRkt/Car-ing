@@ -11,6 +11,8 @@ return [
     'utilisateurs' => 'Users',
     'types_entretien' => 'Maintenance types',
     'journal' => 'Journal',
+    'services_disponibles' => 'Available services',
+    'confirmer_deconnexion' => 'Are you sure you want to log out?',
     
     // Pages
     'mon_garage' => 'My garage',
@@ -79,6 +81,10 @@ return [
     'langue' => 'Language',
     'notifications' => 'Notifications',
     'notifications_actives' => 'Enable notifications',
+    'notifications_desactivees' => 'Notifications disabled',
+    'informations_personnelles' => 'View and manage your personal information.',
+    'informations_compte' => 'Account information',
+    'role' => 'Role',
     'francais' => 'French',
     'anglais' => 'English',
     'enregistrer' => 'Save',

@@ -384,6 +384,23 @@ class EntretienController
         ]);
     }
 
+    public function services(): void
+    {
+        $userId = $this->currentUserId();
+        if ($userId === null) {
+            Flight::redirect('/');
+            return;
+        }
+
+        $db = Flight::db();
+        $typeModel = new \app\models\TypeEntretienModel($db);
+        $types = $typeModel->getAll();
+
+        Flight::render('entretien/services', [
+            'types' => $types,
+        ]);
+    }
+
     private function currentUserId(): ?int
     {
         $user = $_SESSION['user'] ?? null;
