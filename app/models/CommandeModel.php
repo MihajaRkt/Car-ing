@@ -6,11 +6,38 @@ use PDO;
 
 class CommandeModel
 {
-    public static function lister(): array
+    public static function lister(?string $statut = null, ?int $limite = null, int $decalage = 0): array
     {
         $pdo = Flight::db();
-        return $pdo->query('SELECT * FROM commande ORDER BY id')
-            ->fetchAll(PDO::FETCH_ASSOC);
+        $sql = 'SELECT * FROM commande';
+        $params = [];
+        if ($statut !== null) {
+            $sql .= ' WHERE statut = ?';
+            $params[] = $statut;
+        }
+        $sql .= ' ORDER BY id';
+        if ($limite !== null) {
+            $sql .= ' LIMIT ? OFFSET ?';
+            $params[] = (int) $limite;
+            $params[] = (int) $decalage;
+        }
+        $st = $pdo->prepare($sql);
+        $st->execute($params);
+        return $st->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public static function compter(?string $statut = null): int
+    {
+        $pdo = Flight::db();
+        $sql = 'SELECT COUNT(*) AS total FROM commande';
+        $params = [];
+        if ($statut !== null) {
+            $sql .= ' WHERE statut = ?';
+            $params[] = $statut;
+        }
+        $st = $pdo->prepare($sql);
+        $st->execute($params);
+        return (int) $st->fetchColumn();
     }
 
     public static function trouver(int $id)
@@ -87,7 +114,7 @@ class CommandeModel
     public static function valider(array $data): array
     {
         $erreurs = [];
-        if (empty($data['client']))
+        if (empty($data['client_id']))
             $erreurs['client'] = 'obligatoire';
         if (!isset($data['montant']) || $data['montant'] < 0)
             $erreurs['montant'] = 'entier positif attendu';
