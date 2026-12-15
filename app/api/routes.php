@@ -5,6 +5,7 @@ use app\api\v2\CommandeControllerV2;
 use app\api\Reponse;
 use flight\Engine;
 use flight\net\Router;
+use app\api\DeprecationMiddleware;
 
 /** 
  * @var Router $router 
@@ -34,7 +35,8 @@ Flight::group('/api/v1', function () {
     Flight::route('PUT /commandes/@id',  [CommandeControllerV1::class, 'modifier']);
     Flight::route('DELETE /commandes/@id',  [CommandeControllerV1::class, 'supprimer']);
     Flight::route('POST /commandes', [CommandeControllerV1::class, 'creer']);
-});
+}, [new DeprecationMiddleware()]);
+
 
 Flight::group('/api/v2', function () {
     Flight::route('GET /commandes',      [CommandeControllerV2::class, 'lister']);
