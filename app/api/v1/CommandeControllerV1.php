@@ -69,10 +69,9 @@ class CommandeControllerV1
 
     public static function creer(): void
     {
-        $data = Flight::request()->data->getData();
-
-        if (empty($data['client_id'])) {
-            Reponse::erreur("client_id est obligatoire", 400);
+        $data = json_decode(Flight::request()->getBody(), true);
+        if (!is_array($data)) {
+            Reponse::erreur('Corps JSON invalide', 400);
             return;
         }
 
@@ -89,7 +88,7 @@ class CommandeControllerV1
             "commande" => $commande,
         ];
 
-        Flight::response()->header('Location', '/api/v1/commandes/' . $id);
+        Flight::response()->header('Location', '/api/v1/commandes/$id');
         Flight::json($response, 201);
     }
 }
