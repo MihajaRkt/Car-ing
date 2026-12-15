@@ -217,7 +217,7 @@ DROP TABLE IF EXISTS commande;
 CREATE TABLE commande (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     client_id INTEGER NOT NULL,
-    montant_total INTEGER NOT NULL DEFAULT 0 CHECK (montant_total >= 0), -- en Ariary
+    montant INTEGER NOT NULL DEFAULT 0 CHECK (montant >= 0), -- en Ariary
     statut TEXT NOT NULL DEFAULT 'en_attente' CHECK (statut IN ('en_attente', 'confirmee', 'en_preparation', 'expediee', 'livree', 'annulee')),
     date_cmd TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     date_livraison_prevue TEXT,

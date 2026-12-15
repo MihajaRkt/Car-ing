@@ -27,12 +27,12 @@ class CommandeModel
         // TODO : INSERT, retourne l'id créé
         $pdo = Flight::db();
         $st = $pdo->prepare("
-      INSERT INTO commande(client_id, montant_total, statut, date_cmd, date_livraison_prevue, notes)
+      INSERT INTO commande(client_id, montant, statut, date_cmd, date_livraison_prevue, notes)
       VALUES(?,?,?,?,?,?)
     ");
         $st->execute([
             $data['client_id'],
-            $data['montant_total'],
+            $data['montant'],
             $data['statut'],
             $data['date_cmd'],
             $data['date_livraison_prevue'],
