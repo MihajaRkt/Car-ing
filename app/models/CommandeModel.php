@@ -9,7 +9,7 @@ class CommandeModel
     public static function lister(): array
     {
         $pdo = Flight::db();
-        return $pdo->query('SELECT * FROM commandes ORDER BY id')
+        return $pdo->query('SELECT * FROM commande ORDER BY id')
             ->fetchAll(PDO::FETCH_ASSOC);
     }
 
