@@ -21,8 +21,8 @@ $app->map('notFound', static function () use ($app): void {
 	$app->response()->status(404);
 	Flight::render('errors/error', [
 		'statusCode' => 404,
-		'title' => 'Page introuvable',
-		'message' => "La page que vous recherchez n'existe pas ou a été déplacée.",
+		'title' => t('page_introuvable'),
+		'message' => t('page_introuvable_message'),
 		'baseUrl' => defined('BASE_URL') ? BASE_URL . '/' : '/',
 		'nonce' => (string) $app->get('csp_nonce'),
 	]);
@@ -48,12 +48,15 @@ $router->group('', function (Router $router) use ($app) {
 	$router->post('/api/validate/login', [$auth, 'validateLoginAjax']);
 	$router->post('/reinitialize', [$auth, 'reinitialiser']);
 
+	// Changement de langue : accessible aussi aux visiteurs non connectés
+	// (la préférence est alors conservée en session).
+	$router->post('/profile/language', [$auth, 'changeLanguage']);
+
 	$router->group('', function (Router $router) use ($auth) {
 		$router->get('/logout', [$auth, 'logout']);
 		$router->get('/profile', [$auth, 'profile']);
 		$router->get('/profile/modifier', [$auth, 'editProfile']);
 		$router->post('/profile/modifier', [$auth, 'editProfile']);
-		$router->post('/profile/language', [$auth, 'changeLanguage']);
 		$router->get('/profile/password', [$auth, 'changePassword']);
 		$router->post('/profile/password', [$auth, 'changePassword']);
 	}, [new RoleMiddleware(['client', 'gestionnaire', 'admin'])]);

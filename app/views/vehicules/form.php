@@ -212,7 +212,7 @@ if (preg_match('/^(\d{1,4})\s*([A-Z]{2,3})$/i', $matriculeValue, $matches)) {
 <html lang="fr">
 
 <head>
-    <?php $pageTitle = $vehiculeId === null ? 'Ajouter un véhicule' : 'Modifier un véhicule'; include __DIR__ . '/../includes/head.php'; ?>
+    <?php $pageTitle = $vehiculeId === null ? t('ajouter_vehicule') : t('modifier_vehicule'); include __DIR__ . '/../includes/head.php'; ?>
     <style>
         .immatriculation-group {
             display: flex;
@@ -277,9 +277,9 @@ if (preg_match('/^(\d{1,4})\s*([A-Z]{2,3})$/i', $matriculeValue, $matches)) {
     <main class="container">
         <section class="form-panel">
             <header class="form-heading">
-                <p class="form-eyebrow">Mon garage</p>
-                <h1><?= $vehiculeId === null ? 'Ajouter un véhicule' : 'Modifier un véhicule' ?></h1>
-                <p class="text-muted mb-0">Complétez les informations pour retrouver facilement ce véhicule.</p>
+                <p class="form-eyebrow"><?= t('mon_garage') ?></p>
+                <h1><?= $vehiculeId === null ? t('ajouter_vehicule') : t('modifier_vehicule') ?></h1>
+                <p class="text-muted mb-0"><?= t('completez_informations_vehicule') ?></p>
             </header>
 
             <?php if (!empty($errors['_global'])): ?>
@@ -289,26 +289,26 @@ if (preg_match('/^(\d{1,4})\s*([A-Z]{2,3})$/i', $matriculeValue, $matches)) {
             <form action="<?= $escape($appBaseUrl . ($vehiculeId === null ? 'vehicules' : 'vehicules/' . (int) $vehiculeId . '/modifier')) ?>" method="post" id="vehiculeForm">
                 <div class="row g-3">
                     <div class="col-12">
-                        <label for="nom" class="form-label">Nom du véhicule</label>
-                        <input type="text" class="form-control <?= !empty($errors['nom']) ? 'is-invalid' : '' ?>" id="nom" name="nom" value="<?= $escape($values['nom'] ?? '') ?>" placeholder="Ex: Ma Toyota, Voiture de fonction..." required>
+                        <label for="nom" class="form-label"><?= t('nom_vehicule') ?></label>
+                        <input type="text" class="form-control <?= !empty($errors['nom']) ? 'is-invalid' : '' ?>" id="nom" name="nom" value="<?= $escape($values['nom'] ?? '') ?>" placeholder="<?= t('placeholder_nom_vehicule') ?>" required>
                         <?php if (!empty($errors['nom'])): ?><div class="invalid-feedback"><?= $escape($errors['nom']) ?></div><?php endif; ?>
                     </div>
 
                     <div class="col-12">
-                        <label class="form-label">Immatriculation (Madagascar)</label>
+                        <label class="form-label"><?= t('immatriculation_madagascar') ?></label>
                         <div class="immatriculation-group">
                             <input type="number" class="form-control number-input <?= !empty($errors['matricule']) ? 'is-invalid' : '' ?>"
                                    id="matriculeNumber" name="matriculeNumber"
                                    value="<?= $escape($matriculeNumber) ?>"
                                    min="1" max="9999" step="1"
-                                   placeholder="Ex: 1234"
+                                   placeholder="<?= t('placeholder_immatriculation') ?>"
                                    required
                                    inputmode="numeric">
                             <div class="searchable-select-wrapper">
                                 <select class="form-select lettres-select <?= !empty($errors['matricule']) ? 'is-invalid' : '' ?>"
                                         id="matriculeLettres" name="matriculeLettres"
                                         required>
-                                    <option value="">Choisir la série (province)</option>
+                                    <option value=""><?= t('choisir_serie_province') ?></option>
                                     <?php foreach ($immatriculationLettres as $code => $label): ?>
                                         <option value="<?= $escape($code) ?>" <?= $matriculeLettres === $code ? 'selected' : '' ?>><?= $escape($label) ?></option>
                                     <?php endforeach; ?>
@@ -323,9 +323,9 @@ if (preg_match('/^(\d{1,4})\s*([A-Z]{2,3})$/i', $matriculeValue, $matches)) {
                     </div>
 
                     <div class="col-md-6">
-                        <label for="marque" class="form-label">Marque</label>
+                        <label for="marque" class="form-label"><?= t('marque') ?></label>
                         <select class="form-select <?= !empty($errors['marque']) ? 'is-invalid' : '' ?>" id="marque" name="marque" required>
-                            <option value="">Choisir une marque</option>
+                            <option value=""><?= t('choisir_une_marque') ?></option>
                             <?php foreach ($marques as $marque): ?>
                                 <option value="<?= (int) $marque['id'] ?>" <?= (string) ($values['marque'] ?? '') === (string) $marque['id'] ? 'selected' : '' ?>><?= $escape($marque['libelle']) ?></option>
                             <?php endforeach; ?>
@@ -334,9 +334,9 @@ if (preg_match('/^(\d{1,4})\s*([A-Z]{2,3})$/i', $matriculeValue, $matches)) {
                     </div>
 
                     <div class="col-md-6">
-                        <label for="categorie" class="form-label">Catégorie</label>
+                        <label for="categorie" class="form-label"><?= t('categorie') ?></label>
                         <select class="form-select <?= !empty($errors['categorie']) ? 'is-invalid' : '' ?>" id="categorie" name="categorie" required>
-                            <option value="">Choisir une catégorie</option>
+                            <option value=""><?= t('choisir_une_categorie') ?></option>
                             <?php foreach ($categories as $categorie): ?>
                                 <option value="<?= (int) $categorie['id'] ?>" <?= (string) ($values['categorie'] ?? '') === (string) $categorie['id'] ? 'selected' : '' ?>><?= $escape($categorie['libelle']) ?></option>
                             <?php endforeach; ?>
@@ -346,8 +346,8 @@ if (preg_match('/^(\d{1,4})\s*([A-Z]{2,3})$/i', $matriculeValue, $matches)) {
                 </div>
 
                 <div class="form-actions mt-4">
-                    <button type="submit" class="btn btn-primary"><?= $vehiculeId === null ? 'Enregistrer le véhicule' : 'Enregistrer les modifications' ?></button>
-                    <a href="<?= $escape($appBaseUrl . ($vehiculeId === null ? 'vehicules' : 'vehicules/' . (int) $vehiculeId)) ?>" class="btn btn-outline-secondary">Annuler</a>
+                    <button type="submit" class="btn btn-primary"><?= $vehiculeId === null ? t('enregistrer_vehicule') : t('enregistrer_modifications') ?></button>
+                    <a href="<?= $escape($appBaseUrl . ($vehiculeId === null ? 'vehicules' : 'vehicules/' . (int) $vehiculeId)) ?>" class="btn btn-outline-secondary"><?= t('annuler') ?></a>
                 </div>
             </form>
         </section>

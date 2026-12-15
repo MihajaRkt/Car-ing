@@ -8,7 +8,7 @@ unset($_SESSION['admin_message']);
 <html lang="fr">
 
 <head>
-    <?php $pageTitle = 'Gestion des utilisateurs'; include __DIR__ . '/../includes/head.php'; ?>
+    <?php $pageTitle = t('gestion_utilisateurs'); include __DIR__ . '/../includes/head.php'; ?>
 </head>
 
 <body>
@@ -16,9 +16,9 @@ unset($_SESSION['admin_message']);
     <main class="container">
         <header class="page-header">
             <div>
-                <p class="page-eyebrow">Administration</p>
-                <h1>Gestion des utilisateurs</h1>
-                <p class="page-header__lede">Attribuer ou modifier les rôles des utilisateurs.</p>
+                <p class="page-eyebrow"><?= t('administration') ?></p>
+                <h1><?= t('gestion_utilisateurs') ?></h1>
+                <p class="page-header__lede"><?= t('attribuer_modifier_roles_utilisateurs') ?></p>
             </div>
         </header>
 
@@ -29,27 +29,27 @@ unset($_SESSION['admin_message']);
         <?php if ($users === []): ?>
             <section class="panel">
                 <div class="panel-empty">
-                    <h2 class="panel-empty__title">Aucun utilisateur</h2>
-                    <p class="panel-empty__text">Aucun utilisateur n'est enregistré.</p>
+                    <h2 class="panel-empty__title"><?= t('aucun_utilisateur') ?></h2>
+                    <p class="panel-empty__text"><?= t('aucun_utilisateur_enregistre') ?></p>
                 </div>
             </section>
         <?php else: ?>
             <section class="panel" aria-labelledby="users-title">
                 <div class="panel-heading panel-heading--split">
-                    <h2 id="users-title" class="panel-title">Liste des utilisateurs</h2>
-                    <span class="panel-count"><?= count($users) ?> utilisateur<?= count($users) > 1 ? 's' : '' ?></span>
+                    <h2 id="users-title" class="panel-title"><?= t('liste_utilisateurs') ?></h2>
+                    <span class="panel-count"><?= count($users) ?> <?= count($users) > 1 ? t('utilisateurs') : t('utilisateur') ?></span>
                 </div>
                 <div class="table-responsive">
                     <table class="table table-striped table-hover align-middle mb-0">
                         <thead>
                             <tr>
                                 <th scope="col">ID</th>
-                                <th scope="col">Nom</th>
-                                <th scope="col">Email</th>
-                                <th scope="col">Téléphone</th>
-                                <th scope="col">Rôle actuel</th>
-                                <th scope="col">Nouveau rôle</th>
-                                <th scope="col"><span class="visually-hidden">Action</span></th>
+                                <th scope="col"><?= t('nom') ?></th>
+                                <th scope="col"><?= t('email') ?></th>
+                                <th scope="col"><?= t('telephone') ?></th>
+                                <th scope="col"><?= t('role_actuel') ?></th>
+                                <th scope="col"><?= t('nouveau_role') ?></th>
+                                <th scope="col"><span class="visually-hidden"><?= t('action') ?></span></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -60,7 +60,7 @@ unset($_SESSION['admin_message']);
                                     <td><?= $escape($user['email']) ?></td>
                                     <td><?= $escape($user['telephone']) ?></td>
                                     <td>
-                                        <span class="status-pill status-pill--pending"><?= $escape($user['role'] ?? 'Non défini') ?></span>
+                                        <span class="status-pill status-pill--pending"><?= $escape($user['role'] ?? t('non_defini')) ?></span>
                                     </td>
                                     <td>
                                         <form method="post" action="/admin/users/<?= (int) $user['id'] ?>/role" class="d-flex gap-2 align-items-center">
@@ -69,7 +69,7 @@ unset($_SESSION['admin_message']);
                                                 <option value="2" <?= ($user['idrole'] ?? 0) == 2 ? 'selected' : '' ?>>CLIENT</option>
                                                 <option value="3" <?= ($user['idrole'] ?? 0) == 3 ? 'selected' : '' ?>>GESTIONNAIRE</option>
                                             </select>
-                                            <button type="submit" class="btn btn-sm btn-primary">Modifier</button>
+                                            <button type="submit" class="btn btn-sm btn-primary"><?= t('modifier') ?></button>
                                         </form>
                                     </td>
                                     <td class="cell-actions"></td>

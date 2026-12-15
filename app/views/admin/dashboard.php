@@ -10,7 +10,7 @@ $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUO
 <html lang="fr">
 
 <head>
-    <?php $pageTitle = 'Tableau de bord'; include __DIR__ . '/../includes/head.php'; ?>
+    <?php $pageTitle = t('tableau_de_bord'); include __DIR__ . '/../includes/head.php'; ?>
 </head>
 
 <body>
@@ -18,50 +18,50 @@ $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUO
     <main class="container">
         <header class="page-header">
             <div>
-                <p class="page-eyebrow">Administration</p>
-                <h1>Tableau de bord</h1>
-                <p class="page-header__lede">Vue d'ensemble de l'activité Car-ing.</p>
+                <p class="page-eyebrow"><?= t('administration') ?></p>
+                <h1><?= t('tableau_de_bord') ?></h1>
+                <p class="page-header__lede"><?= t('vue_ensemble_activite') ?></p>
             </div>
         </header>
 
         <section class="panel" aria-labelledby="stats-title">
             <div class="panel-heading panel-heading--split">
-                <h2 id="stats-title" class="panel-title">Statistiques</h2>
+                <h2 id="stats-title" class="panel-title"><?= t('statistiques') ?></h2>
             </div>
             <div class="row g-3">
                 <div class="col-12 col-md-6 col-lg-3">
                     <div class="stat-card">
                         <div class="stat-card__icon"></div>
                         <div class="stat-card__value"><?= number_format($totalRevenue, 0, ',', ' ') ?> MGA</div>
-                        <div class="stat-card__label">CA (terminés &amp; payés)</div>
+                        <div class="stat-card__label"><?= t('ca_recus') ?></div>
                     </div>
                 </div>
                 <div class="col-12 col-md-6 col-lg-3">
                     <div class="stat-card">
                         <div class="stat-card__icon"></div>
                         <div class="stat-card__value"><?= (int) $totalUsers ?></div>
-                        <div class="stat-card__label">Utilisateurs</div>
+                        <div class="stat-card__label"><?= t('total_utilisateurs') ?></div>
                     </div>
                 </div>
                 <div class="col-12 col-md-6 col-lg-3">
                     <div class="stat-card">
                         <div class="stat-card__icon"></div>
                         <div class="stat-card__value"><?= (int) $totalVehicles ?></div>
-                        <div class="stat-card__label">Véhicules actifs</div>
+                        <div class="stat-card__label"><?= t('total_vehicules') ?></div>
                     </div>
                 </div>
                 <div class="col-12 col-md-6 col-lg-3">
                     <div class="stat-card">
                         <div class="stat-card__icon"></div>
                         <div class="stat-card__value"><?= (int) $totalEntretiens ?></div>
-                        <div class="stat-card__label">Total entretiens</div>
+                        <div class="stat-card__label"><?= t('total_entretiens') ?></div>
                     </div>
                 </div>
                 <div class="col-12 col-md-6 col-lg-3">
                     <div class="stat-card">
                         <div class="stat-card__icon"></div>
                         <div class="stat-card__value"><?= (int) $completedEntretiens ?></div>
-                        <div class="stat-card__label">Entretiens terminés</div>
+                        <div class="stat-card__label"><?= t('entretiens_termines') ?></div>
                     </div>
                 </div>
             </div>
@@ -69,19 +69,19 @@ $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUO
 
         <section class="panel" aria-labelledby="quick-links-title">
             <div class="panel-heading panel-heading--split">
-                <h2 id="quick-links-title" class="panel-title">Actions rapides</h2>
+                <h2 id="quick-links-title" class="panel-title"><?= t('actions_rapides') ?></h2>
             </div>
             <div class="row g-3">
                 <div class="col-12 col-md-4">
                     <a class="btn btn-primary w-100" href="/admin/users">
-                        <strong>Gérer les utilisateurs</strong><br>
-                        <small>Attribuer/modifier les rôles</small>
+                        <strong><?= t('gerer_utilisateurs') ?></strong><br>
+                        <small><?= t('attribuer_modifier_roles') ?></small>
                     </a>
                 </div>
                 <div class="col-12 col-md-4">
                     <a class="btn btn-outline-primary w-100" href="/admin/types-entretien">
-                        <strong>Types d'entretien</strong><br>
-                        <small>Ajouter, modifier, supprimer</small>
+                        <strong><?= t('types_entretien') ?></strong><br>
+                        <small><?= t('ajouter_modifier_supprimer') ?></small>
                     </a>
                 </div>
             </div>

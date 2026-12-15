@@ -15,7 +15,7 @@ $pageUrl = static fn(int $page): string => $appBaseUrl . 'vehicules?' . http_bui
 <html lang="fr">
 
 <head>
-    <?php $pageTitle = 'Mes véhicules'; include __DIR__ . '/../includes/head.php'; ?>
+    <?php $pageTitle = t('mes_vehicules'); include __DIR__ . '/../includes/head.php'; ?>
 </head>
 
 <body>
@@ -23,22 +23,22 @@ $pageUrl = static fn(int $page): string => $appBaseUrl . 'vehicules?' . http_bui
     <main class="container">
         <header class="page-header">
             <div>
-                <p class="page-eyebrow">Mon garage</p>
-                <h1>Mes véhicules</h1>
-                <p class="page-header__lede">Consultez et gérez vos véhicules.</p>
+                <p class="page-eyebrow"><?= t('mon_garage') ?></p>
+                <h1><?= t('mes_vehicules') ?></h1>
+                <p class="page-header__lede"><?= t('consultez_gerer_vehicules') ?></p>
             </div>
-            <a class="btn btn-primary" href="<?= $escape($appBaseUrl) ?>vehicules/form">Ajouter un véhicule</a>
+            <a class="btn btn-primary" href="<?= $escape($appBaseUrl) ?>vehicules/form"><?= t('ajouter_vehicule') ?></a>
         </header>
 
         <form class="list-toolbar" method="get" action="<?= $escape($appBaseUrl) ?>vehicules" role="search">
             <div class="list-toolbar__field">
-                <label class="visually-hidden" for="vehicule-search">Rechercher un véhicule</label>
-                <input class="form-control" id="vehicule-search" type="search" name="q" value="<?= $escape($search) ?>" placeholder="Nom, marque ou catégorie">
+                <label class="visually-hidden" for="vehicule-search"><?= t('rechercher_un_vehicule') ?></label>
+                <input class="form-control" id="vehicule-search" type="search" name="q" value="<?= $escape($search) ?>" placeholder="<?= t('placeholder_nom_marque_categorie') ?>">
             </div>
             <div class="list-toolbar__actions">
-                <button class="btn btn-outline-primary" type="submit">Rechercher</button>
+                <button class="btn btn-outline-primary" type="submit"><?= t('rechercher') ?></button>
                 <?php if ($search !== ''): ?>
-                    <a class="btn btn-outline-secondary" href="<?= $escape($appBaseUrl) ?>vehicules">Effacer</a>
+                    <a class="btn btn-outline-secondary" href="<?= $escape($appBaseUrl) ?>vehicules"><?= t('effacer') ?></a>
                 <?php endif; ?>
             </div>
         </form>
@@ -47,32 +47,32 @@ $pageUrl = static fn(int $page): string => $appBaseUrl . 'vehicules?' . http_bui
             <section class="panel">
                 <?php if ($search !== ''): ?>
                     <div class="panel-empty">
-                        <h2 class="panel-empty__title">Aucun résultat</h2>
-                        <p class="panel-empty__text">Aucun véhicule ne correspond à « <?= $escape($search) ?> ».</p>
+                        <h2 class="panel-empty__title"><?= t('aucun_resultat') ?></h2>
+                        <p class="panel-empty__text"><?= t('aucun_vehicule_correspond_debut') ?> <?= $escape($search) ?> <?= t('aucun_vehicule_correspond_fin') ?></p>
                     </div>
                 <?php else: ?>
                     <div class="panel-empty">
-                        <h2 class="panel-empty__title">Aucun véhicule enregistré</h2>
-                        <p class="panel-empty__text">Ajoutez votre premier véhicule pour commencer.</p>
-                        <a class="btn btn-primary" href="<?= $escape($appBaseUrl) ?>vehicules/form">Ajouter un véhicule</a>
+                        <h2 class="panel-empty__title"><?= t('aucun_vehicule') ?></h2>
+                        <p class="panel-empty__text"><?= t('ajoutez_premier_vehicule') ?></p>
+                        <a class="btn btn-primary" href="<?= $escape($appBaseUrl) ?>vehicules/form"><?= t('ajouter_vehicule') ?></a>
                     </div>
                 <?php endif; ?>
             </section>
         <?php else: ?>
             <section class="panel" aria-labelledby="vehicles-title">
                 <div class="panel-heading panel-heading--split">
-                    <h2 id="vehicles-title" class="panel-title">Véhicules</h2>
-                    <span class="panel-count"><?= (int) $totalResults ?> <?= $totalResults > 1 ? 'résultats' : 'résultat' ?></span>
+                    <h2 id="vehicles-title" class="panel-title"><?= t('vehicules') ?></h2>
+                    <span class="panel-count"><?= (int) $totalResults ?> <?= $totalResults > 1 ? t('resultats') : t('resultat') ?></span>
                 </div>
                 <div class="table-responsive">
                     <table class="table table-striped table-hover align-middle mb-0">
                         <thead>
                             <tr>
-                                <th scope="col">Nom</th>
-                                <th scope="col">Immatriculation</th>
-                                <th scope="col">Marque</th>
-                                <th scope="col">Catégorie</th>
-                                <th scope="col"><span class="visually-hidden">Actions</span></th>
+                                <th scope="col"><?= t('nom_vehicule') ?></th>
+                                <th scope="col"><?= t('immatriculation') ?></th>
+                                <th scope="col"><?= t('marque') ?></th>
+                                <th scope="col"><?= t('categorie') ?></th>
+                                <th scope="col"><span class="visually-hidden"><?= t('actions') ?></span></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -82,11 +82,11 @@ $pageUrl = static fn(int $page): string => $appBaseUrl . 'vehicules?' . http_bui
                                     <td>
                                         <code><?= $escape($vehicule['matricule'] ?? '—') ?></code>
                                     </td>
-                                    <td><?= $escape($vehicule['marque'] ?? 'Non définie') ?></td>
-                                    <td><?= $escape($vehicule['categorie'] ?? 'Non définie') ?></td>
+                                    <td><?= $escape($vehicule['marque'] ?? t('non_definie')) ?></td>
+                                    <td><?= $escape($vehicule['categorie'] ?? t('non_definie')) ?></td>
                                     <td class="text-end cell-actions">
-                                        <a class="btn btn-sm btn-outline-primary" href="<?= $escape($appBaseUrl) ?>vehicules/<?= (int) $vehicule['id'] ?>">Fiche</a>
-                                        <a class="btn btn-sm btn-outline-secondary" href="<?= $escape($appBaseUrl) ?>vehicules/<?= (int) $vehicule['id'] ?>/modifier">Modifier</a>
+                                        <a class="btn btn-sm btn-outline-primary" href="<?= $escape($appBaseUrl) ?>vehicules/<?= (int) $vehicule['id'] ?>"><?= t('fiche') ?></a>
+                                        <a class="btn btn-sm btn-outline-secondary" href="<?= $escape($appBaseUrl) ?>vehicules/<?= (int) $vehicule['id'] ?>/modifier"><?= t('modifier') ?></a>
                                     </td>
                                 </tr>
                             <?php endforeach; ?>
@@ -100,13 +100,13 @@ $pageUrl = static fn(int $page): string => $appBaseUrl . 'vehicules?' . http_bui
                 $firstVisiblePage = max(1, $currentPage - 2);
                 $lastVisiblePage = min($totalPages, $currentPage + 2);
                 ?>
-                <nav aria-label="Pagination des véhicules">
+                <nav aria-label="<?= t('pagination_vehicules') ?>">
                     <ul class="pagination justify-content-center">
                         <li class="page-item <?= $currentPage <= 1 ? 'disabled' : '' ?>">
                             <?php if ($currentPage > 1): ?>
-                                <a class="page-link" href="<?= $escape($pageUrl($currentPage - 1)) ?>" aria-label="Page précédente">Précédent</a>
+                                <a class="page-link" href="<?= $escape($pageUrl($currentPage - 1)) ?>" aria-label="<?= t('page_precedente') ?>"><?= t('precedent') ?></a>
                             <?php else: ?>
-                                <span class="page-link">Précédent</span>
+                                <span class="page-link"><?= t('precedent') ?></span>
                             <?php endif; ?>
                         </li>
                         <?php if ($firstVisiblePage > 1): ?>
@@ -132,9 +132,9 @@ $pageUrl = static fn(int $page): string => $appBaseUrl . 'vehicules?' . http_bui
                         <?php endif; ?>
                         <li class="page-item <?= $currentPage >= $totalPages ? 'disabled' : '' ?>">
                             <?php if ($currentPage < $totalPages): ?>
-                                <a class="page-link" href="<?= $escape($pageUrl($currentPage + 1)) ?>" aria-label="Page suivante">Suivant</a>
+                                <a class="page-link" href="<?= $escape($pageUrl($currentPage + 1)) ?>" aria-label="<?= t('page_suivante') ?>"><?= t('suivant') ?></a>
                             <?php else: ?>
-                                <span class="page-link">Suivant</span>
+                                <span class="page-link"><?= t('suivant') ?></span>
                             <?php endif; ?>
                         </li>
                     </ul>

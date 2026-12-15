@@ -19,29 +19,29 @@ $statusStyle = static function ($status): string {
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <?php $pageTitle = "Détail de l'entretien"; include __DIR__ . '/../includes/head.php'; ?>
+    <?php $pageTitle = t('detail_entretien'); include __DIR__ . '/../includes/head.php'; ?>
 </head>
 <body>
     <?php include __DIR__ . '/../includes/navbar.php'; ?>
     <main class="container">
-        <a class="btn btn-outline-secondary detail-back" href="<?= $escape($appBaseUrl) ?>entretiens">Retour aux entretiens</a>
+        <a class="btn btn-outline-secondary detail-back" href="<?= $escape($appBaseUrl) ?>entretiens"><?= t('retour_entretiens') ?></a>
 
         <?php if ($entretien === null): ?>
             <section class="panel">
                 <div class="panel-empty">
-                    <h1 class="panel-empty__title">Cette fiche n'existe pas.</h1>
-                    <p class="panel-empty__text">Elle a peut-être été supprimée ou l'adresse est incorrecte.</p>
-                    <a class="btn btn-primary" href="<?= $escape($appBaseUrl) ?>entretiens">Voir la liste</a>
+                    <h1 class="panel-empty__title"><?= t('fiche_inexistante') ?></h1>
+                    <p class="panel-empty__text"><?= t('fiche_inexistante_aide') ?></p>
+                    <a class="btn btn-primary" href="<?= $escape($appBaseUrl) ?>entretiens"><?= t('voir_la_liste') ?></a>
                 </div>
             </section>
 
             <section class="panel" aria-labelledby="status-history-title">
-                <div class="panel-heading"><h2 id="status-history-title" class="panel-title">Historique des statuts</h2></div>
+                <div class="panel-heading"><h2 id="status-history-title" class="panel-title"><?= t('historique_statuts') ?></h2></div>
                 <?php if ($historique === []): ?>
-                    <p class="mb-0 text-muted">Aucun changement de statut enregistré.</p>
+                    <p class="mb-0 text-muted"><?= t('aucun_changement_statut') ?></p>
                 <?php else: ?>
                     <div class="table-responsive"><table class="table">
-                        <thead><tr><th>Date</th><th>Ancien statut</th><th>Nouveau statut</th><th>Utilisateur</th></tr></thead>
+                        <thead><tr><th><?= t('date') ?></th><th><?= t('ancien_statut') ?></th><th><?= t('nouveau_statut') ?></th><th><?= t('utilisateur') ?></th></tr></thead>
                         <tbody><?php foreach ($historique as $ligne): ?>
                             <tr><td><?= $escape($ligne['date_changement'] ?? '—') ?></td><td><?= $escape($ligne['ancien_statut'] ?? '—') ?></td><td><?= $escape($ligne['nouveau_statut'] ?? '—') ?></td><td><?= $escape(trim(($ligne['prenom'] ?? '') . ' ' . ($ligne['nom'] ?? '')) ?: '—') ?></td></tr>
                         <?php endforeach; ?></tbody>
@@ -50,26 +50,26 @@ $statusStyle = static function ($status): string {
             </section>
         <?php else: ?>
             <header class="detail-header">
-                <p class="detail-eyebrow">Entretien #<?= (int) $entretien['id'] ?></p>
+                <p class="detail-eyebrow"><?= t('entretien_numero') ?><?= (int) $entretien['id'] ?></p>
                 <h1 class="detail-title"><?= htmlspecialchars($entretien['nom']) ?></h1>
-                <p class="detail-lede">Entretien prévu le <strong><?= htmlspecialchars($entretien['dateEntretien'] ?? '—') ?></strong></p>
+                <p class="detail-lede"><?= t('entretien_prevu_le') ?> <strong><?= htmlspecialchars($entretien['dateEntretien'] ?? '—') ?></strong></p>
             </header>
 
             <section class="panel" aria-labelledby="vehicle-title">
                 <div class="panel-heading">
-                    <h2 id="vehicle-title" class="panel-title">Véhicule</h2>
+                    <h2 id="vehicle-title" class="panel-title"><?= t('vehicule') ?></h2>
                 </div>
                 <dl class="data-list">
                     <div class="data-list__row">
-                        <dt class="data-list__label">Nom</dt>
+                        <dt class="data-list__label"><?= t('nom') ?></dt>
                         <dd class="data-list__value"><?= htmlspecialchars($entretien['nom'] ?? '—') ?></dd>
                     </div>
                     <div class="data-list__row">
-                        <dt class="data-list__label">Marque</dt>
+                        <dt class="data-list__label"><?= t('marque') ?></dt>
                         <dd class="data-list__value"><?= htmlspecialchars($entretien['marque'] ?? '—') ?></dd>
                     </div>
                     <div class="data-list__row">
-                        <dt class="data-list__label">Catégorie</dt>
+                        <dt class="data-list__label"><?= t('categorie') ?></dt>
                         <dd class="data-list__value"><?= htmlspecialchars($entretien['categorie'] ?? '—') ?></dd>
                     </div>
                 </dl>
@@ -77,32 +77,32 @@ $statusStyle = static function ($status): string {
 
             <section class="panel" aria-labelledby="maintenance-title">
                 <div class="panel-heading">
-                    <h2 id="maintenance-title" class="panel-title">Entretien</h2>
+                    <h2 id="maintenance-title" class="panel-title"><?= t('entretien') ?></h2>
                 </div>
                 <dl class="data-list">
                     <div class="data-list__row">
-                        <dt class="data-list__label">Type d'entretien</dt>
+                        <dt class="data-list__label"><?= t('type_entretien') ?></dt>
                         <dd class="data-list__value"><?= htmlspecialchars($entretien['type'] ?? '—') ?></dd>
                     </div>
                     <div class="data-list__row">
-                        <dt class="data-list__label">Prix</dt>
-                        <dd class="data-list__value"><?= (int) ($entretien['prix'] ?? 0) > 0 ? number_format((int) $entretien['prix'], 0, ',', ' ') . ' MGA' : 'Tarif non défini' ?></dd>
+                        <dt class="data-list__label"><?= t('prix') ?></dt>
+                        <dd class="data-list__value"><?= (int) ($entretien['prix'] ?? 0) > 0 ? number_format((int) $entretien['prix'], 0, ',', ' ') . ' MGA' : t('tarif_non_defini') ?></dd>
                     </div>
                     <div class="data-list__row">
-                        <dt class="data-list__label">Date prévue</dt>
+                        <dt class="data-list__label"><?= t('date_prevue') ?></dt>
                         <dd class="data-list__value"><?= htmlspecialchars($entretien['dateEntretien'] ?? '—') ?></dd>
                     </div>
                     <div class="data-list__row">
-                        <dt class="data-list__label">Statut</dt>
-                        <dd class="data-list__value"><span class="status-pill <?= $statusStyle($entretien['statut'] ?? '') ?>"><?= $escape($entretien['statut'] ?? 'Non défini') ?></span></dd>
+                        <dt class="data-list__label"><?= t('statut') ?></dt>
+                        <dd class="data-list__value"><span class="status-pill <?= $statusStyle($entretien['statut'] ?? '') ?>"><?= $escape($entretien['statut'] ?? t('non_defini')) ?></span></dd>
                     </div>
                     <div class="data-list__row">
-                        <dt class="data-list__label">Paiement</dt>
+                        <dt class="data-list__label"><?= t('paiement') ?></dt>
                         <dd class="data-list__value">
                             <?php if (($entretien['statut_paiement'] ?? '') === 'paye'): ?>
-                                <span class="status-pill status-pill--done">Payé — <?= number_format((int) $entretien['montant_paye'], 0, ',', ' ') ?> <?= $escape($entretien['devise_paiement'] ?? 'MGA') ?></span>
+                                <span class="status-pill status-pill--done"><?= t('paye') ?> — <?= number_format((int) $entretien['montant_paye'], 0, ',', ' ') ?> <?= $escape($entretien['devise_paiement'] ?? 'MGA') ?></span>
                             <?php else: ?>
-                                <span class="text-muted">En attente de la clôture de l'entretien</span>
+                                <span class="text-muted"><?= t('attente_cloture_entretien') ?></span>
                             <?php endif; ?>
                         </dd>
                     </div>

@@ -29,13 +29,13 @@ $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUO
         <?php if (isset($_GET['restored'])): ?>
             <div class="alert alert-success alert-dismissible fade show" role="alert">
                 <?= t('vehicule_restaure_succes') ?>
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="<?= t('fermer') ?>"></button>
             </div>
         <?php endif; ?>
         <?php if (isset($_GET['deleted'])): ?>
             <div class="alert alert-success alert-dismissible fade show" role="alert">
                 <?= t('vehicule_supprime_definitif_succes') ?>
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="<?= t('fermer') ?>"></button>
             </div>
         <?php endif; ?>
         <?php if (isset($_GET['error'])): ?>
@@ -49,7 +49,7 @@ $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUO
                 <?php else: ?>
                     <?= t('erreur_inconnue') ?>
                 <?php endif; ?>
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="<?= t('fermer') ?>"></button>
             </div>
         <?php endif; ?>
 

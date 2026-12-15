@@ -4,30 +4,22 @@ declare(strict_types=1);
 
 namespace app\services;
 
+/**
+ * Façade de compatibilité : tout passe par t() / current_language()
+ * définis dans app/lang/translations.php (chargé par le bootstrap).
+ */
 class Translation
 {
-    private static array $translations = [];
-    private static string $currentLanguage = 'fr';
     private static array $availableLanguages = ['fr', 'en'];
 
     public static function init(string $language = 'fr'): void
     {
-        $language = in_array($language, self::$availableLanguages, true) ? $language : 'fr';
-        self::$currentLanguage = $language;
-        
-        if (!isset(self::$translations[$language])) {
-            $file = __DIR__ . '/../lang/' . $language . '.php';
-            if (file_exists($file)) {
-                self::$translations[$language] = require $file;
-            } else {
-                self::$translations[$language] = [];
-            }
-        }
+        self::setLanguage($language);
     }
 
     public static function getCurrentLanguage(): string
     {
-        return self::$currentLanguage;
+        return \current_language();
     }
 
     public static function getAvailableLanguages(): array
@@ -37,15 +29,7 @@ class Translation
 
     public static function t(string $key): string
     {
-        $lang = self::$currentLanguage;
-        if (isset(self::$translations[$lang][$key])) {
-            return self::$translations[$lang][$key];
-        }
-        // Fallback to French
-        if ($lang !== 'fr' && isset(self::$translations['fr'][$key])) {
-            return self::$translations['fr'][$key];
-        }
-        return $key;
+        return \t($key);
     }
 
     public static function setLanguage(string $language): bool
@@ -53,15 +37,17 @@ class Translation
         if (!in_array($language, self::$availableLanguages, true)) {
             return false;
         }
-        self::$currentLanguage = $language;
-        if (!isset(self::$translations[$language])) {
-            $file = __DIR__ . '/../lang/' . $language . '.php';
-            if (file_exists($file)) {
-                self::$translations[$language] = require $file;
+
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            if (isset($_SESSION['user']) && is_array($_SESSION['user'])) {
+                $_SESSION['user']['language'] = $language;
             } else {
-                self::$translations[$language] = [];
+                $_SESSION['language'] = $language;
             }
         }
+
+        $GLOBALS['current_lang'] = $language;
+
         return true;
     }
 }

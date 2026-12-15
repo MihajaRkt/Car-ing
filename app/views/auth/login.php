@@ -28,7 +28,7 @@ $invalidClass = static function (array $fieldErrors, string $field): string {
 <html lang="fr">
 
 <head>
-    <?php $pageTitle = 'Connexion';
+    <?php $pageTitle = t('connexion');
     include __DIR__ . '/../includes/head.php'; ?>
 </head>
 
@@ -40,8 +40,8 @@ $invalidClass = static function (array $fieldErrors, string $field): string {
             <div class="col-12">
                 <div class="card auth-card">
                     <div class="card-header text-center py-3">
-                        <h4 class="text-white">Connectez-vous</h4>
-                        <p class="mb-0">Accédez à vos véhicules et à leur suivi d'entretien.</p>
+                        <h4 class="text-white"><?= t('connectez_vous') ?></h4>
+                        <p class="mb-0"><?= t('acces_vehicules_entretien') ?></p>
                     </div>
                     <div class="card-body">
 
@@ -51,22 +51,22 @@ $invalidClass = static function (array $fieldErrors, string $field): string {
 
                         <?php if ($retryAfter > 0): ?>
                             <div class="alert alert-warning" role="status" data-retry-countdown="<?= $retryAfter ?>">
-                                Réessayez dans <span data-retry-countdown-value><?= $retryAfter ?></span> seconde(s).
+                                <?= t('reessayez_dans') ?> <span data-retry-countdown-value><?= $retryAfter ?></span> <?= t('secondes') ?>
                             </div>
                         <?php endif; ?>
 
                         <?php if ($authExpired): ?>
-                            <div class="alert alert-warning">Votre session a expiré. Veuillez vous reconnecter.</div>
+                            <div class="alert alert-warning"><?= t('session_expiree') ?></div>
                         <?php endif; ?>
 
                         <?php if (is_int($attemptsRemaining)): ?>
                             <div class="alert alert-warning">
-                                <?= $escape($attemptsRemaining) ?> tentative(s) restantes.
+                                <?= $escape($attemptsRemaining) ?> <?= t('tentatives_restantes') ?>
                             </div>
                         <?php endif; ?>
 
                         <?php if ($success): ?>
-                            <div class="alert alert-success">Connexion réussie ✅</div>
+                            <div class="alert alert-success"><?= t('connexion_reussie') ?></div>
                         <?php endif; ?>
 
                         <form id="loginForm" method="post" action="<?= $escape($appBaseUrl) ?>login">
@@ -74,21 +74,21 @@ $invalidClass = static function (array $fieldErrors, string $field): string {
                             <div id="formStatus" class="alert d-none" role="status" aria-live="polite"></div>
 
                             <div class="mb-3">
-                                <label for="email" class="form-label">Email</label>
+                                <label for="email" class="form-label"><?= t('email') ?></label>
                                 <input id="email" name="email" type="email" class="form-control <?= $invalidClass($errors, 'email') ?>" value="<?= $escape($values['email'] ?? '') ?>" autocomplete="email" required>
                                 <div class="invalid-feedback" id="emailError"><?= $escape($errors['email'] ?? '') ?></div>
                             </div>
 
                             <div class="mb-3">
-                                <label for="password" class="form-label">Mot de passe</label>
+                                <label for="password" class="form-label"><?= t('mot_de_passe') ?></label>
                                 <input id="password" name="password" type="password" class="form-control <?= $invalidClass($errors, 'password') ?>" autocomplete="current-password" required>
                                 <div class="invalid-feedback" id="passwordError"><?= $escape($errors['password'] ?? '') ?></div>
                             </div>
 
-                            <button class="btn btn-primary w-100" type="submit">Se connecter</button>
+                            <button class="btn btn-primary w-100" type="submit"><?= t('se_connecter') ?></button>
                         </form>
 
-                        <a href="/mdp-forgot">Mot de passe oubliee ?</a>
+                        <a href="/mdp-forgot"><?= t('mot_de_passe_oublie') ?></a>
 
                         <script nonce="<?= $escape($appCspNonce) ?>" src="<?= $escape($appAssetBaseUrl) ?>js/validation-ajax.js" defer></script>
                     </div>

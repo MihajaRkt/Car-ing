@@ -40,9 +40,9 @@ class AuthController
             $values['email'] = $email;
 
             if ($email === '') {
-                $errors['email'] = "L'email est obligatoire.";
+                $errors['email'] = t('email_obligatoire');
             } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-                $errors['email'] = "L'email n'est pas valide.";
+                $errors['email'] = t('email_invalide');
             } else {
                 $userModel = new UserModel(Flight::db());
                 $user = $userModel->findByEmail($email);
@@ -78,12 +78,12 @@ class AuthController
         $errors = ['token' => '', 'password' => '', 'confirm_password' => '', '_global' => ''];
 
         if ($token === '') {
-            $errors['token'] = 'Jeton manquant.';
+            $errors['token'] = t('jeton_manquant');
         } else {
             $userModel = new UserModel(Flight::db());
             $tokenData = $userModel->validatePasswordResetToken($token);
             if (!$tokenData) {
-                $errors['token'] = 'Jeton invalide ou expiré.';
+                $errors['token'] = t('jeton_invalide');
             }
         }
 
@@ -103,18 +103,18 @@ class AuthController
         $confirmPassword = (string)($_POST['confirm_password'] ?? '');
 
         if ($token === '') {
-            $errors['token'] = 'Jeton manquant.';
+            $errors['token'] = t('jeton_manquant');
         }
 
         if (strlen($password) < 8) {
-            $errors['password'] = 'Le mot de passe doit contenir au moins 8 caractères.';
+            $errors['password'] = t('mot_de_passe_trop_court');
         }
         if (strlen($confirmPassword) < 8) {
-            $errors['confirm_password'] = 'Veuillez confirmer le mot de passe (min 8 caractères).';
+            $errors['confirm_password'] = t('confirmer_mot_de_passe_trop_court');
         } elseif ($password !== $confirmPassword) {
-            $errors['confirm_password'] = 'Les mots de passe ne correspondent pas.';
+            $errors['confirm_password'] = t('mots_de_passe_differents');
             if ($errors['password'] === '') {
-                $errors['password'] = 'Vérifiez le mot de passe et sa confirmation.';
+                $errors['password'] = t('verifier_mot_de_passe_confirmation');
             }
         }
 
@@ -138,7 +138,7 @@ class AuthController
                 Flight::redirect('/login?reset=1');
                 return;
             } else {
-                $errors['token'] = 'Jeton invalide ou expiré.';
+                $errors['token'] = t('jeton_invalide');
             }
         }
 
@@ -170,17 +170,17 @@ class AuthController
             $dbUser = $userModel->findById((int)$user['id']);
 
             if (!is_array($dbUser) || !password_verify($oldPassword, $dbUser['password_hash'] ?? '')) {
-                $errors['old_password'] = 'L\'ancien mot de passe est incorrect.';
+                $errors['old_password'] = t('ancien_mot_de_passe_incorrect');
             }
             if (strlen($newPassword) < 8) {
-                $errors['password'] = 'Le mot de passe doit contenir au moins 8 caractères.';
+                $errors['password'] = t('mot_de_passe_trop_court');
             }
             if (strlen($confirmPassword) < 8) {
-                $errors['confirm_password'] = 'Veuillez confirmer le mot de passe (min 8 caractères).';
+                $errors['confirm_password'] = t('confirmer_mot_de_passe_trop_court');
             } elseif ($newPassword !== $confirmPassword) {
-                $errors['confirm_password'] = 'Les mots de passe ne correspondent pas.';
+                $errors['confirm_password'] = t('mots_de_passe_differents');
                 if ($errors['password'] === '') {
-                    $errors['password'] = 'Vérifiez le mot de passe et sa confirmation.';
+                    $errors['password'] = t('verifier_mot_de_passe_confirmation');
                 }
             }
 
@@ -267,7 +267,7 @@ class AuthController
             http_response_code(500);
             Flight::json([
                 'ok' => false,
-                'errors' => ['_global' => 'Erreur serveur lors de la validation.'],
+                'errors' => ['_global' => t('erreur_serveur_validation')],
                 'values' => []
             ]);
         }
@@ -294,7 +294,7 @@ class AuthController
             http_response_code(500);
             Flight::json([
                 'ok' => false,
-                'errors' => ['_global' => 'Erreur serveur lors de la validation.'],
+                'errors' => ['_global' => t('erreur_serveur_validation')],
                 'values' => []
             ]);
         }
@@ -369,8 +369,8 @@ class AuthController
                     'email' => '',
                     'password' => '',
                     '_global' => $login['locked']
-                        ? 'Trop de tentatives.'
-                        : 'Email ou mot de passe incorrect.'
+                        ? t('trop_de_tentatives')
+                        : t('email_ou_mot_de_passe_incorrect')
                 ],
                 'attemptsRemaining' => $login['attempts_remaining'] <= 3 && !$login['locked']
                     ? $login['attempts_remaining']
@@ -467,17 +467,17 @@ class AuthController
             $values['notifications'] = isset($req->data->notifications) ? (bool)$req->data->notifications : false;
 
             if (mb_strlen($values['nom']) < 2) {
-                $errors['nom'] = t('nom') . ' doit contenir au moins 2 caractères.';
+                $errors['nom'] = t('nom_trop_court');
             }
             if (mb_strlen($values['prenom']) < 2) {
-                $errors['prenom'] = t('prenom') . ' doit contenir au moins 2 caractères.';
+                $errors['prenom'] = t('prenom_trop_court');
             }
             if ($values['email'] === '') {
-                $errors['email'] = t('email') . ' est obligatoire.';
+                $errors['email'] = t('email_obligatoire');
             } elseif (!filter_var($values['email'], FILTER_VALIDATE_EMAIL)) {
                 $errors['email'] = t('email_invalide');
             } elseif ($userModel->emailExistsExceptId($values['email'], (int)$user['id'])) {
-                $errors['email'] = 'Cet email est déjà utilisé.';
+                $errors['email'] = t('email_deja_utilise');
             }
             if (strlen($values['telephone']) < 8 || strlen($values['telephone']) > 15 || !preg_match('/^[0-9]+$/', $values['telephone'])) {
                 $errors['telephone'] = t('telephone_invalide');
@@ -492,14 +492,19 @@ class AuthController
             }
 
             if ($ok) {
+                $language = in_array($values['language'], ['fr', 'en'], true) ? $values['language'] : 'fr';
                 $userModel->updateProfile((int)$user['id'], $values['nom'], $values['prenom'], $values['telephone'], $values['email']);
-                $prefModel->setLanguage((int)$user['id'], $values['language']);
+                $prefModel->setLanguage((int)$user['id'], $language);
                 $prefModel->setNotificationsEnabled((int)$user['id'], $values['notifications']);
 
                 $_SESSION['user']['nom'] = $values['nom'];
                 $_SESSION['user']['prenom'] = $values['prenom'];
                 $_SESSION['user']['telephone'] = $values['telephone'];
                 $_SESSION['user']['email'] = $values['email'];
+                // Sans cela, la nouvelle langue ne s'appliquait qu'au prochain login.
+                $_SESSION['user']['language'] = $language;
+                $GLOBALS['current_lang'] = $language;
+                $values['language'] = $language;
 
                 Flight::redirect('/profile?updated=1');
                 return;
@@ -536,17 +541,17 @@ class AuthController
             $dbUser = $userModel->findByEmail($email);
 
             if (!$dbUser || $dbUser == null) {
-                $errors['email'] = 'L\'email n\'est lie a aucune compte .';
+                $errors['email'] = t('email_lie_a_aucun_compte');
             }
             if (strlen($newPassword) < 8) {
-                $errors['password'] = 'Le mot de passe doit contenir au moins 8 caractères.';
+                $errors['password'] = t('mot_de_passe_trop_court');
             }
             if (strlen($confirmPassword) < 8) {
-                $errors['confirm_password'] = 'Veuillez confirmer le mot de passe (min 8 caractères).';
+                $errors['confirm_password'] = t('confirmer_mot_de_passe_trop_court');
             } elseif ($newPassword !== $confirmPassword) {
-                $errors['confirm_password'] = 'Les mots de passe ne correspondent pas.';
+                $errors['confirm_password'] = t('mots_de_passe_differents');
                 if ($errors['password'] === '') {
-                    $errors['password'] = 'Vérifiez le mot de passe et sa confirmation.';
+                    $errors['password'] = t('verifier_mot_de_passe_confirmation');
                 }
             }
 
@@ -611,11 +616,6 @@ class AuthController
     public function changeLanguage()
     {
         $this->ensureSessionStarted();
-        $user = $_SESSION['user'] ?? null;
-        if (!is_array($user)) {
-            Flight::redirect('/login');
-            return;
-        }
 
         $language = (string) (Flight::request()->data->language ?? 'fr');
         $allowedLanguages = ['fr', 'en'];
@@ -623,10 +623,17 @@ class AuthController
             $language = 'fr';
         }
 
-        $prefModel = new UserPreferenceModel(Flight::db());
-        $prefModel->setLanguage((int)$user['id'], $language);
-
-        $_SESSION['user']['language'] = $language;
+        $user = $_SESSION['user'] ?? null;
+        if (is_array($user)) {
+            // Utilisateur connecté : la langue est persistée en base.
+            $prefModel = new UserPreferenceModel(Flight::db());
+            $prefModel->setLanguage((int)$user['id'], $language);
+            $_SESSION['user']['language'] = $language;
+        } else {
+            // Invité : la langue est gardée pour la durée de la session.
+            $_SESSION['language'] = $language;
+        }
+        $GLOBALS['current_lang'] = $language;
 
         // Le sélecteur recharge ensuite la page courante avec la nouvelle langue.
         Flight::json(['success' => true, 'language' => $language]);

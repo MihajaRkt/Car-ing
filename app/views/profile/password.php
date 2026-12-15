@@ -12,7 +12,7 @@ $escape = static function ($value): string {
 $invalidClass = static function (array $fieldErrors, string $field): string {
     return ($fieldErrors[$field] ?? '') !== '' ? 'is-invalid' : '';
 };
-$pageTitle = 'Changer mon mot de passe';
+$pageTitle = t('changer_mon_mot_de_passe');
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -24,8 +24,8 @@ $pageTitle = 'Changer mon mot de passe';
 
     <main class="container py-4">
         <header class="mb-4">
-            <h1 class="mb-1">Changer de mot de passe</h1>
-            <p class="text-muted mb-0">Renseignez votre ancien mot de passe et définissez un nouveau mot de passe.</p>
+            <h1 class="mb-1"><?= t('changer_mot_de_passe_titre') ?></h1>
+            <p class="text-muted mb-0"><?= t('renseignez_ancien_mot_de_passe') ?></p>
         </header>
 
         <?php if (!empty($errors['_global'])): ?>
@@ -34,26 +34,26 @@ $pageTitle = 'Changer mon mot de passe';
 
         <form method="post" action="<?= $escape(rtrim(defined('BASE_URL') ? BASE_URL : '', '/') . '/') ?>profile/password">
             <div class="mb-3">
-                <label for="old_password" class="form-label">Ancien mot de passe</label>
+                <label for="old_password" class="form-label"><?= t('ancien_mot_de_passe') ?></label>
                 <input id="old_password" name="old_password" type="password" class="form-control <?= $invalidClass($errors, 'old_password') ?>" autocomplete="current-password" required value="<?= $escape($values['old_password'] ?? '') ?>">
                 <div class="invalid-feedback" id="oldPasswordError"><?= $escape($errors['old_password'] ?? '') ?></div>
             </div>
 
             <div class="mb-3">
-                <label for="password" class="form-label">Nouveau mot de passe</label>
+                <label for="password" class="form-label"><?= t('nouveau_mot_de_passe') ?></label>
                 <input id="password" name="password" type="password" class="form-control <?= $invalidClass($errors, 'password') ?>" autocomplete="new-password" required>
                 <div class="invalid-feedback" id="passwordError"><?= $escape($errors['password'] ?? '') ?></div>
             </div>
 
             <div class="mb-3">
-                <label for="confirm_password" class="form-label">Confirmer le nouveau mot de passe</label>
+                <label for="confirm_password" class="form-label"><?= t('confirmer_nouveau_mot_de_passe') ?></label>
                 <input id="confirm_password" name="confirm_password" type="password" class="form-control <?= $invalidClass($errors, 'confirm_password') ?>" autocomplete="new-password" required>
                 <div class="invalid-feedback" id="confirmPasswordError"><?= $escape($errors['confirm_password'] ?? '') ?></div>
             </div>
 
             <div class="form-actions mt-4">
-                <button class="btn btn-primary" type="submit">Changer le mot de passe</button>
-                <a class="btn btn-outline-secondary" href="<?= $escape(rtrim(defined('BASE_URL') ? BASE_URL : '', '/') . '/') ?>profile">Annuler</a>
+                <button class="btn btn-primary" type="submit"><?= t('changer_mot_de_passe') ?></button>
+                <a class="btn btn-outline-secondary" href="<?= $escape(rtrim(defined('BASE_URL') ? BASE_URL : '', '/') . '/') ?>profile"><?= t('annuler') ?></a>
             </div>
         </form>
     </main>

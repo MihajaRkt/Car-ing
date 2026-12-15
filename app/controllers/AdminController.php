@@ -101,7 +101,7 @@ class AdminController
 
         $roleId = filter_var(Flight::request()->data->role_id ?? null, FILTER_VALIDATE_INT);
         if ($roleId === false || $roleId < 1) {
-            $_SESSION['admin_message'] = ['type' => 'danger', 'text' => 'Rôle invalide.'];
+            $_SESSION['admin_message'] = ['type' => 'danger', 'text' => t('role_invalide')];
             Flight::redirect('/admin/users');
             return;
         }
@@ -126,9 +126,9 @@ class AdminController
             $auditLog = new AuditLogModel($db);
             $auditLog->log($adminId, 'ROLE_CHANGED', 'user', $userId, "Rôle modifié de $oldRole vers $newRole");
 
-            $_SESSION['admin_message'] = ['type' => 'success', 'text' => 'Rôle mis à jour avec succès.'];
+            $_SESSION['admin_message'] = ['type' => 'success', 'text' => t('role_mis_a_jour')];
         } catch (PDOException $e) {
-            $_SESSION['admin_message'] = ['type' => 'danger', 'text' => 'Erreur lors de la mise à jour du rôle.'];
+            $_SESSION['admin_message'] = ['type' => 'danger', 'text' => t('erreur_maj_role')];
         }
 
         Flight::redirect('/admin/users');
@@ -200,12 +200,12 @@ class AdminController
                 ':prix' => (int) $values['prix'],
             ]);
 
-            $_SESSION['admin_message'] = ['type' => 'success', 'text' => 'Type d\'entretien créé avec succès.'];
+            $_SESSION['admin_message'] = ['type' => 'success', 'text' => t('type_entretien_cree')];
             Flight::redirect('/admin/types-entretien');
         } catch (PDOException $e) {
             Flight::render('admin/type-entretien-form', [
                 'values' => $values,
-                'errors' => ['_global' => 'Erreur lors de la création.'],
+                'errors' => ['_global' => t('erreur_lors_de_la_creation')],
             ]);
         }
     }
@@ -269,12 +269,12 @@ class AdminController
                 $auditLog = new AuditLogModel($db);
                 $auditLog->log($adminId, 'TYPE_ENTRETIEN_DELETED', 'typeEntretien', $typeId, 'Type supprimé: ' . ($typeLibelle ?: ''));
 
-                $_SESSION['admin_message'] = ['type' => 'success', 'text' => 'Type d\'entretien supprimé avec succès.'];
+                $_SESSION['admin_message'] = ['type' => 'success', 'text' => t('type_supprime')];
             } else {
-                $_SESSION['admin_message'] = ['type' => 'danger', 'text' => 'Type d\'entretien introuvable.'];
+                $_SESSION['admin_message'] = ['type' => 'danger', 'text' => t('type_entretien_introuvable')];
             }
         } catch (PDOException $e) {
-            $_SESSION['admin_message'] = ['type' => 'danger', 'text' => 'Erreur lors de la suppression.'];
+            $_SESSION['admin_message'] = ['type' => 'danger', 'text' => t('erreur_lors_de_la_suppression')];
         }
 
         Flight::redirect('/admin/types-entretien');
@@ -503,16 +503,16 @@ class AdminController
     {
         $errors = [];
         if ($values['libelle'] === '') {
-            $errors['libelle'] = 'Le libellé est obligatoire.';
+            $errors['libelle'] = t('libelle_obligatoire');
         }
         if ($values['description'] === '') {
-            $errors['description'] = 'La description est obligatoire.';
+            $errors['description'] = t('description_obligatoire');
         }
         if ($values['temps_estimation'] === '') {
-            $errors['temps_estimation'] = 'Le temps d\'estimation est obligatoire.';
+            $errors['temps_estimation'] = t('temps_estimation_obligatoire');
         }
         if ($values['prix'] === '' || filter_var($values['prix'], FILTER_VALIDATE_INT) === false || (int) $values['prix'] < 0) {
-            $errors['prix'] = 'Le prix doit être un nombre positif.';
+            $errors['prix'] = t('prix_doit_etre_positif');
         }
         return $errors;
     }

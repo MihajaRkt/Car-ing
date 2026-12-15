@@ -34,13 +34,13 @@ class EntretienController
         $endDate = $this->validDate($rawEndDate);
         $dateErrors = [];
         if ($rawStartDate !== '' && $startDate === null) {
-            $dateErrors['date_debut'] = 'La date de début est invalide.';
+            $dateErrors['date_debut'] = t('date_debut_invalide');
         }
         if ($rawEndDate !== '' && $endDate === null) {
-            $dateErrors['date_fin'] = 'La date de fin est invalide.';
+            $dateErrors['date_fin'] = t('date_fin_invalide');
         }
         if ($startDate !== null && $endDate !== null && $startDate > $endDate) {
-            $dateErrors['date_fin'] = 'La date de fin doit être égale ou postérieure à la date de début.';
+            $dateErrors['date_fin'] = t('date_fin_apres_date_debut');
             $startDate = null;
             $endDate = null;
         }
@@ -57,7 +57,7 @@ class EntretienController
                 }
             }
             if ($statusId === null) {
-                $statusError = 'Le statut sélectionné est invalide.';
+                $statusError = t('statut_selectionne_invalide');
             }
         }
         $selectedStatus = $statusId === null ? '' : (string) $statusId;
@@ -148,7 +148,7 @@ class EntretienController
         if ($entretienId === false || $entretienId < 1 || $targetStatusId === false || $targetStatusId < 1) {
             $_SESSION['manager_status_message'] = [
                 'type' => 'danger',
-                'text' => 'Le statut demandé est invalide.',
+                'text' => t('statut_demande_invalide'),
             ];
             Flight::redirect(
                 $entretienId !== false && $entretienId > 0
@@ -166,7 +166,7 @@ class EntretienController
             );
             $_SESSION['manager_status_message'] = [
                 'type' => 'success',
-                'text' => 'Le statut a été mis à jour. Le paiement a été enregistré si l’entretien est terminé.',
+                'text' => t('statut_mis_a_jour_paiement'),
             ];
         } catch (DomainException $error) {
             $_SESSION['manager_status_message'] = [
@@ -176,7 +176,7 @@ class EntretienController
         } catch (PDOException $error) {
             $_SESSION['manager_status_message'] = [
                 'type' => 'danger',
-                'text' => 'La mise à jour a échoué. Aucun changement n’a été enregistré.',
+                'text' => t('maj_echouee_aucun_changement'),
             ];
         }
 
@@ -285,7 +285,7 @@ class EntretienController
             }
             if ($selectedVehicle === null) {
                 $this->renderForm($values, [
-                    '_global' => 'Le véhicule sélectionné est introuvable ou ne vous appartient pas.',
+                    '_global' => t('vehicule_introuvable_ou_non_appartient'),
                 ], null, $userId);
                 return;
             }
@@ -327,7 +327,7 @@ class EntretienController
             }
 
             $this->renderForm($values, [
-                '_global' => "L'enregistrement a échoué. Veuillez réessayer.",
+                '_global' => t('erreur_enregistrement'),
             ], $selectedVehicle, $userId);
         }
     }
@@ -338,20 +338,20 @@ class EntretienController
 
         if (!$vehicleIsSelected) {
             if ($values['nom'] === '') {
-                $errors['nom'] = 'Le nom du véhicule est obligatoire.';
+                $errors['nom'] = t('nom_vehicule_obligatoire');
             }
             if (filter_var($values['marque'], FILTER_VALIDATE_INT) === false || (int) $values['marque'] < 1) {
-                $errors['marque'] = 'Veuillez sélectionner une marque.';
+                $errors['marque'] = t('selectionner_marque');
             }
             if (filter_var($values['categorie'], FILTER_VALIDATE_INT) === false || (int) $values['categorie'] < 1) {
-                $errors['categorie'] = 'Veuillez sélectionner une catégorie.';
+                $errors['categorie'] = t('selectionner_categorie');
             }
         }
         if ($values['dateEntretien'] === '') {
-            $errors['dateEntretien'] = "La date d'entretien est obligatoire.";
+            $errors['dateEntretien'] = t('date_entretien_obligatoire');
         }
         if (filter_var($values['typeEntretien'], FILTER_VALIDATE_INT) === false || (int) $values['typeEntretien'] < 1) {
-            $errors['typeEntretien'] = "Veuillez sélectionner un type d'entretien.";
+            $errors['typeEntretien'] = t('selectionner_type_entretien');
         }
 
         return $errors;

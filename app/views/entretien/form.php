@@ -11,7 +11,7 @@ $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUO
 <html lang="fr">
 
 <head>
-    <?php $pageTitle = 'Planifier un entretien'; include __DIR__ . '/../includes/head.php'; ?>
+    <?php $pageTitle = t('planifier_entretien'); include __DIR__ . '/../includes/head.php'; ?>
 </head>
 
 <body>
@@ -19,9 +19,9 @@ $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUO
     <main class="container">
         <section class="form-panel form-panel--wide">
             <header class="form-heading">
-                <p class="form-eyebrow">Suivi du véhicule</p>
-                <h1>Planifier un entretien</h1>
-                <p class="text-muted mb-0">Choisissez le véhicule, la date et le type d'intervention.</p>
+                <p class="form-eyebrow"><?= t('suivi_du_vehicule') ?></p>
+                <h1><?= t('planifier_entretien') ?></h1>
+                <p class="text-muted mb-0"><?= t('choisissez_vehicule_date_type') ?></p>
             </header>
 
             <?php if (isset($errors['_global'])): ?>
@@ -30,27 +30,27 @@ $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUO
 
             <form action="<?= $escape($appBaseUrl) ?>entretiens" method="post">
             <fieldset class="border rounded p-3 mb-4">
-                <legend class="float-none w-auto px-2 fs-5">Véhicule</legend>
+                <legend class="float-none w-auto px-2 fs-5"><?= t('vehicule') ?></legend>
 
                 <?php if ($vehicule !== null): ?>
                     <input type="hidden" name="vehicule_id" value="<?= (int) $vehicule['id'] ?>">
                     <p class="mb-1"><strong><?= $escape($vehicule['nom']) ?></strong></p>
-                    <p class="text-muted mb-0"><?= $escape($vehicule['marque'] ?? 'Marque inconnue') ?> · <?= $escape($vehicule['categorie'] ?? 'Catégorie inconnue') ?></p>
+                    <p class="text-muted mb-0"><?= $escape($vehicule['marque'] ?? t('marque_inconnue')) ?> · <?= $escape($vehicule['categorie'] ?? t('categorie_inconnue')) ?></p>
                 <?php elseif (!empty($values['vehicule_id'])): ?>
                     <input type="hidden" name="vehicule_id" value="<?= $escape($values['vehicule_id']) ?>">
-                    <p class="mb-0">Ce véhicule n'est pas disponible pour votre compte. <a href="<?= $escape($appBaseUrl) ?>vehicules">Retour à mes véhicules</a>.</p>
+                    <p class="mb-0"><?= t('vehicule_non_disponible_compte') ?> <a href="<?= $escape($appBaseUrl) ?>vehicules"><?= t('retour_mes_vehicules') ?></a>.</p>
                 <?php else: ?>
                     <div class="mb-3">
-                        <label for="nom" class="form-label">Matricule du véhicule</label>
+                        <label for="nom" class="form-label"><?= t('matricule_du_vehicule') ?></label>
                         <input type="text" class="form-control <?= isset($errors['nom']) ? 'is-invalid' : '' ?>" id="nom" name="matricule" value="<?= $escape($values['matricule'] ?? '') ?>" required>
                         <?php if (isset($errors['nom'])): ?><div class="invalid-feedback"><?= $escape($errors['nom']) ?></div><?php endif; ?>
                     </div>
 
                     <div class="row">
                         <div class="col-md-6 mb-3">
-                            <label for="marque" class="form-label">Marque</label>
+                            <label for="marque" class="form-label"><?= t('marque') ?></label>
                             <select class="form-select <?= isset($errors['marque']) ? 'is-invalid' : '' ?>" id="marque" name="marque" required>
-                                <option value="">Choisir une marque</option>
+                                <option value=""><?= t('choisir_une_marque') ?></option>
                                 <?php foreach ($marques as $marque): ?>
                                     <option value="<?= (int) $marque['id'] ?>" <?= ($values['marque'] ?? '') == $marque['id'] ? 'selected' : '' ?>><?= $escape($marque['libelle']) ?></option>
                                 <?php endforeach; ?>
@@ -58,9 +58,9 @@ $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUO
                             <?php if (isset($errors['marque'])): ?><div class="invalid-feedback"><?= $escape($errors['marque']) ?></div><?php endif; ?>
                         </div>
                         <div class="col-md-6 mb-3">
-                            <label for="categorie" class="form-label">Catégorie</label>
+                            <label for="categorie" class="form-label"><?= t('categorie') ?></label>
                             <select class="form-select <?= isset($errors['categorie']) ? 'is-invalid' : '' ?>" id="categorie" name="categorie" required>
-                                <option value="">Choisir une catégorie</option>
+                                <option value=""><?= t('choisir_une_categorie') ?></option>
                                 <?php foreach ($categories as $categorie): ?>
                                     <option value="<?= (int) $categorie['id'] ?>" <?= ($values['categorie'] ?? '') == $categorie['id'] ? 'selected' : '' ?>><?= $escape($categorie['libelle']) ?></option>
                                 <?php endforeach; ?>
@@ -72,18 +72,18 @@ $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUO
             </fieldset>
 
             <fieldset class="border rounded p-3 mb-4">
-                <legend class="float-none w-auto px-2 fs-5">Entretien</legend>
+                <legend class="float-none w-auto px-2 fs-5"><?= t('entretien') ?></legend>
 
                 <div class="row">
                     <div class="col-md-6 mb-3">
-                        <label for="dateEntretien" class="form-label">Date d'entretien</label>
+                        <label for="dateEntretien" class="form-label"><?= t('date_entretien') ?></label>
                         <input type="date" class="form-control <?= isset($errors['dateEntretien']) ? 'is-invalid' : '' ?>" id="dateEntretien" name="dateEntretien" value="<?= $escape($values['dateEntretien'] ?? '') ?>" required>
                         <?php if (isset($errors['dateEntretien'])): ?><div class="invalid-feedback"><?= $escape($errors['dateEntretien']) ?></div><?php endif; ?>
                     </div>
                     <div class="col-md-6 mb-3">
-                        <label for="typeEntretien" class="form-label">Type d'entretien</label>
+                        <label for="typeEntretien" class="form-label"><?= t('type_entretien') ?></label>
                         <select class="form-select <?= isset($errors['typeEntretien']) ? 'is-invalid' : '' ?>" id="typeEntretien" name="typeEntretien" required>
-                            <option value="">Choisir un type</option>
+                            <option value=""><?= t('choisir_un_type') ?></option>
                             <?php foreach ($types as $type): ?>
                                 <option value="<?= (int) $type['id'] ?>" <?= ($values['typeEntretien'] ?? '') == $type['id'] ? 'selected' : '' ?>><?= $escape($type['libelle']) ?> — <?= number_format((int) ($type['prix'] ?? 0), 0, ',', ' ') ?> MGA</option>
                             <?php endforeach; ?>
@@ -94,8 +94,8 @@ $escape = static fn($value): string => htmlspecialchars((string) $value, ENT_QUO
             </fieldset>
 
                 <div class="form-actions">
-                    <button type="submit" class="btn btn-primary">Planifier l'entretien</button>
-                    <a href="<?= $escape($vehicule !== null ? $appBaseUrl . 'vehicules/' . (int) $vehicule['id'] : $appBaseUrl . 'entretiens') ?>" class="btn btn-outline-secondary">Annuler</a>
+                    <button type="submit" class="btn btn-primary"><?= t('planifier_l_entretien') ?></button>
+                    <a href="<?= $escape($vehicule !== null ? $appBaseUrl . 'vehicules/' . (int) $vehicule['id'] : $appBaseUrl . 'entretiens') ?>" class="btn btn-outline-secondary"><?= t('annuler') ?></a>
                 </div>
             </form>
         </section>

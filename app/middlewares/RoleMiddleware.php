@@ -49,8 +49,8 @@ final class RoleMiddleware
             \ob_start();
             Flight::render('errors/error', [
                 'statusCode' => 403,
-                'title' => 'Accès interdit',
-                'message' => "Vous n'avez pas les autorisations nécessaires pour accéder à cette page.",
+                'title' => t('acces_interdit'),
+                'message' => t('acces_interdit_message'),
                 'baseUrl' => \defined('BASE_URL') ? BASE_URL . '/' : '/',
                 'nonce' => (string) Flight::get('csp_nonce'),
             ]);

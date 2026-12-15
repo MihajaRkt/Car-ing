@@ -32,7 +32,7 @@ $invalidClass = static function (array $fieldErrors, string $field): string {
     <main class="container py-4">
         <header class="mb-4">
             <h1 class="mb-1"><?= t('modifier_profil') ?></h1>
-            <p class="text-muted mb-0">Modifiez vos informations personnelles.</p>
+            <p class="text-muted mb-0"><?= t('modifiez_informations_personnelles') ?></p>
         </header>
 
         <?php if (!empty($errors['_global'])): ?>

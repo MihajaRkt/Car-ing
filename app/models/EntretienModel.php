@@ -288,7 +288,7 @@ class EntretienModel
             $entretien = $stmt->fetch(PDO::FETCH_ASSOC);
 
             if ($entretien === false) {
-                throw new DomainException("Cet entretien ou le statut demandé n'existe pas.");
+                throw new DomainException(t('entretien_statut_introuvable'));
             }
 
             $currentStatus = mb_strtolower(trim((string) $entretien['current_status']));
@@ -298,11 +298,11 @@ class EntretienModel
                 'en cours' => ['terminé', 'annulé'],
             ];
             if (!in_array($targetStatus, $allowedTransitions[$currentStatus] ?? [], true)) {
-                throw new DomainException('Transition de statut invalide. Respectez les étapes autorisées.');
+                throw new DomainException(t('transition_statut_invalide'));
             }
 
             if ($targetStatus === 'terminé' && (int) ($entretien['prix'] ?? 0) <= 0) {
-                throw new DomainException('Aucun prix valide n’est défini pour cet entretien.');
+                throw new DomainException(t('aucun_prix_valide'));
             }
 
             $update = $this->db->prepare(
@@ -317,7 +317,7 @@ class EntretienModel
                 ':current_status_id' => $entretien['statutEntretien'],
             ]);
             if ($update->rowCount() !== 1) {
-                throw new DomainException('Le statut a déjà été modifié. Rechargez la liste puis réessayez.');
+                throw new DomainException(t('statut_deja_modifie'));
             }
 
             $history = $this->db->prepare(
