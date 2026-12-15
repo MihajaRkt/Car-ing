@@ -5,17 +5,29 @@ class CommandeModel
     {
         $pdo = Flight::db();
         return $pdo->query('SELECT * FROM commandes ORDER BY id')
-                   ->fetchAll(PDO::FETCH_ASSOC);
+            ->fetchAll(PDO::FETCH_ASSOC);
     }
 
     public static function trouver(int $id): ?array
     {
         // TODO : requête préparée, retourne null si absent
+        $pdo = Flight::db();
+        $st = $pdo->prepare("SELECT * FROM commandes where id = ?");
+        $st->execute([(string) $id]);
+        return $st->fetch(PDO::FETCH_ASSOC);
     }
 
     public static function creer(array $data): int
     {
         // TODO : INSERT, retourne l'id créé
+        $pdo = Flight::db();
+        $st = $pdo->prepare("
+      INSERT INTO commande(client_id, montant_total, statut, date_cmd, date_livraison_prevue, notes)
+      VALUES(?,?,?,?,?,?)
+    ");
+        $st->execute([$data['client_id'], $data['montant_total'], $data['statut'], $data['date_cmd'],
+        $data['date_livraison_prevue'], $data['notes']]);
+        return $pdo->lastInsertId();
     }
 
     public static function modifier(int $id, array $data): bool
