@@ -17,7 +17,7 @@ class CommandeModel
     {
         // TODO : requête préparée, retourne null si absent
         $pdo = Flight::db();
-        $st = $pdo->prepare("SELECT * FROM commandes where id = ?");
+        $st = $pdo->prepare("SELECT * FROM commande where id = ?");
         $st->execute([(string) $id]);
         return $st->fetch(PDO::FETCH_ASSOC);
     }
