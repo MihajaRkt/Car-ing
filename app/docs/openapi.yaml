@@ -1,0 +1,316 @@
+openapi: 3.0.3
+info:
+  title: API commandes Car-ing
+  version: 2.0.0
+  description: >
+    Webservices REST versionnés pour la ressource commande.
+    v1 (/api/v1) dépréciée, retrait le 30 juin 2027.
+    v2 (/api/v2) stable : enveloppe {data, meta}, montant en objet, date_commande.
+servers:
+  - url: http://localhost:8000
+tags:
+  - name: versions
+    description: Découverte des versions (étape 10)
+  - name: commandes
+    description: Commandes clients
+
+paths:
+  /api:
+    get:
+      tags: [versions]
+      summary: Versions disponibles et leur état (étape 10.1)
+      responses:
+        '200':
+          description: Liste des versions
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  versions:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        version: { type: string, example: '2' }
+                        base: { type: string, example: /api/v2 }
+                        etat: { type: string, example: stable }
+  /api/v1/commandes:
+    get:
+      tags: [commandes]
+      summary: Liste des commandes (v1, dépréciée)
+      responses:
+        '200':
+          description: Tableau JSON nu
+          headers:
+            Deprecation: { schema: { type: string }, description: 'true sur la v1 (étape 8)' }
+            Sunset: { schema: { type: string }, description: 'Date de retrait de la v1' }
+            X-API-Version: { schema: { type: string, example: '1' } }
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/CommandeV1' }
+    post:
+      tags: [commandes]
+      summary: Créer une commande (v1)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CommandeInputV1' }
+      responses:
+        '201':
+          description: Commande créée
+          headers:
+            Location: { schema: { type: string }, description: 'Adresse de la commande créée' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CommandeV1' }
+        '400':
+          description: Données invalides ou corps JSON invalide
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErreurV1' }
+  /api/v1/commandes/{id}:
+    get:
+      tags: [commandes]
+      summary: Lire une commande (v1)
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: La commande
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CommandeV1' }
+        '404':
+          description: Commande inexistante
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErreurV1' }
+    put:
+      tags: [commandes]
+      summary: Modifier une commande (v1)
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CommandeInputV1' }
+      responses:
+        '200':
+          description: Commande mise à jour
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CommandeV1' }
+        '400':
+          description: Données invalides
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErreurV1' }
+        '404':
+          description: Commande inexistante
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErreurV1' }
+    delete:
+      tags: [commandes]
+      summary: Supprimer une commande (v1)
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '204':
+          description: Supprimée (réponse vide)
+        '404':
+          description: Commande inexistante
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErreurV1' }
+  /api/v2/commandes:
+    get:
+      tags: [commandes]
+      summary: Liste paginée et filtrée (v2)
+      parameters:
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: limite, in: query, schema: { type: integer, default: 10 } }
+        - { name: statut, in: query, schema: { $ref: '#/components/schemas/Statut' }, description: 'Filtre, ex. livree' }
+      responses:
+        '200':
+          description: Enveloppe { data, meta }
+          headers:
+            X-API-Version: { schema: { type: string, example: '2' } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ListeV2' }
+    post:
+      tags: [commandes]
+      summary: Créer une commande (v2)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CommandeInputV2' }
+      responses:
+        '201':
+          description: Commande créée
+          headers:
+            Location: { schema: { type: string } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CommandeV2' }
+        '400':
+          description: Données invalides
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErreurV2' }
+  /api/v2/commandes/{id}:
+    get:
+      tags: [commandes]
+      summary: Lire une commande (v2)
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200':
+          description: La commande
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CommandeV2' }
+        '404':
+          description: Commande inexistante
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErreurV2' }
+    put:
+      tags: [commandes]
+      summary: Modifier une commande (v2)
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CommandeInputV2' }
+      responses:
+        '200':
+          description: Commande mise à jour
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CommandeV2' }
+        '400':
+          description: Données invalides
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErreurV2' }
+        '404':
+          description: Commande inexistante
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErreurV2' }
+    delete:
+      tags: [commandes]
+      summary: Supprimer une commande (v2)
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '204':
+          description: Supprimée (réponse vide)
+        '404':
+          description: Commande inexistante
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErreurV2' }
+
+components:
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: { type: integer }
+  schemas:
+    Statut:
+      type: string
+      enum: [en_attente, confirmee, en_preparation, expediee, livree, annulee]
+    CommandeV1:
+      type: object
+      required: [id, client_id, montant, statut, date_cmd]
+      properties:
+        id: { type: integer, example: 1 }
+        client_id: { type: integer, example: 2 }
+        montant: { type: integer, example: 128000, description: 'Montant en Ariary' }
+        statut: { $ref: '#/components/schemas/Statut' }
+        date_cmd: { type: string, format: date, example: '2026-11-15' }
+        date_livraison_prevue: { type: string, format: date, nullable: true }
+        notes: { type: string, nullable: true }
+    CommandeInputV1:
+      type: object
+      required: [client_id, montant, statut, date_cmd]
+      properties:
+        client_id: { type: integer, example: 2 }
+        montant: { type: integer, minimum: 0, example: 15000 }
+        statut: { $ref: '#/components/schemas/Statut' }
+        date_cmd: { type: string, format: date, example: '2026-12-15' }
+        date_livraison_prevue: { type: string, format: date, nullable: true }
+        notes: { type: string, nullable: true }
+    MontantV2:
+      type: object
+      required: [valeur, devise]
+      properties:
+        valeur: { type: integer, example: 128000 }
+        devise: { type: string, example: MGA }
+    CommandeV2:
+      type: object
+      required: [id, client_id, montant, statut, date_commande]
+      properties:
+        id: { type: integer, example: 1 }
+        client_id: { type: integer, example: 2 }
+        montant: { $ref: '#/components/schemas/MontantV2' }
+        statut: { $ref: '#/components/schemas/Statut' }
+        date_commande: { type: string, format: date, example: '2026-11-15' }
+        date_livraison_prevue: { type: string, format: date, nullable: true }
+        notes: { type: string, nullable: true }
+    CommandeInputV2:
+      type: object
+      required: [client_id, montant, statut, date_commande]
+      properties:
+        client_id: { type: integer, example: 2 }
+        montant: { $ref: '#/components/schemas/MontantV2' }
+        statut: { $ref: '#/components/schemas/Statut' }
+        date_commande: { type: string, format: date, example: '2026-12-15' }
+        date_livraison_prevue: { type: string, format: date, nullable: true }
+        notes: { type: string, nullable: true }
+    ListeV2:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          type: array
+          items: { $ref: '#/components/schemas/CommandeV2' }
+        meta:
+          type: object
+          required: [page, limite, total]
+          properties:
+            page: { type: integer, example: 1 }
+            limite: { type: integer, example: 10 }
+            total: { type: integer, example: 42 }
+    ErreurV1:
+      type: object
+      required: [erreur]
+      properties:
+        erreur: { type: string, example: 'montant : entier positif attendu' }
+    ErreurV2:
+      type: object
+      required: [erreur]
+      properties:
+        erreur:
+          type: object
+          required: [code, message, champs]
+          properties:
+            code: { type: string, example: VALIDATION, description: 'VALIDATION ou NOT_FOUND' }
+            message: { type: string, example: 'Données invalides' }
+            champs:
+              type: object
+              additionalProperties: { type: string }
+              example: { montant: 'entier positif attendu' }
